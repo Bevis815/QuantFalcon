@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "quantfalcon-native",
+      "version": "0.1.0",
+      "path": "ext/quantfalcon-native",
+      "module": "quantfalcon-native"
+    }
+  ]
+}

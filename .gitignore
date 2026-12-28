@@ -1,0 +1,33 @@
+.nsh/
+target/
+**/target/
+reference/
+/docs/
+/_audit_out/
+/27692
+
+# Local-only login implementation and credentials
+/ext/quantfalcon-native/private/
+/private/
+.env
+.env.*
+!.env.example
+**/Userinfo.dat
+**/UStrainfo.dat
+**/PassWord.ini
+*.secret
+*.sqlite
+*.sqlite-*
+*.pcap
+*.pcapng
+
+node_modules/
+__pycache__/
+*.log
+
+# Local-only development documentation and test data
+/P2_LOCAL_R1.md
+/P2_LOCAL_R1_FILES.md
+/QUANTFALCON_功能核查与后续计划书.md
+/testdata/
+/tools/historical_dat_validate.py

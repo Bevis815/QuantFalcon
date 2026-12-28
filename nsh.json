@@ -1,0 +1,17 @@
+{
+  "name": "QuantFalcon",
+  "id": "com.quantfalcon.terminal",
+  "version": "0.1.0",
+  "build": 1,
+  "appearance": "dark",
+  "icon": "src/assets/brand/quantfalcon.png",
+  "theme": "theme.json",
+  "window": {
+    "title": "QuantFalcon"
+  },
+  "dependencies": {
+    "quantfalcon-native": {
+      "path": "ext/quantfalcon-native"
+    }
+  }
+}
