@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Local chart drawings in **data coordinates** `(time_unix, price)`.
 //! Screen pixels are never stored. Zoom/pan only changes which bars are visible;
 //! anchors keep the same unix time and price.

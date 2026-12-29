@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { localSetting } from "../local-settings";
 /** Answers for the client object the QuantFalcon pages ask their host program. */
 import { Core } from "quantfalcon-native";

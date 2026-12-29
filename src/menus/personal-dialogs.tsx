@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { Picker, signal, View } from "nsh";
 import { Text } from "../ui/localized";
 import { pickSavePath } from "nsh/desktop";

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { localSetting } from "../local-settings";
 import { signal } from "nsh";
 import { Window } from "nsh/desktop";

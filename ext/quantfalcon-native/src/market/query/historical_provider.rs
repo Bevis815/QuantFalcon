@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Local historical data provider.
 //!
 //! Reads existing SQLite rows, local `.dat` history files and the stored
@@ -148,7 +149,7 @@ impl HistoricalProvider {
                 })
             })
             .collect();
-        let data_root = std::env::var(crate::local_values::ENV_DATA_DIR).unwrap_or_else(|_| crate::local_values::PATH_DATA.into());
+        let data_root = std::env::var(crate::local_values::ENV_DATA_DIR).unwrap_or_else(|_| crate::local_values::path_data());
         json!({
             "provider_id": PROVIDER_ID,
             "kind": "HistoricalProvider",

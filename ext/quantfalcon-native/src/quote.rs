@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Quote cache and watchlist. Live prices stay empty until a real feed writes them.
 
 // The transport modules are independent of the UI connection path.

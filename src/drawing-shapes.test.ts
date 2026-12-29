@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, test } from "nsh/test";
 import type { DrawingDto, HistoryBarDto } from "quantfalcon-native";
 import { barIndexAt, drawingShape, formatDrawStyle, hitAnchor, hitDrawing, parseDrawStyle, shiftDrawing, type DrawingSpace } from "./drawing-shapes";

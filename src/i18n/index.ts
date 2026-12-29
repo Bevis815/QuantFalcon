@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { signal } from "nsh";
 import { EN } from "./en";
 import { EN_MARKET } from "./en-market";

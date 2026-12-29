@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { Scroll, signal, View } from "nsh";
 import { Text } from "../ui/localized";
 import { Core, type QuantFalconMarketOutputDto, type QuantFalconMarketStatusDto } from "quantfalcon-native";

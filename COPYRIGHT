@@ -1,0 +1,59 @@
+QuantFalcon
+Copyright (C) 2026 Bevis
+
+This file records the copyright and licensing scope of the QuantFalcon project.
+
+1. Project copyright holder
+
+The copyright holder currently identified in the project files is:
+
+    Bevis
+
+The initial copyright year recorded in the project is 2026.
+
+This name is taken from the existing project notices. It is not a newly invented
+legal name. The legal identity of the copyright holder should be confirmed by
+the maintainer before public release if a fuller legal name is required.
+
+2. Contributors
+
+Each contributor retains copyright in their own original contributions.
+
+QuantFalcon does not require copyright assignment. Submitting a contribution
+does not transfer copyright to the project maintainer.
+
+3. Project license scope
+
+The original source code, documentation, and other materials that Bevis owns or
+is authorized to license are provided under the GNU General Public License
+version 3 only (SPDX: GPL-3.0-only).
+
+The complete license text is in the LICENSE file.
+
+GPL-3.0-only applies only to materials that the copyright holder can license.
+It does not relicense third-party software, SDKs, fonts, images, sounds, market
+data, trademarks, or other materials owned by others.
+
+4. Third-party materials
+
+Third-party components remain under their original copyrights and licenses.
+See THIRD_PARTY_NOTICES.md.
+
+Materials whose ownership or license has not been established are marked for
+manual review. They are not treated as GPL-covered project originals merely
+because they appear in this repository.
+
+5. Trademarks
+
+Copyright licensing under GPL-3.0-only does not grant trademark rights in the
+QuantFalcon name, logos, or other marks.
+
+6. Previous terms
+
+Before this licensing update, the repository used custom source-available terms.
+Those previous terms are preserved at:
+
+    docs/legal/PREVIOUS_SOURCE_AVAILABLE_LICENSE.md
+
+The current project license for covered materials is GPL-3.0-only, as stated in
+LICENSE.

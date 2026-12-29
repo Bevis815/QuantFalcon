@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { signal } from "nsh";
 import type { FormulaLineDto } from "quantfalcon-native";
 import { formulaLineColor, type FormulaView } from "./kline-paint";

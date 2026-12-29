@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Independent QuantFalcon market-data access state and interface.
 
 pub mod adapter;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Interface from transport receive events to the historical intraday modules.
 //!
 //! A frame of type `0x423e` reaches `minute_network` only when:

@@ -2,12 +2,15 @@
 target/
 **/target/
 reference/
-/docs/
+/docs/*
+!/docs/legal/
+!/docs/legal/**
 /_audit_out/
 /27692
 
 # Local-only login implementation and credentials
 /ext/quantfalcon-native/private/
+/ext/quantfalcon-native/private.zip
 /private/
 .env
 .env.*
@@ -24,6 +27,7 @@ reference/
 node_modules/
 __pycache__/
 *.log
+/dist/
 
 # Local-only development documentation and test data
 /P2_LOCAL_R1.md

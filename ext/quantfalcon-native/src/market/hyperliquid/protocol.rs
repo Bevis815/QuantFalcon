@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 use super::model::*;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use rust_decimal::Decimal;

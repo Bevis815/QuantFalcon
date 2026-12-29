@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 use super::model::*;
 use rust_decimal::Decimal;
 use serde_json::{Value, json};

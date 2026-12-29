@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Starts the existing market-data sessions together while the splash screen is shown.
 
 use crate::market::quantfalcon::bridge;
@@ -145,7 +146,6 @@ fn build(
                 states[3] = match q.tas_phase.as_str() {
                     "Authenticated" => "authenticated",
                     "Rejected" => "rejected",
-                    "Disconnected" => "failed",
                     _ => "pending",
                 };
             }
@@ -208,6 +208,14 @@ mod tests {
         let rows = build(Some(&quote), NewsPhase::Authenticated, false, false, false, false, false);
         let states: Vec<_> = rows.iter().map(|r| r.state.as_str()).collect();
         assert_eq!(states, ["authenticated", "authenticated", "pending", "rejected", "authenticated"]);
+        let retrying = QuoteSnapshot {
+            phase: LivePhase::Authenticated,
+            channels: ["authenticated", "authenticated", "pending"],
+            tas_phase: "Disconnected".into(),
+            loopback: false,
+        };
+        let rows = build(Some(&retrying), NewsPhase::Authenticated, false, false, false, false, false);
+        assert_eq!(rows[3].state, "pending");
     }
 
     #[test]

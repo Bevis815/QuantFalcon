@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Local F10 catalogs shipped with the QuantFalcon install.
 //!
 //! Numbers that are not in these files stay blank. Series values for F9
@@ -21,7 +22,7 @@ fn sys_dir() -> PathBuf {
     if let Ok(path) = std::env::var(crate::local_values::ENV_SYS_DIR) {
         return PathBuf::from(path);
     }
-    PathBuf::from(crate::local_values::PATH_SYS)
+    PathBuf::from(crate::local_values::path_sys())
 }
 
 fn decode(bytes: &[u8]) -> String {

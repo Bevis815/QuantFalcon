@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Trading-session information for intraday charts.
 //! Per-product session tables and night-session归属 remain UNKNOWN.
 

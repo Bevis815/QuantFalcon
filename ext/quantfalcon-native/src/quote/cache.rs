@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Unnamed quote cache fed by locally supplied `0x8000` frames.
 //!
 //! Keys are the byte at frame `+9` and the word at frame `+10`. Their business

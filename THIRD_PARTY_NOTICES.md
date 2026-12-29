@@ -1,5 +1,1305 @@
 # Third-Party Notices
 
+This document identifies third-party software and other materials associated with QuantFalcon. Third-party materials remain the property of their respective rights holders and are governed exclusively by their own licenses and terms. The project license in [LICENSE](LICENSE) (GNU GPL-3.0-only) applies only to materials the project copyright holder is authorized to license. It does not relicense third-party materials.
+
+License expressions below are reproduced as declared by the exact package versions in local Cargo metadata. `UNKNOWN` means that the license or, where used in another column, the relevant information could not be established from the available evidence. Inclusion in this inventory does not establish ownership, authorization, or completed legal clearance.
+
+Status values used in the current inventory:
+
+- `DECLARED`: the package metadata declares a license expression. Compatibility is based on that declaration and still requires the original license texts to be retained for distribution.
+- `COMPATIBLE-IF-ELECT-PERMISSIVE`: the package is multi-licensed and includes a permissive option plus a copyleft option. GPL-3.0 use should elect the permissive option unless a reviewed copyleft choice is intended.
+- `REVIEW`: the declared terms need manual confirmation before a binary release.
+- `UNKNOWN`: the license or provenance could not be established. These items are not marked compliant.
+
+## Current Audit Summary
+
+- Native crate `ext/quantfalcon-native/Cargo.lock` third-party packages scanned: 434.
+- Native packages with UNKNOWN license in metadata: 0.
+- Locally generated NSH workspace packages scanned from `.nsh/rust`: 753.
+- NSH packages or generated wrappers with UNKNOWN license: 13.
+- Go modules: none found.
+- Node.js `package.json` / lockfile: none found.
+- No GPL-incompatible declared dependency license was identified in the current Cargo metadata scan. This is not a completed legal clearance.
+- A previous notices inventory and retained license texts are preserved later in this file. That earlier inventory may not match the current lockfile after later dependency changes.
+
+## Current Direct Native Dependencies
+
+| Package | Version | License | Source | Status |
+|---|---|---|---|---|
+| adk-rust | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-rust/3.1.0) | DECLARED |
+| base64 | 0.22.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/base64/0.22.1) | DECLARED |
+| base64 | 0.23.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/base64/0.23.1) | DECLARED |
+| chrono | 0.4.46 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/chrono/0.4.46) | DECLARED |
+| encoding_rs | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause | [crates.io](https://crates.io/crates/encoding_rs/0.8.44) | DECLARED |
+| flate2 | 1.1.11 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/flate2/1.1.11) | DECLARED |
+| futures | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures/0.3.34) | DECLARED |
+| native-tls | 0.2.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/native-tls/0.2.18) | DECLARED |
+| nsh-base | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-base/0.10.1) | DECLARED |
+| nsh-core | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-core/0.10.1) | DECLARED |
+| rusqlite | 0.32.1 | MIT | [crates.io](https://crates.io/crates/rusqlite/0.32.1) | DECLARED |
+| rust_decimal | 1.43.0 | MIT | [crates.io](https://crates.io/crates/rust_decimal/1.43.0) | DECLARED |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_json/1.0.157) | DECLARED |
+| tokio | 1.55.0 | MIT | [crates.io](https://crates.io/crates/tokio/1.55.0) | DECLARED |
+| tungstenite | 0.30.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/tungstenite/0.30.0) | DECLARED |
+| ureq | 3.6.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ureq/3.6.0) | DECLARED |
+| uuid | 1.30.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/uuid/1.30.0) | DECLARED |
+| windows-sys | 0.101.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-sys/0.101.0) | DECLARED |
+| windows-sys | 0.52.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-sys/0.52.0) | DECLARED |
+| windows-sys | 0.61.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-sys/0.61.2) | DECLARED |
+
+## Current Native Rust Dependencies
+
+The following packages are recorded in the current `ext/quantfalcon-native` Cargo metadata, excluding the project's own `quantfalcon-native` crate.
+
+| Package | Version | License | Source | Status |
+|---|---|---|---|---|
+| adk-agent | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-agent/3.1.0) | DECLARED |
+| adk-core | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-core/3.1.0) | DECLARED |
+| adk-devtools | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-devtools/3.1.0) | DECLARED |
+| adk-gemini | 3.1.0 | MIT AND Apache-2.0 | [crates.io](https://crates.io/crates/adk-gemini/3.1.0) | DECLARED |
+| adk-managed | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-managed/3.1.0) | DECLARED |
+| adk-model | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-model/3.1.0) | DECLARED |
+| adk-runner | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-runner/3.1.0) | DECLARED |
+| adk-rust | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-rust/3.1.0) | DECLARED |
+| adk-rust-macros | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-rust-macros/3.1.0) | DECLARED |
+| adk-sandbox | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-sandbox/3.1.0) | DECLARED |
+| adk-session | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-session/3.1.0) | DECLARED |
+| adk-telemetry | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-telemetry/3.1.0) | DECLARED |
+| adk-tool | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-tool/3.1.0) | DECLARED |
+| adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/adler2/2.0.1) | DECLARED |
+| ahash | 0.8.17 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ahash/0.8.17) | DECLARED |
+| aho-corasick | 1.1.5 | Unlicense OR MIT | [crates.io](https://crates.io/crates/aho-corasick/1.1.5) | DECLARED |
+| alloc-no-stdlib | 3.0.0 | BSD-3-Clause | [crates.io](https://crates.io/crates/alloc-no-stdlib/3.0.0) | DECLARED |
+| allocator-api2 | 0.2.22 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/allocator-api2/0.2.22) | DECLARED |
+| ambient-authority | 0.0.2 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/ambient-authority/0.0.2) | DECLARED |
+| android_system_properties | 0.1.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/android_system_properties/0.1.7) | DECLARED |
+| annotate-snippets | 0.12.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/annotate-snippets/0.12.18) | DECLARED |
+| anstyle | 1.0.15 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/anstyle/1.0.15) | DECLARED |
+| anyhow | 1.0.105 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/anyhow/1.0.105) | DECLARED |
+| arc-swap | 1.9.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/arc-swap/1.9.5) | DECLARED |
+| arraydeque | 0.5.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/arraydeque/0.5.1) | DECLARED |
+| arrayvec | 0.7.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/arrayvec/0.7.9) | DECLARED |
+| async-openai | 0.41.3 | MIT | [crates.io](https://crates.io/crates/async-openai/0.41.3) | DECLARED |
+| async-openai-macros | 0.3.0 | MIT | [crates.io](https://crates.io/crates/async-openai-macros/0.3.0) | DECLARED |
+| async-stream | 0.3.6 | MIT | [crates.io](https://crates.io/crates/async-stream/0.3.6) | DECLARED |
+| async-stream-impl | 0.3.6 | MIT | [crates.io](https://crates.io/crates/async-stream-impl/0.3.6) | DECLARED |
+| async-trait | 0.1.95 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/async-trait/0.1.95) | DECLARED |
+| atomic-waker | 1.1.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/atomic-waker/1.1.2) | DECLARED |
+| autocfg | 1.5.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/autocfg/1.5.2) | DECLARED |
+| aws-lc-rs | 1.20.0 | ISC AND (Apache-2.0 OR ISC) | [crates.io](https://crates.io/crates/aws-lc-rs/1.20.0) | DECLARED |
+| aws-lc-sys | 0.48.0 | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) | [crates.io](https://crates.io/crates/aws-lc-sys/0.48.0) | DECLARED |
+| base62 | 2.3.0 | MIT | [crates.io](https://crates.io/crates/base62/2.3.0) | DECLARED |
+| base64 | 0.22.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/base64/0.22.1) | DECLARED |
+| base64 | 0.23.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/base64/0.23.1) | DECLARED |
+| base64ct | 1.8.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/base64ct/1.8.3) | DECLARED |
+| bit-set | 0.8.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/bit-set/0.8.0) | DECLARED |
+| bit-vec | 0.8.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/bit-vec/0.8.0) | DECLARED |
+| bitflags | 1.3.2 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/bitflags/1.3.2) | DECLARED |
+| bitflags | 2.13.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/bitflags/2.13.2) | DECLARED |
+| block-buffer | 0.10.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/block-buffer/0.10.4) | DECLARED |
+| block-buffer | 0.12.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/block-buffer/0.12.3) | DECLARED |
+| borrow-or-share | 0.2.4 | MIT-0 | [crates.io](https://crates.io/crates/borrow-or-share/0.2.4) | DECLARED |
+| borsh | 1.9.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/borsh/1.9.0) | DECLARED |
+| borsh-derive | 1.9.0 | Apache-2.0 | [crates.io](https://crates.io/crates/borsh-derive/1.9.0) | DECLARED |
+| brotli-decompressor | 6.4.2 | BSD-3-Clause/MIT | [crates.io](https://crates.io/crates/brotli-decompressor/6.4.2) | DECLARED |
+| bstr | 1.14.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/bstr/1.14.0) | DECLARED |
+| bumpalo | 3.20.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/bumpalo/3.20.4) | DECLARED |
+| bytecount | 0.6.9 | Apache-2.0/MIT | [crates.io](https://crates.io/crates/bytecount/0.6.9) | DECLARED |
+| bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/bytemuck/1.25.2) | DECLARED |
+| bytemuck_derive | 1.12.1 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/bytemuck_derive/1.12.1) | DECLARED |
+| bytes | 1.12.2 | MIT | [crates.io](https://crates.io/crates/bytes/1.12.2) | DECLARED |
+| cap-primitives | 4.0.3 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/cap-primitives/4.0.3) | DECLARED |
+| cap-std | 4.0.3 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/cap-std/4.0.3) | DECLARED |
+| cc | 1.15.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cc/1.15.0) | DECLARED |
+| cfg-if | 1.0.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cfg-if/1.0.5) | DECLARED |
+| cfg_aliases | 0.2.2 | MIT | [crates.io](https://crates.io/crates/cfg_aliases/0.2.2) | DECLARED |
+| chacha20 | 0.10.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/chacha20/0.10.2) | DECLARED |
+| chrono | 0.4.46 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/chrono/0.4.46) | DECLARED |
+| cmake | 0.1.58 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cmake/0.1.58) | DECLARED |
+| const-oid | 0.10.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/const-oid/0.10.3) | DECLARED |
+| core-foundation | 0.10.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/core-foundation/0.10.1) | DECLARED |
+| core-foundation-sys | 0.8.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/core-foundation-sys/0.8.7) | DECLARED |
+| core_detect | 1.0.0 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/core_detect/1.0.0) | DECLARED |
+| cpufeatures | 0.2.17 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cpufeatures/0.2.17) | DECLARED |
+| cpufeatures | 0.3.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cpufeatures/0.3.2) | DECLARED |
+| crc32fast | 1.5.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crc32fast/1.5.6) | DECLARED |
+| crossbeam-deque | 0.8.8 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crossbeam-deque/0.8.8) | DECLARED |
+| crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crossbeam-epoch/0.9.21) | DECLARED |
+| crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crossbeam-utils/0.8.23) | DECLARED |
+| crypto-common | 0.1.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crypto-common/0.1.7) | DECLARED |
+| crypto-common | 0.2.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crypto-common/0.2.2) | DECLARED |
+| darling | 0.20.11 | MIT | [crates.io](https://crates.io/crates/darling/0.20.11) | DECLARED |
+| darling_core | 0.20.11 | MIT | [crates.io](https://crates.io/crates/darling_core/0.20.11) | DECLARED |
+| darling_macro | 0.20.11 | MIT | [crates.io](https://crates.io/crates/darling_macro/0.20.11) | DECLARED |
+| data-encoding | 2.11.1 | MIT | [crates.io](https://crates.io/crates/data-encoding/2.11.1) | DECLARED |
+| der | 0.8.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/der/0.8.3) | DECLARED |
+| deranged | 0.5.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/deranged/0.5.9) | DECLARED |
+| derive_builder | 0.20.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/derive_builder/0.20.2) | DECLARED |
+| derive_builder_core | 0.20.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/derive_builder_core/0.20.2) | DECLARED |
+| derive_builder_macro | 0.20.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/derive_builder_macro/0.20.2) | DECLARED |
+| digest | 0.10.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/digest/0.10.7) | DECLARED |
+| digest | 0.11.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/digest/0.11.3) | DECLARED |
+| displaydoc | 0.2.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/displaydoc/0.2.7) | DECLARED |
+| dunce | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 | [crates.io](https://crates.io/crates/dunce/1.0.5) | DECLARED |
+| dyn-clone | 1.0.20 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/dyn-clone/1.0.20) | DECLARED |
+| either | 1.19.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/either/1.19.0) | DECLARED |
+| email_address | 0.2.10 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/email_address/0.2.10) | DECLARED |
+| encoding_rs | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause | [crates.io](https://crates.io/crates/encoding_rs/0.8.44) | DECLARED |
+| encoding_rs_io | 0.1.8 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/encoding_rs_io/0.1.8) | DECLARED |
+| equivalent | 1.0.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/equivalent/1.0.3) | DECLARED |
+| errno | 0.3.15 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/errno/0.3.15) | DECLARED |
+| eventsource-stream | 0.2.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/eventsource-stream/0.2.3) | DECLARED |
+| fallible-iterator | 0.3.0 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/fallible-iterator/0.3.0) | DECLARED |
+| fallible-streaming-iterator | 0.1.9 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/fallible-streaming-iterator/0.1.9) | DECLARED |
+| fancy-regex | 0.18.0 | MIT | [crates.io](https://crates.io/crates/fancy-regex/0.18.0) | DECLARED |
+| fastrand | 2.5.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/fastrand/2.5.0) | DECLARED |
+| find-msvc-tools | 0.1.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/find-msvc-tools/0.1.18) | DECLARED |
+| flate2 | 1.1.11 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/flate2/1.1.11) | DECLARED |
+| fluent-uri | 0.4.1 | MIT | [crates.io](https://crates.io/crates/fluent-uri/0.4.1) | DECLARED |
+| fnv | 1.0.7 | Apache-2.0 / MIT | [crates.io](https://crates.io/crates/fnv/1.0.7) | DECLARED |
+| foldhash | 0.2.0 | Zlib | [crates.io](https://crates.io/crates/foldhash/0.2.0) | DECLARED |
+| font-types | 0.12.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/font-types/0.12.7) | DECLARED |
+| foreign-types | 0.3.2 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/foreign-types/0.3.2) | DECLARED |
+| foreign-types-shared | 0.1.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/foreign-types-shared/0.1.1) | DECLARED |
+| form_urlencoded | 1.2.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/form_urlencoded/1.2.3) | DECLARED |
+| fraction | 0.15.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/fraction/0.15.4) | DECLARED |
+| fs-set-times | 0.20.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/fs-set-times/0.20.4) | DECLARED |
+| futf | 0.1.5 | MIT / Apache-2.0 | [crates.io](https://crates.io/crates/futf/0.1.5) | DECLARED |
+| futures | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures/0.3.34) | DECLARED |
+| futures-channel | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-channel/0.3.34) | DECLARED |
+| futures-core | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-core/0.3.34) | DECLARED |
+| futures-executor | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-executor/0.3.34) | DECLARED |
+| futures-io | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-io/0.3.34) | DECLARED |
+| futures-macro | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-macro/0.3.34) | DECLARED |
+| futures-sink | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-sink/0.3.34) | DECLARED |
+| futures-task | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-task/0.3.34) | DECLARED |
+| futures-util | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-util/0.3.34) | DECLARED |
+| generic-array | 0.14.7 | MIT | [crates.io](https://crates.io/crates/generic-array/0.14.7) | DECLARED |
+| getrandom | 0.2.17 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/getrandom/0.2.17) | DECLARED |
+| getrandom | 0.3.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/getrandom/0.3.4) | DECLARED |
+| getrandom | 0.4.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/getrandom/0.4.4) | DECLARED |
+| glob | 0.3.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/glob/0.3.4) | DECLARED |
+| globset | 0.4.22 | Unlicense OR MIT | [crates.io](https://crates.io/crates/globset/0.4.22) | DECLARED |
+| globwalk | 0.8.1 | MIT | [crates.io](https://crates.io/crates/globwalk/0.8.1) | DECLARED |
+| granit-parser | 1.3.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/granit-parser/1.3.0) | DECLARED |
+| h2 | 0.4.21 | MIT | [crates.io](https://crates.io/crates/h2/0.4.21) | DECLARED |
+| hashbrown | 0.14.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hashbrown/0.14.5) | DECLARED |
+| hashbrown | 0.17.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hashbrown/0.17.2) | DECLARED |
+| hashlink | 0.9.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hashlink/0.9.1) | DECLARED |
+| heck | 0.5.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/heck/0.5.0) | DECLARED |
+| html5ever | 0.27.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/html5ever/0.27.0) | DECLARED |
+| http | 1.6.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/http/1.6.0) | DECLARED |
+| http-body | 1.1.0 | MIT | [crates.io](https://crates.io/crates/http-body/1.1.0) | DECLARED |
+| http-body-util | 0.1.5 | MIT | [crates.io](https://crates.io/crates/http-body-util/0.1.5) | DECLARED |
+| httparse | 1.10.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/httparse/1.10.1) | DECLARED |
+| httpdate | 1.0.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/httpdate/1.0.4) | DECLARED |
+| hybrid-array | 0.4.16 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hybrid-array/0.4.16) | DECLARED |
+| hyper | 1.13.1 | MIT | [crates.io](https://crates.io/crates/hyper/1.13.1) | DECLARED |
+| hyper-rustls | 0.27.11 | Apache-2.0 OR ISC OR MIT | [crates.io](https://crates.io/crates/hyper-rustls/0.27.11) | DECLARED |
+| hyper-util | 0.1.22 | MIT | [crates.io](https://crates.io/crates/hyper-util/0.1.22) | DECLARED |
+| iana-time-zone | 0.1.65 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/iana-time-zone/0.1.65) | DECLARED |
+| iana-time-zone-haiku | 0.1.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/iana-time-zone-haiku/0.1.2) | DECLARED |
+| icu_collections | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_collections/2.4.0) | DECLARED |
+| icu_locale_core | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_locale_core/2.4.0) | DECLARED |
+| icu_normalizer | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_normalizer/2.4.0) | DECLARED |
+| icu_normalizer_data | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_normalizer_data/2.4.0) | DECLARED |
+| icu_properties | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_properties/2.4.0) | DECLARED |
+| icu_properties_data | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_properties_data/2.4.0) | DECLARED |
+| icu_provider | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_provider/2.4.0) | DECLARED |
+| ident_case | 1.0.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/ident_case/1.0.1) | DECLARED |
+| idna | 1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/idna/1.1.0) | DECLARED |
+| idna_adapter | 1.2.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/idna_adapter/1.2.2) | DECLARED |
+| ignore | 0.4.35 | Unlicense OR MIT | [crates.io](https://crates.io/crates/ignore/0.4.35) | DECLARED |
+| imagesize | 0.15.0 | MIT | [crates.io](https://crates.io/crates/imagesize/0.15.0) | DECLARED |
+| indexmap | 2.15.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/indexmap/2.15.0) | DECLARED |
+| io-extras | 0.19.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/io-extras/0.19.1) | DECLARED |
+| io-lifetimes | 2.0.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/io-lifetimes/2.0.4) | DECLARED |
+| io-lifetimes | 3.0.2 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/io-lifetimes/3.0.2) | DECLARED |
+| ipnet | 2.12.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ipnet/2.12.3) | DECLARED |
+| itertools | 0.11.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/itertools/0.11.0) | DECLARED |
+| itoa | 1.0.19 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/itoa/1.0.19) | DECLARED |
+| jni | 0.22.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jni/0.22.5) | DECLARED |
+| jni-macros | 0.22.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jni-macros/0.22.5) | DECLARED |
+| jni-sys | 0.4.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jni-sys/0.4.1) | DECLARED |
+| jni-sys-macros | 0.4.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jni-sys-macros/0.4.1) | DECLARED |
+| jobserver | 0.1.36 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jobserver/0.1.36) | DECLARED |
+| js-sys | 0.3.107 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/js-sys/0.3.107) | DECLARED |
+| jsonschema | 0.47.0 | MIT | [crates.io](https://crates.io/crates/jsonschema/0.47.0) | DECLARED |
+| jsonschema-regex | 0.47.0 | MIT | [crates.io](https://crates.io/crates/jsonschema-regex/0.47.0) | DECLARED |
+| lazy_static | 1.5.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/lazy_static/1.5.1) | DECLARED |
+| libc | 0.2.192 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/libc/0.2.192) | DECLARED |
+| libsqlite3-sys | 0.30.1 | MIT | [crates.io](https://crates.io/crates/libsqlite3-sys/0.30.1) | DECLARED |
+| linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/linux-raw-sys/0.12.1) | DECLARED |
+| litemap | 0.8.3 | Unicode-3.0 | [crates.io](https://crates.io/crates/litemap/0.8.3) | DECLARED |
+| lock_api | 0.4.14 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/lock_api/0.4.14) | DECLARED |
+| log | 0.4.35 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/log/0.4.35) | DECLARED |
+| lru-slab | 0.1.3 | MIT OR Apache-2.0 OR Zlib | [crates.io](https://crates.io/crates/lru-slab/0.1.3) | DECLARED |
+| mac | 0.1.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/mac/0.1.1) | DECLARED |
+| markdown | 1.0.0 | MIT | [crates.io](https://crates.io/crates/markdown/1.0.0) | DECLARED |
+| markup5ever | 0.12.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/markup5ever/0.12.1) | DECLARED |
+| markup5ever_rcdom | 0.3.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/markup5ever_rcdom/0.3.0) | DECLARED |
+| matchers | 0.2.0 | MIT | [crates.io](https://crates.io/crates/matchers/0.2.0) | DECLARED |
+| maybe-owned | 0.3.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/maybe-owned/0.3.4) | DECLARED |
+| memchr | 2.8.4 | Unlicense OR MIT | [crates.io](https://crates.io/crates/memchr/2.8.4) | DECLARED |
+| micromap | 0.3.0 | MIT | [crates.io](https://crates.io/crates/micromap/0.3.0) | DECLARED |
+| mime | 0.3.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/mime/0.3.18) | DECLARED |
+| mime_guess | 2.0.5 | MIT | [crates.io](https://crates.io/crates/mime_guess/2.0.5) | DECLARED |
+| minimal-lexical | 0.2.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/minimal-lexical/0.2.1) | DECLARED |
+| miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | [crates.io](https://crates.io/crates/miniz_oxide/0.9.1) | DECLARED |
+| mio | 1.2.6 | MIT | [crates.io](https://crates.io/crates/mio/1.2.6) | DECLARED |
+| multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/multiversion_no_op/1.0.0) | DECLARED |
+| native-tls | 0.2.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/native-tls/0.2.18) | DECLARED |
+| new_debug_unreachable | 1.0.6 | MIT | [crates.io](https://crates.io/crates/new_debug_unreachable/1.0.6) | DECLARED |
+| nohash-hasher | 0.2.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/nohash-hasher/0.2.0) | DECLARED |
+| nom | 7.1.3 | MIT | [crates.io](https://crates.io/crates/nom/7.1.3) | DECLARED |
+| normpath | 1.5.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/normpath/1.5.2) | DECLARED |
+| nsh-base | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-base/0.10.1) | DECLARED |
+| nsh-core | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-core/0.10.1) | DECLARED |
+| nsh-macros | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-macros/0.10.1) | DECLARED |
+| nu-ansi-term | 0.50.3 | MIT | [crates.io](https://crates.io/crates/nu-ansi-term/0.50.3) | DECLARED |
+| num | 0.4.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num/0.4.3) | DECLARED |
+| num-bigint | 0.4.8 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-bigint/0.4.8) | DECLARED |
+| num-cmp | 0.1.0 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/num-cmp/0.1.0) | DECLARED |
+| num-complex | 0.4.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-complex/0.4.6) | DECLARED |
+| num-conv | 0.2.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-conv/0.2.2) | DECLARED |
+| num-integer | 0.1.47 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-integer/0.1.47) | DECLARED |
+| num-iter | 0.1.46 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-iter/0.1.46) | DECLARED |
+| num-rational | 0.4.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-rational/0.4.2) | DECLARED |
+| num-traits | 0.2.19 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-traits/0.2.19) | DECLARED |
+| once_cell | 1.21.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/once_cell/1.21.4) | DECLARED |
+| openssl | 0.10.83 | Apache-2.0 | [crates.io](https://crates.io/crates/openssl/0.10.83) | DECLARED |
+| openssl-macros | 0.1.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/openssl-macros/0.1.2) | DECLARED |
+| openssl-probe | 0.2.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/openssl-probe/0.2.2) | DECLARED |
+| openssl-sys | 0.9.119 | MIT | [crates.io](https://crates.io/crates/openssl-sys/0.9.119) | DECLARED |
+| ordered-float | 5.5.1 | MIT | [crates.io](https://crates.io/crates/ordered-float/5.5.1) | DECLARED |
+| outref | 0.5.2 | MIT | [crates.io](https://crates.io/crates/outref/0.5.2) | DECLARED |
+| parking_lot | 0.12.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/parking_lot/0.12.5) | DECLARED |
+| parking_lot_core | 0.9.12 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/parking_lot_core/0.9.12) | DECLARED |
+| pem-rfc7468 | 1.0.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/pem-rfc7468/1.0.0) | DECLARED |
+| percent-encoding | 2.3.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/percent-encoding/2.3.2) | DECLARED |
+| phf | 0.11.3 | MIT | [crates.io](https://crates.io/crates/phf/0.11.3) | DECLARED |
+| phf_codegen | 0.11.3 | MIT | [crates.io](https://crates.io/crates/phf_codegen/0.11.3) | DECLARED |
+| phf_generator | 0.11.3 | MIT | [crates.io](https://crates.io/crates/phf_generator/0.11.3) | DECLARED |
+| phf_shared | 0.11.3 | MIT | [crates.io](https://crates.io/crates/phf_shared/0.11.3) | DECLARED |
+| pin-project-lite | 0.2.19 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/pin-project-lite/0.2.19) | DECLARED |
+| pkg-config | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/pkg-config/0.3.34) | DECLARED |
+| potential_utf | 0.1.6 | Unicode-3.0 | [crates.io](https://crates.io/crates/potential_utf/0.1.6) | DECLARED |
+| powerfmt | 0.2.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/powerfmt/0.2.1) | DECLARED |
+| ppv-lite86 | 0.2.21 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ppv-lite86/0.2.21) | DECLARED |
+| precomputed-hash | 0.1.1 | MIT | [crates.io](https://crates.io/crates/precomputed-hash/0.1.1) | DECLARED |
+| proc-macro-crate | 3.5.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/proc-macro-crate/3.5.0) | DECLARED |
+| proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/proc-macro2/1.0.107) | DECLARED |
+| quinn | 0.11.12 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/quinn/0.11.12) | DECLARED |
+| quinn-proto | 0.11.19 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/quinn-proto/0.11.19) | DECLARED |
+| quinn-udp | 0.5.16 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/quinn-udp/0.5.16) | DECLARED |
+| quote | 1.0.47 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/quote/1.0.47) | DECLARED |
+| r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | [crates.io](https://crates.io/crates/r-efi/5.3.0) | COMPATIBLE-IF-ELECT-PERMISSIVE |
+| r-efi | 7.2.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | [crates.io](https://crates.io/crates/r-efi/7.2.0) | COMPATIBLE-IF-ELECT-PERMISSIVE |
+| rand | 0.10.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand/0.10.5) | DECLARED |
+| rand | 0.8.8 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand/0.8.8) | DECLARED |
+| rand | 0.9.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand/0.9.5) | DECLARED |
+| rand_chacha | 0.3.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_chacha/0.3.1) | DECLARED |
+| rand_chacha | 0.9.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_chacha/0.9.0) | DECLARED |
+| rand_core | 0.10.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_core/0.10.1) | DECLARED |
+| rand_core | 0.6.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_core/0.6.4) | DECLARED |
+| rand_core | 0.9.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_core/0.9.5) | DECLARED |
+| rand_pcg | 0.10.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_pcg/0.10.3) | DECLARED |
+| read-fonts | 0.41.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/read-fonts/0.41.0) | DECLARED |
+| redox_syscall | 0.5.18 | MIT | [crates.io](https://crates.io/crates/redox_syscall/0.5.18) | DECLARED |
+| ref-cast | 1.0.27 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ref-cast/1.0.27) | DECLARED |
+| ref-cast-impl | 1.0.27 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ref-cast-impl/1.0.27) | DECLARED |
+| referencing | 0.47.0 | MIT | [crates.io](https://crates.io/crates/referencing/0.47.0) | DECLARED |
+| regex | 1.13.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/regex/1.13.2) | DECLARED |
+| regex-automata | 0.4.19 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/regex-automata/0.4.19) | DECLARED |
+| regex-syntax | 0.8.12 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/regex-syntax/0.8.12) | DECLARED |
+| reqwest | 0.13.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/reqwest/0.13.5) | DECLARED |
+| ring | 0.17.14 | Apache-2.0 AND ISC | [crates.io](https://crates.io/crates/ring/0.17.14) | DECLARED |
+| rusqlite | 0.32.1 | MIT | [crates.io](https://crates.io/crates/rusqlite/0.32.1) | DECLARED |
+| rust-i18n | 4.2.4 | MIT | [crates.io](https://crates.io/crates/rust-i18n/4.2.4) | DECLARED |
+| rust-i18n-macro | 4.2.4 | MIT | [crates.io](https://crates.io/crates/rust-i18n-macro/4.2.4) | DECLARED |
+| rust-i18n-support | 4.2.4 | MIT | [crates.io](https://crates.io/crates/rust-i18n-support/4.2.4) | DECLARED |
+| rust_decimal | 1.43.0 | MIT | [crates.io](https://crates.io/crates/rust_decimal/1.43.0) | DECLARED |
+| rustc-hash | 2.1.5 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/rustc-hash/2.1.5) | DECLARED |
+| rustc_version | 0.4.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rustc_version/0.4.1) | DECLARED |
+| rustix | 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/rustix/1.1.6) | DECLARED |
+| rustix-linux-procfs | 0.1.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/rustix-linux-procfs/0.1.1) | DECLARED |
+| rustls | 0.23.49 | Apache-2.0 OR ISC OR MIT | [crates.io](https://crates.io/crates/rustls/0.23.49) | DECLARED |
+| rustls-native-certs | 0.8.5 | Apache-2.0 OR ISC OR MIT | [crates.io](https://crates.io/crates/rustls-native-certs/0.8.5) | DECLARED |
+| rustls-pki-types | 1.16.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rustls-pki-types/1.16.0) | DECLARED |
+| rustls-platform-verifier | 0.7.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rustls-platform-verifier/0.7.1) | DECLARED |
+| rustls-platform-verifier-android | 0.2.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rustls-platform-verifier-android/0.2.0) | DECLARED |
+| rustls-webpki | 0.103.17 | ISC | [crates.io](https://crates.io/crates/rustls-webpki/0.103.17) | DECLARED |
+| rustversion | 1.0.23 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rustversion/1.0.23) | DECLARED |
+| ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 | [crates.io](https://crates.io/crates/ryu/1.0.23) | DECLARED |
+| same-file | 1.0.6 | Unlicense/MIT | [crates.io](https://crates.io/crates/same-file/1.0.6) | DECLARED |
+| schannel | 0.1.31 | MIT | [crates.io](https://crates.io/crates/schannel/0.1.31) | DECLARED |
+| schemars | 1.2.3 | MIT | [crates.io](https://crates.io/crates/schemars/1.2.3) | DECLARED |
+| schemars_derive | 1.2.3 | MIT | [crates.io](https://crates.io/crates/schemars_derive/1.2.3) | DECLARED |
+| scopeguard | 1.2.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/scopeguard/1.2.0) | DECLARED |
+| secrecy | 0.10.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/secrecy/0.10.3) | DECLARED |
+| security-framework | 3.7.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/security-framework/3.7.0) | DECLARED |
+| security-framework-sys | 2.17.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/security-framework-sys/2.17.0) | DECLARED |
+| semver | 1.0.28 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/semver/1.0.28) | DECLARED |
+| serde | 1.0.230 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde/1.0.230) | DECLARED |
+| serde-saphyr | 1.3.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde-saphyr/1.3.0) | DECLARED |
+| serde_core | 1.0.230 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_core/1.0.230) | DECLARED |
+| serde_derive | 1.0.230 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_derive/1.0.230) | DECLARED |
+| serde_derive_internals | 0.30.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_derive_internals/0.30.0) | DECLARED |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_json/1.0.157) | DECLARED |
+| serde_spanned | 0.6.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_spanned/0.6.9) | DECLARED |
+| serde_urlencoded | 0.7.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/serde_urlencoded/0.7.1) | DECLARED |
+| sha1 | 0.11.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/sha1/0.11.0) | DECLARED |
+| sha2 | 0.10.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/sha2/0.10.9) | DECLARED |
+| sha2 | 0.11.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/sha2/0.11.3) | DECLARED |
+| sharded-slab | 0.1.7 | MIT | [crates.io](https://crates.io/crates/sharded-slab/0.1.7) | DECLARED |
+| shlex | 2.0.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/shlex/2.0.1) | DECLARED |
+| signal-hook-registry | 1.4.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/signal-hook-registry/1.4.9) | DECLARED |
+| simd-adler32 | 0.3.10 | MIT | [crates.io](https://crates.io/crates/simd-adler32/0.3.10) | DECLARED |
+| simd_cesu8 | 1.2.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/simd_cesu8/1.2.1) | DECLARED |
+| simdutf8 | 0.1.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/simdutf8/0.1.5) | DECLARED |
+| siphasher | 1.0.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/siphasher/1.0.5) | DECLARED |
+| skrifa | 0.44.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/skrifa/0.44.0) | DECLARED |
+| slab | 0.4.12 | MIT | [crates.io](https://crates.io/crates/slab/0.4.12) | DECLARED |
+| slotmap | 1.1.1 | Zlib | [crates.io](https://crates.io/crates/slotmap/1.1.1) | DECLARED |
+| smallvec | 1.16.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/smallvec/1.16.7) | DECLARED |
+| snafu | 0.8.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/snafu/0.8.9) | DECLARED |
+| snafu-derive | 0.8.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/snafu-derive/0.8.9) | DECLARED |
+| socket2 | 0.6.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/socket2/0.6.7) | DECLARED |
+| stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/stable_deref_trait/1.2.1) | DECLARED |
+| string_cache | 0.8.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/string_cache/0.8.9) | DECLARED |
+| string_cache_codegen | 0.5.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/string_cache_codegen/0.5.4) | DECLARED |
+| strsim | 0.11.1 | MIT | [crates.io](https://crates.io/crates/strsim/0.11.1) | DECLARED |
+| strum_macros | 0.28.0 | MIT | [crates.io](https://crates.io/crates/strum_macros/0.28.0) | DECLARED |
+| subtle | 2.6.1 | BSD-3-Clause | [crates.io](https://crates.io/crates/subtle/2.6.1) | DECLARED |
+| syn | 2.0.119 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/syn/2.0.119) | DECLARED |
+| syn | 3.0.10 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/syn/3.0.10) | DECLARED |
+| sync_wrapper | 1.0.3 | Apache-2.0 | [crates.io](https://crates.io/crates/sync_wrapper/1.0.3) | DECLARED |
+| synstructure | 0.14.0 | MIT | [crates.io](https://crates.io/crates/synstructure/0.14.0) | DECLARED |
+| taffy | 0.16.1 | MIT | [crates.io](https://crates.io/crates/taffy/0.16.1) | DECLARED |
+| tempfile | 3.27.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/tempfile/3.27.0) | DECLARED |
+| tendril | 0.4.3 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/tendril/0.4.3) | DECLARED |
+| thiserror | 2.0.27 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/thiserror/2.0.27) | DECLARED |
+| thiserror-impl | 2.0.27 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/thiserror-impl/2.0.27) | DECLARED |
+| thread_local | 1.1.10 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/thread_local/1.1.10) | DECLARED |
+| time | 0.3.55 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/time/0.3.55) | DECLARED |
+| time-core | 0.1.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/time-core/0.1.9) | DECLARED |
+| time-macros | 0.2.32 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/time-macros/0.2.32) | DECLARED |
+| tinystr | 0.8.5 | Unicode-3.0 | [crates.io](https://crates.io/crates/tinystr/0.8.5) | DECLARED |
+| tinyvec | 1.13.3 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/tinyvec/1.13.3) | DECLARED |
+| tokio | 1.55.0 | MIT | [crates.io](https://crates.io/crates/tokio/1.55.0) | DECLARED |
+| tokio-macros | 2.7.2 | MIT | [crates.io](https://crates.io/crates/tokio-macros/2.7.2) | DECLARED |
+| tokio-rustls | 0.26.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/tokio-rustls/0.26.6) | DECLARED |
+| tokio-stream | 0.1.19 | MIT | [crates.io](https://crates.io/crates/tokio-stream/0.1.19) | DECLARED |
+| tokio-util | 0.7.20 | MIT | [crates.io](https://crates.io/crates/tokio-util/0.7.20) | DECLARED |
+| toml | 0.8.23 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml/0.8.23) | DECLARED |
+| toml_datetime | 0.6.11 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_datetime/0.6.11) | DECLARED |
+| toml_datetime | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_datetime/1.1.3+spec-1.1.0) | DECLARED |
+| toml_edit | 0.22.27 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_edit/0.22.27) | DECLARED |
+| toml_edit | 0.25.22+spec-1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_edit/0.25.22+spec-1.1.0) | DECLARED |
+| toml_parser | 1.1.7+spec-1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_parser/1.1.7+spec-1.1.0) | DECLARED |
+| toml_write | 0.1.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_write/0.1.2) | DECLARED |
+| tower | 0.5.3 | MIT | [crates.io](https://crates.io/crates/tower/0.5.3) | DECLARED |
+| tower-http | 0.6.11 | MIT | [crates.io](https://crates.io/crates/tower-http/0.6.11) | DECLARED |
+| tower-layer | 0.3.3 | MIT | [crates.io](https://crates.io/crates/tower-layer/0.3.3) | DECLARED |
+| tower-service | 0.3.3 | MIT | [crates.io](https://crates.io/crates/tower-service/0.3.3) | DECLARED |
+| tracing | 0.1.45 | MIT | [crates.io](https://crates.io/crates/tracing/0.1.45) | DECLARED |
+| tracing-attributes | 0.1.32 | MIT | [crates.io](https://crates.io/crates/tracing-attributes/0.1.32) | DECLARED |
+| tracing-core | 0.1.37 | MIT | [crates.io](https://crates.io/crates/tracing-core/0.1.37) | DECLARED |
+| tracing-log | 0.2.0 | MIT | [crates.io](https://crates.io/crates/tracing-log/0.2.0) | DECLARED |
+| tracing-subscriber | 0.3.24 | MIT | [crates.io](https://crates.io/crates/tracing-subscriber/0.3.24) | DECLARED |
+| triomphe | 0.1.17 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/triomphe/0.1.17) | DECLARED |
+| try-lock | 0.2.5 | MIT | [crates.io](https://crates.io/crates/try-lock/0.2.5) | DECLARED |
+| tungstenite | 0.30.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/tungstenite/0.30.0) | DECLARED |
+| typenum | 1.20.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/typenum/1.20.1) | DECLARED |
+| unicase | 2.10.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/unicase/2.10.0) | DECLARED |
+| unicode-general-category | 1.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/unicode-general-category/1.1.0) | DECLARED |
+| unicode-id | 0.3.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/unicode-id/0.3.7) | DECLARED |
+| unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | [crates.io](https://crates.io/crates/unicode-ident/1.0.27) | DECLARED |
+| unicode-linebreak | 0.1.5 | Apache-2.0 | [crates.io](https://crates.io/crates/unicode-linebreak/0.1.5) | DECLARED |
+| unicode-properties | 0.1.5 | (MIT OR Apache-2.0) AND Unicode-3.0 | [crates.io](https://crates.io/crates/unicode-properties/0.1.5) | DECLARED |
+| unicode-segmentation | 1.14.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/unicode-segmentation/1.14.0) | DECLARED |
+| unicode-width | 0.2.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/unicode-width/0.2.3) | DECLARED |
+| untrusted | 0.9.0 | ISC | [crates.io](https://crates.io/crates/untrusted/0.9.0) | DECLARED |
+| ureq | 3.6.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ureq/3.6.0) | DECLARED |
+| ureq-proto | 0.7.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ureq-proto/0.7.2) | DECLARED |
+| url | 2.5.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/url/2.5.9) | DECLARED |
+| utf-8 | 0.7.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/utf-8/0.7.6) | DECLARED |
+| utf8-zero | 0.8.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/utf8-zero/0.8.1) | DECLARED |
+| utf8_iter | 1.1.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/utf8_iter/1.1.0) | DECLARED |
+| utf_types | 1.0.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/utf_types/1.0.0) | DECLARED |
+| uuid | 1.30.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/uuid/1.30.0) | DECLARED |
+| uuid-simd | 0.8.0 | MIT | [crates.io](https://crates.io/crates/uuid-simd/0.8.0) | DECLARED |
+| valuable | 0.1.1 | MIT | [crates.io](https://crates.io/crates/valuable/0.1.1) | DECLARED |
+| vcpkg | 0.2.15 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/vcpkg/0.2.15) | DECLARED |
+| version_check | 0.9.5 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/version_check/0.9.5) | DECLARED |
+| vsimd | 0.8.0 | MIT | [crates.io](https://crates.io/crates/vsimd/0.8.0) | DECLARED |
+| walkdir | 2.5.1 | Unlicense/MIT | [crates.io](https://crates.io/crates/walkdir/2.5.1) | DECLARED |
+| walkdir | 3.1.1 | Unlicense OR MIT | [crates.io](https://crates.io/crates/walkdir/3.1.1) | DECLARED |
+| want | 0.3.2 | MIT | [crates.io](https://crates.io/crates/want/0.3.2) | DECLARED |
+| wasi | 0.11.1+wasi-snapshot-preview1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/wasi/0.11.1+wasi-snapshot-preview1) | DECLARED |
+| wasip2 | 1.0.4+wasi-0.2.12 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/wasip2/1.0.4+wasi-0.2.12) | DECLARED |
+| wasm-bindgen | 0.2.130 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-bindgen/0.2.130) | DECLARED |
+| wasm-bindgen-futures | 0.4.80 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-bindgen-futures/0.4.80) | DECLARED |
+| wasm-bindgen-macro | 0.2.130 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-bindgen-macro/0.2.130) | DECLARED |
+| wasm-bindgen-macro-support | 0.2.130 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-bindgen-macro-support/0.2.130) | DECLARED |
+| wasm-bindgen-shared | 0.2.130 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-bindgen-shared/0.2.130) | DECLARED |
+| wasm-streams | 0.5.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-streams/0.5.0) | DECLARED |
+| web-sys | 0.3.107 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/web-sys/0.3.107) | DECLARED |
+| web-time | 1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/web-time/1.1.0) | DECLARED |
+| webpki-root-certs | 1.0.12 | CDLA-Permissive-2.0 | [crates.io](https://crates.io/crates/webpki-root-certs/1.0.12) | REVIEW |
+| winapi-util | 0.1.11 | Unlicense OR MIT | [crates.io](https://crates.io/crates/winapi-util/0.1.11) | DECLARED |
+| windows-core | 0.62.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-core/0.62.2) | DECLARED |
+| windows-implement | 0.60.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-implement/0.60.2) | DECLARED |
+| windows-interface | 0.59.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-interface/0.59.3) | DECLARED |
+| windows-link | 0.100.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-link/0.100.0) | DECLARED |
+| windows-link | 0.101.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-link/0.101.0) | DECLARED |
+| windows-link | 0.2.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-link/0.2.1) | DECLARED |
+| windows-result | 0.4.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-result/0.4.1) | DECLARED |
+| windows-strings | 0.5.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-strings/0.5.1) | DECLARED |
+| windows-sys | 0.101.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-sys/0.101.0) | DECLARED |
+| windows-sys | 0.52.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-sys/0.52.0) | DECLARED |
+| windows-sys | 0.61.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-sys/0.61.2) | DECLARED |
+| windows-targets | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-targets/0.52.6) | DECLARED |
+| windows_aarch64_gnullvm | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_aarch64_gnullvm/0.52.6) | DECLARED |
+| windows_aarch64_msvc | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_aarch64_msvc/0.52.6) | DECLARED |
+| windows_i686_gnu | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_i686_gnu/0.52.6) | DECLARED |
+| windows_i686_gnullvm | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_i686_gnullvm/0.52.6) | DECLARED |
+| windows_i686_msvc | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_i686_msvc/0.52.6) | DECLARED |
+| windows_x86_64_gnu | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_x86_64_gnu/0.52.6) | DECLARED |
+| windows_x86_64_gnullvm | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_x86_64_gnullvm/0.52.6) | DECLARED |
+| windows_x86_64_msvc | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_x86_64_msvc/0.52.6) | DECLARED |
+| winnow | 0.7.15 | MIT | [crates.io](https://crates.io/crates/winnow/0.7.15) | DECLARED |
+| winnow | 1.0.5 | MIT | [crates.io](https://crates.io/crates/winnow/1.0.5) | DECLARED |
+| winx | 0.36.5 | Apache-2.0 WITH LLVM-exception | [crates.io](https://crates.io/crates/winx/0.36.5) | DECLARED |
+| wit-bindgen | 0.57.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/wit-bindgen/0.57.1) | DECLARED |
+| writeable | 0.6.4 | Unicode-3.0 | [crates.io](https://crates.io/crates/writeable/0.6.4) | DECLARED |
+| wuff | 0.2.10 | MIT | [crates.io](https://crates.io/crates/wuff/0.2.10) | DECLARED |
+| xml5ever | 0.18.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/xml5ever/0.18.1) | DECLARED |
+| yoke | 0.8.4 | Unicode-3.0 | [crates.io](https://crates.io/crates/yoke/0.8.4) | DECLARED |
+| yoke-derive | 0.8.4 | Unicode-3.0 | [crates.io](https://crates.io/crates/yoke-derive/0.8.4) | DECLARED |
+| zerocopy | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/zerocopy/0.8.66) | DECLARED |
+| zerocopy-derive | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/zerocopy-derive/0.8.66) | DECLARED |
+| zerofrom | 0.1.8 | Unicode-3.0 | [crates.io](https://crates.io/crates/zerofrom/0.1.8) | DECLARED |
+| zerofrom-derive | 0.1.8 | Unicode-3.0 | [crates.io](https://crates.io/crates/zerofrom-derive/0.1.8) | DECLARED |
+| zeroize | 1.9.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/zeroize/1.9.2) | DECLARED |
+| zerotrie | 0.2.5 | Unicode-3.0 | [crates.io](https://crates.io/crates/zerotrie/0.2.5) | DECLARED |
+| zerovec | 0.11.9 | Unicode-3.0 | [crates.io](https://crates.io/crates/zerovec/0.11.9) | DECLARED |
+| zerovec-derive | 0.11.7 | Unicode-3.0 | [crates.io](https://crates.io/crates/zerovec-derive/0.11.7) | DECLARED |
+| zlib-rs | 0.6.10 | Zlib | [crates.io](https://crates.io/crates/zlib-rs/0.6.10) | DECLARED |
+| zmij | 1.0.23 | MIT | [crates.io](https://crates.io/crates/zmij/1.0.23) | DECLARED |
+
+## Current NSH Build Workspace Dependencies
+
+These packages come from the locally generated NSH Rust workspace. Generated wrapper crates named `nsh-app-quantfalcon-native-*` do not declare a license and remain UNKNOWN.
+
+| Package | Version | License | Source | Status |
+|---|---|---|---|---|
+| adk-agent | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-agent/3.1.0) | DECLARED |
+| adk-core | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-core/3.1.0) | DECLARED |
+| adk-devtools | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-devtools/3.1.0) | DECLARED |
+| adk-gemini | 3.1.0 | MIT AND Apache-2.0 | [crates.io](https://crates.io/crates/adk-gemini/3.1.0) | DECLARED |
+| adk-managed | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-managed/3.1.0) | DECLARED |
+| adk-model | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-model/3.1.0) | DECLARED |
+| adk-runner | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-runner/3.1.0) | DECLARED |
+| adk-rust | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-rust/3.1.0) | DECLARED |
+| adk-rust-macros | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-rust-macros/3.1.0) | DECLARED |
+| adk-sandbox | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-sandbox/3.1.0) | DECLARED |
+| adk-session | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-session/3.1.0) | DECLARED |
+| adk-telemetry | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-telemetry/3.1.0) | DECLARED |
+| adk-tool | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/adk-tool/3.1.0) | DECLARED |
+| adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/adler2/2.0.1) | DECLARED |
+| aead | 0.6.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/aead/0.6.1) | DECLARED |
+| aes | 0.9.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/aes/0.9.4) | DECLARED |
+| aes-gcm | 0.11.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/aes-gcm/0.11.1) | DECLARED |
+| aes-kw | 0.3.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/aes-kw/0.3.1) | DECLARED |
+| ahash | 0.8.17 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ahash/0.8.17) | DECLARED |
+| aho-corasick | 1.1.5 | Unlicense OR MIT | [crates.io](https://crates.io/crates/aho-corasick/1.1.5) | DECLARED |
+| alloc-no-stdlib | 3.0.0 | BSD-3-Clause | [crates.io](https://crates.io/crates/alloc-no-stdlib/3.0.0) | DECLARED |
+| alloc-stdlib | 0.3.0 | BSD-3-Clause | [crates.io](https://crates.io/crates/alloc-stdlib/0.3.0) | DECLARED |
+| allocator-api2 | 0.2.22 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/allocator-api2/0.2.22) | DECLARED |
+| ambient-authority | 0.0.2 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/ambient-authority/0.0.2) | DECLARED |
+| android_system_properties | 0.1.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/android_system_properties/0.1.7) | DECLARED |
+| annotate-snippets | 0.12.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/annotate-snippets/0.12.18) | DECLARED |
+| anstyle | 1.0.15 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/anstyle/1.0.15) | DECLARED |
+| anyhow | 1.0.105 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/anyhow/1.0.105) | DECLARED |
+| arc-swap | 1.9.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/arc-swap/1.9.5) | DECLARED |
+| arraydeque | 0.5.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/arraydeque/0.5.1) | DECLARED |
+| arrayref | 0.3.9 | BSD-2-Clause | [crates.io](https://crates.io/crates/arrayref/0.3.9) | DECLARED |
+| arrayvec | 0.7.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/arrayvec/0.7.9) | DECLARED |
+| ash | 0.38.0+1.3.281 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ash/0.38.0+1.3.281) | DECLARED |
+| async-lock | 3.5.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/async-lock/3.5.0) | DECLARED |
+| async-openai | 0.41.3 | MIT | [crates.io](https://crates.io/crates/async-openai/0.41.3) | DECLARED |
+| async-openai-macros | 0.3.0 | MIT | [crates.io](https://crates.io/crates/async-openai-macros/0.3.0) | DECLARED |
+| async-stream | 0.3.6 | MIT | [crates.io](https://crates.io/crates/async-stream/0.3.6) | DECLARED |
+| async-stream-impl | 0.3.6 | MIT | [crates.io](https://crates.io/crates/async-stream-impl/0.3.6) | DECLARED |
+| async-trait | 0.1.95 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/async-trait/0.1.95) | DECLARED |
+| atomic-waker | 1.1.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/atomic-waker/1.1.2) | DECLARED |
+| autocfg | 1.5.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/autocfg/1.5.2) | DECLARED |
+| aws-lc-rs | 1.20.0 | ISC AND (Apache-2.0 OR ISC) | [crates.io](https://crates.io/crates/aws-lc-rs/1.20.0) | DECLARED |
+| aws-lc-sys | 0.48.0 | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) | [crates.io](https://crates.io/crates/aws-lc-sys/0.48.0) | DECLARED |
+| base16ct | 1.0.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/base16ct/1.0.0) | DECLARED |
+| base62 | 2.3.0 | MIT | [crates.io](https://crates.io/crates/base62/2.3.0) | DECLARED |
+| base64 | 0.22.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/base64/0.22.1) | DECLARED |
+| base64 | 0.23.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/base64/0.23.1) | DECLARED |
+| base64-simd | 0.8.0 | MIT | [crates.io](https://crates.io/crates/base64-simd/0.8.0) | DECLARED |
+| base64ct | 1.8.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/base64ct/1.8.3) | DECLARED |
+| bincode | 1.3.3 | MIT | [crates.io](https://crates.io/crates/bincode/1.3.3) | DECLARED |
+| bindgen | 0.72.1 | BSD-3-Clause | [crates.io](https://crates.io/crates/bindgen/0.72.1) | DECLARED |
+| bit-set | 0.10.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/bit-set/0.10.0) | DECLARED |
+| bit-set | 0.8.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/bit-set/0.8.0) | DECLARED |
+| bit-vec | 0.8.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/bit-vec/0.8.0) | DECLARED |
+| bit-vec | 0.9.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/bit-vec/0.9.1) | DECLARED |
+| bitflags | 1.3.2 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/bitflags/1.3.2) | DECLARED |
+| bitflags | 2.13.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/bitflags/2.13.2) | DECLARED |
+| block-buffer | 0.10.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/block-buffer/0.10.4) | DECLARED |
+| block-buffer | 0.12.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/block-buffer/0.12.3) | DECLARED |
+| block-padding | 0.4.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/block-padding/0.4.2) | DECLARED |
+| block2 | 0.6.2 | MIT | [crates.io](https://crates.io/crates/block2/0.6.2) | DECLARED |
+| borrow-or-share | 0.2.4 | MIT-0 | [crates.io](https://crates.io/crates/borrow-or-share/0.2.4) | DECLARED |
+| borsh | 1.9.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/borsh/1.9.0) | DECLARED |
+| borsh-derive | 1.9.0 | Apache-2.0 | [crates.io](https://crates.io/crates/borsh-derive/1.9.0) | DECLARED |
+| brotli | 9.1.6 | BSD-3-Clause AND MIT | [crates.io](https://crates.io/crates/brotli/9.1.6) | DECLARED |
+| brotli-decompressor | 6.4.2 | BSD-3-Clause/MIT | [crates.io](https://crates.io/crates/brotli-decompressor/6.4.2) | DECLARED |
+| bstr | 1.14.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/bstr/1.14.0) | DECLARED |
+| bumpalo | 3.20.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/bumpalo/3.20.4) | DECLARED |
+| bytecount | 0.6.9 | Apache-2.0/MIT | [crates.io](https://crates.io/crates/bytecount/0.6.9) | DECLARED |
+| bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/bytemuck/1.25.2) | DECLARED |
+| bytemuck_derive | 1.12.1 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/bytemuck_derive/1.12.1) | DECLARED |
+| byteorder-lite | 0.1.0 | Unlicense OR MIT | [crates.io](https://crates.io/crates/byteorder-lite/0.1.0) | DECLARED |
+| bytes | 1.12.2 | MIT | [crates.io](https://crates.io/crates/bytes/1.12.2) | DECLARED |
+| cairo-rs | 0.22.11 | MIT | [crates.io](https://crates.io/crates/cairo-rs/0.22.11) | DECLARED |
+| cairo-sys-rs | 0.22.9 | MIT | [crates.io](https://crates.io/crates/cairo-sys-rs/0.22.9) | DECLARED |
+| cap-primitives | 4.0.3 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/cap-primitives/4.0.3) | DECLARED |
+| cap-std | 4.0.3 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/cap-std/4.0.3) | DECLARED |
+| cbc | 0.2.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cbc/0.2.1) | DECLARED |
+| cc | 1.15.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cc/1.15.0) | DECLARED |
+| cesu8 | 1.1.0 | Apache-2.0/MIT | [crates.io](https://crates.io/crates/cesu8/1.1.0) | DECLARED |
+| cexpr | 0.6.0 | Apache-2.0/MIT | [crates.io](https://crates.io/crates/cexpr/0.6.0) | DECLARED |
+| cfg-expr | 0.20.11 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cfg-expr/0.20.11) | DECLARED |
+| cfg-if | 1.0.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cfg-if/1.0.5) | DECLARED |
+| cfg_aliases | 0.2.2 | MIT | [crates.io](https://crates.io/crates/cfg_aliases/0.2.2) | DECLARED |
+| chacha20 | 0.10.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/chacha20/0.10.2) | DECLARED |
+| chacha20poly1305 | 0.11.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/chacha20poly1305/0.11.0) | DECLARED |
+| chrono | 0.4.46 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/chrono/0.4.46) | DECLARED |
+| cipher | 0.5.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cipher/0.5.2) | DECLARED |
+| clang-sys | 1.9.1 | Apache-2.0 | [crates.io](https://crates.io/crates/clang-sys/1.9.1) | DECLARED |
+| cmake | 0.1.58 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cmake/0.1.58) | DECLARED |
+| cmov | 0.5.4 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/cmov/0.5.4) | DECLARED |
+| codespan-reporting | 0.13.1 | Apache-2.0 | [crates.io](https://crates.io/crates/codespan-reporting/0.13.1) | DECLARED |
+| color_quant | 1.1.0 | MIT | [crates.io](https://crates.io/crates/color_quant/1.1.0) | DECLARED |
+| combine | 4.6.10 | MIT | [crates.io](https://crates.io/crates/combine/4.6.10) | DECLARED |
+| const-oid | 0.10.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/const-oid/0.10.3) | DECLARED |
+| constant_time_eq | 0.6.2 | CC0-1.0 OR MIT-0 OR Apache-2.0 | [crates.io](https://crates.io/crates/constant_time_eq/0.6.2) | DECLARED |
+| convert_case | 0.12.0 | MIT | [crates.io](https://crates.io/crates/convert_case/0.12.0) | DECLARED |
+| core-foundation | 0.10.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/core-foundation/0.10.1) | DECLARED |
+| core-foundation-sys | 0.8.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/core-foundation-sys/0.8.7) | DECLARED |
+| core_detect | 1.0.0 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/core_detect/1.0.0) | DECLARED |
+| cpubits | 0.1.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cpubits/0.1.1) | DECLARED |
+| cpufeatures | 0.2.17 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cpufeatures/0.2.17) | DECLARED |
+| cpufeatures | 0.3.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cpufeatures/0.3.2) | DECLARED |
+| crc32c | 0.6.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crc32c/0.6.9) | DECLARED |
+| crc32fast | 1.5.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crc32fast/1.5.6) | DECLARED |
+| crossbeam-channel | 0.5.17 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crossbeam-channel/0.5.17) | DECLARED |
+| crossbeam-deque | 0.8.8 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crossbeam-deque/0.8.8) | DECLARED |
+| crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crossbeam-epoch/0.9.21) | DECLARED |
+| crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crossbeam-utils/0.8.23) | DECLARED |
+| crunchy | 0.2.4 | MIT | [crates.io](https://crates.io/crates/crunchy/0.2.4) | DECLARED |
+| crypto-bigint | 0.7.12 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/crypto-bigint/0.7.12) | DECLARED |
+| crypto-common | 0.1.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crypto-common/0.1.7) | DECLARED |
+| crypto-common | 0.2.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/crypto-common/0.2.2) | DECLARED |
+| crypto-primes | 0.7.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/crypto-primes/0.7.2) | DECLARED |
+| cshake | 0.2.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/cshake/0.2.1) | DECLARED |
+| ctr | 0.10.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ctr/0.10.1) | DECLARED |
+| ctutils | 0.4.9 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/ctutils/0.4.9) | DECLARED |
+| curve25519-dalek | 5.1.0 | BSD-3-Clause | [crates.io](https://crates.io/crates/curve25519-dalek/5.1.0) | DECLARED |
+| curve25519-dalek-derive | 0.1.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/curve25519-dalek-derive/0.1.1) | DECLARED |
+| darling | 0.20.11 | MIT | [crates.io](https://crates.io/crates/darling/0.20.11) | DECLARED |
+| darling_core | 0.20.11 | MIT | [crates.io](https://crates.io/crates/darling_core/0.20.11) | DECLARED |
+| darling_macro | 0.20.11 | MIT | [crates.io](https://crates.io/crates/darling_macro/0.20.11) | DECLARED |
+| data-encoding | 2.11.1 | MIT | [crates.io](https://crates.io/crates/data-encoding/2.11.1) | DECLARED |
+| data-url | 0.3.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/data-url/0.3.2) | DECLARED |
+| der | 0.8.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/der/0.8.3) | DECLARED |
+| der_derive | 0.8.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/der_derive/0.8.0) | DECLARED |
+| deranged | 0.5.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/deranged/0.5.9) | DECLARED |
+| derive_builder | 0.20.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/derive_builder/0.20.2) | DECLARED |
+| derive_builder_core | 0.20.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/derive_builder_core/0.20.2) | DECLARED |
+| derive_builder_macro | 0.20.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/derive_builder_macro/0.20.2) | DECLARED |
+| digest | 0.10.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/digest/0.10.7) | DECLARED |
+| digest | 0.11.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/digest/0.11.3) | DECLARED |
+| dispatch2 | 0.3.1 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/dispatch2/0.3.1) | DECLARED |
+| displaydoc | 0.2.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/displaydoc/0.2.7) | DECLARED |
+| dlib | 0.5.3 | MIT | [crates.io](https://crates.io/crates/dlib/0.5.3) | DECLARED |
+| document-features | 0.2.12 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/document-features/0.2.12) | DECLARED |
+| dunce | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 | [crates.io](https://crates.io/crates/dunce/1.0.5) | DECLARED |
+| dyn-clone | 1.0.20 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/dyn-clone/1.0.20) | DECLARED |
+| ecdsa | 0.17.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/ecdsa/0.17.1) | DECLARED |
+| ed25519 | 3.0.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/ed25519/3.0.0) | DECLARED |
+| ed25519-dalek | 3.0.0 | BSD-3-Clause | [crates.io](https://crates.io/crates/ed25519-dalek/3.0.0) | DECLARED |
+| either | 1.19.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/either/1.19.0) | DECLARED |
+| elliptic-curve | 0.14.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/elliptic-curve/0.14.3) | DECLARED |
+| email_address | 0.2.10 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/email_address/0.2.10) | DECLARED |
+| encoding_rs | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause | [crates.io](https://crates.io/crates/encoding_rs/0.8.44) | DECLARED |
+| encoding_rs_io | 0.1.8 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/encoding_rs_io/0.1.8) | DECLARED |
+| env_filter | 2.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/env_filter/2.1.0) | DECLARED |
+| equivalent | 1.0.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/equivalent/1.0.3) | DECLARED |
+| errno | 0.3.15 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/errno/0.3.15) | DECLARED |
+| escape-simd | 0.1.1 | MIT AND Apache-2.0 | [crates.io](https://crates.io/crates/escape-simd/0.1.1) | DECLARED |
+| euclid | 0.22.14 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/euclid/0.22.14) | DECLARED |
+| event-listener | 5.4.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/event-listener/5.4.2) | DECLARED |
+| event-listener-strategy | 0.5.4 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/event-listener-strategy/0.5.4) | DECLARED |
+| eventsource-stream | 0.2.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/eventsource-stream/0.2.3) | DECLARED |
+| fallible-iterator | 0.3.0 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/fallible-iterator/0.3.0) | DECLARED |
+| fallible-streaming-iterator | 0.1.9 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/fallible-streaming-iterator/0.1.9) | DECLARED |
+| fancy-regex | 0.16.2 | MIT | [crates.io](https://crates.io/crates/fancy-regex/0.16.2) | DECLARED |
+| fancy-regex | 0.18.0 | MIT | [crates.io](https://crates.io/crates/fancy-regex/0.18.0) | DECLARED |
+| fancy-regex | 0.20.2 | MIT | [crates.io](https://crates.io/crates/fancy-regex/0.20.2) | DECLARED |
+| fastrand | 2.5.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/fastrand/2.5.0) | DECLARED |
+| fdeflate | 0.3.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/fdeflate/0.3.7) | DECLARED |
+| ff | 0.14.0 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/ff/0.14.0) | DECLARED |
+| fiat-crypto | 0.3.0 | MIT OR Apache-2.0 OR BSD-1-Clause | [crates.io](https://crates.io/crates/fiat-crypto/0.3.0) | DECLARED |
+| field-offset | 0.3.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/field-offset/0.3.7) | DECLARED |
+| filetime | 0.2.30 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/filetime/0.2.30) | DECLARED |
+| find-msvc-tools | 0.1.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/find-msvc-tools/0.1.18) | DECLARED |
+| flate2 | 1.1.11 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/flate2/1.1.11) | DECLARED |
+| float-cmp | 0.10.0 | MIT | [crates.io](https://crates.io/crates/float-cmp/0.10.0) | DECLARED |
+| float-cmp | 0.9.0 | MIT | [crates.io](https://crates.io/crates/float-cmp/0.9.0) | DECLARED |
+| fluent-uri | 0.4.1 | MIT | [crates.io](https://crates.io/crates/fluent-uri/0.4.1) | DECLARED |
+| fnv | 1.0.7 | Apache-2.0 / MIT | [crates.io](https://crates.io/crates/fnv/1.0.7) | DECLARED |
+| foldhash | 0.1.5 | Zlib | [crates.io](https://crates.io/crates/foldhash/0.1.5) | DECLARED |
+| foldhash | 0.2.0 | Zlib | [crates.io](https://crates.io/crates/foldhash/0.2.0) | DECLARED |
+| font-types | 0.12.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/font-types/0.12.7) | DECLARED |
+| fontconfig-parser | 0.5.9 | MIT | [crates.io](https://crates.io/crates/fontconfig-parser/0.5.9) | DECLARED |
+| fontdb | 0.24.0 | MIT | [crates.io](https://crates.io/crates/fontdb/0.24.0) | DECLARED |
+| foreign-types | 0.3.2 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/foreign-types/0.3.2) | DECLARED |
+| foreign-types-shared | 0.1.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/foreign-types-shared/0.1.1) | DECLARED |
+| form_urlencoded | 1.2.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/form_urlencoded/1.2.3) | DECLARED |
+| fraction | 0.15.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/fraction/0.15.4) | DECLARED |
+| fs-set-times | 0.20.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/fs-set-times/0.20.4) | DECLARED |
+| futf | 0.1.5 | MIT / Apache-2.0 | [crates.io](https://crates.io/crates/futf/0.1.5) | DECLARED |
+| futures | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures/0.3.34) | DECLARED |
+| futures-channel | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-channel/0.3.34) | DECLARED |
+| futures-core | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-core/0.3.34) | DECLARED |
+| futures-executor | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-executor/0.3.34) | DECLARED |
+| futures-io | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-io/0.3.34) | DECLARED |
+| futures-macro | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-macro/0.3.34) | DECLARED |
+| futures-sink | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-sink/0.3.34) | DECLARED |
+| futures-task | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-task/0.3.34) | DECLARED |
+| futures-util | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/futures-util/0.3.34) | DECLARED |
+| gdk-pixbuf | 0.22.11 | MIT | [crates.io](https://crates.io/crates/gdk-pixbuf/0.22.11) | DECLARED |
+| gdk-pixbuf-sys | 0.22.9 | MIT | [crates.io](https://crates.io/crates/gdk-pixbuf-sys/0.22.9) | DECLARED |
+| gdk4 | 0.11.5 | MIT | [crates.io](https://crates.io/crates/gdk4/0.11.5) | DECLARED |
+| gdk4-sys | 0.11.5 | MIT | [crates.io](https://crates.io/crates/gdk4-sys/0.11.5) | DECLARED |
+| generic-array | 0.14.7 | MIT | [crates.io](https://crates.io/crates/generic-array/0.14.7) | DECLARED |
+| getrandom | 0.2.17 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/getrandom/0.2.17) | DECLARED |
+| getrandom | 0.3.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/getrandom/0.3.4) | DECLARED |
+| getrandom | 0.4.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/getrandom/0.4.4) | DECLARED |
+| ghash | 0.6.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/ghash/0.6.0) | DECLARED |
+| gif | 0.14.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/gif/0.14.2) | DECLARED |
+| gio | 0.22.11 | MIT | [crates.io](https://crates.io/crates/gio/0.22.11) | DECLARED |
+| gio-sys | 0.22.11 | MIT | [crates.io](https://crates.io/crates/gio-sys/0.22.11) | DECLARED |
+| gl_generator | 0.14.0 | Apache-2.0 | [crates.io](https://crates.io/crates/gl_generator/0.14.0) | DECLARED |
+| glib | 0.22.11 | MIT | [crates.io](https://crates.io/crates/glib/0.22.11) | DECLARED |
+| glib-macros | 0.22.11 | MIT | [crates.io](https://crates.io/crates/glib-macros/0.22.11) | DECLARED |
+| glib-sys | 0.22.11 | MIT | [crates.io](https://crates.io/crates/glib-sys/0.22.11) | DECLARED |
+| glob | 0.3.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/glob/0.3.4) | DECLARED |
+| globset | 0.4.22 | Unlicense OR MIT | [crates.io](https://crates.io/crates/globset/0.4.22) | DECLARED |
+| globwalk | 0.8.1 | MIT | [crates.io](https://crates.io/crates/globwalk/0.8.1) | DECLARED |
+| glow | 0.17.0 | MIT OR Apache-2.0 OR Zlib | [crates.io](https://crates.io/crates/glow/0.17.0) | DECLARED |
+| glutin_wgl_sys | 0.6.1 | Apache-2.0 | [crates.io](https://crates.io/crates/glutin_wgl_sys/0.6.1) | DECLARED |
+| gobject-sys | 0.22.9 | MIT | [crates.io](https://crates.io/crates/gobject-sys/0.22.9) | DECLARED |
+| gpu-allocator | 0.28.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/gpu-allocator/0.28.0) | DECLARED |
+| granit-parser | 1.3.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/granit-parser/1.3.0) | DECLARED |
+| graphene-rs | 0.22.8 | MIT | [crates.io](https://crates.io/crates/graphene-rs/0.22.8) | DECLARED |
+| graphene-sys | 0.22.9 | MIT | [crates.io](https://crates.io/crates/graphene-sys/0.22.9) | DECLARED |
+| group | 0.14.0 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/group/0.14.0) | DECLARED |
+| gsk4 | 0.11.5 | MIT | [crates.io](https://crates.io/crates/gsk4/0.11.5) | DECLARED |
+| gsk4-sys | 0.11.5 | MIT | [crates.io](https://crates.io/crates/gsk4-sys/0.11.5) | DECLARED |
+| gtk4 | 0.11.5 | MIT | [crates.io](https://crates.io/crates/gtk4/0.11.5) | DECLARED |
+| gtk4-macros | 0.11.5 | MIT | [crates.io](https://crates.io/crates/gtk4-macros/0.11.5) | DECLARED |
+| gtk4-sys | 0.11.5 | MIT | [crates.io](https://crates.io/crates/gtk4-sys/0.11.5) | DECLARED |
+| h2 | 0.4.21 | MIT | [crates.io](https://crates.io/crates/h2/0.4.21) | DECLARED |
+| half | 2.7.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/half/2.7.1) | DECLARED |
+| halfbrown | 0.4.0 | Apache-2.0/MIT | [crates.io](https://crates.io/crates/halfbrown/0.4.0) | DECLARED |
+| harfrust | 0.12.0 | MIT | [crates.io](https://crates.io/crates/harfrust/0.12.0) | DECLARED |
+| hashbrown | 0.14.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hashbrown/0.14.5) | DECLARED |
+| hashbrown | 0.15.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hashbrown/0.15.5) | DECLARED |
+| hashbrown | 0.16.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hashbrown/0.16.1) | DECLARED |
+| hashbrown | 0.17.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hashbrown/0.17.2) | DECLARED |
+| hashlink | 0.9.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hashlink/0.9.1) | DECLARED |
+| heck | 0.5.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/heck/0.5.0) | DECLARED |
+| hex-simd | 0.8.0 | MIT | [crates.io](https://crates.io/crates/hex-simd/0.8.0) | DECLARED |
+| hkdf | 0.13.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hkdf/0.13.0) | DECLARED |
+| hmac | 0.13.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hmac/0.13.0) | DECLARED |
+| html5ever | 0.27.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/html5ever/0.27.0) | DECLARED |
+| http | 1.6.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/http/1.6.0) | DECLARED |
+| http-body | 1.1.0 | MIT | [crates.io](https://crates.io/crates/http-body/1.1.0) | DECLARED |
+| http-body-util | 0.1.5 | MIT | [crates.io](https://crates.io/crates/http-body-util/0.1.5) | DECLARED |
+| httparse | 1.10.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/httparse/1.10.1) | DECLARED |
+| httpdate | 1.0.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/httpdate/1.0.4) | DECLARED |
+| hybrid-array | 0.4.16 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/hybrid-array/0.4.16) | DECLARED |
+| hyper | 1.13.1 | MIT | [crates.io](https://crates.io/crates/hyper/1.13.1) | DECLARED |
+| hyper-rustls | 0.27.11 | Apache-2.0 OR ISC OR MIT | [crates.io](https://crates.io/crates/hyper-rustls/0.27.11) | DECLARED |
+| hyper-util | 0.1.22 | MIT | [crates.io](https://crates.io/crates/hyper-util/0.1.22) | DECLARED |
+| iana-time-zone | 0.1.65 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/iana-time-zone/0.1.65) | DECLARED |
+| iana-time-zone-haiku | 0.1.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/iana-time-zone-haiku/0.1.2) | DECLARED |
+| icu_collections | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_collections/2.4.0) | DECLARED |
+| icu_locale_core | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_locale_core/2.4.0) | DECLARED |
+| icu_normalizer | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_normalizer/2.4.0) | DECLARED |
+| icu_normalizer_data | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_normalizer_data/2.4.0) | DECLARED |
+| icu_properties | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_properties/2.4.0) | DECLARED |
+| icu_properties_data | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_properties_data/2.4.0) | DECLARED |
+| icu_provider | 2.4.0 | Unicode-3.0 | [crates.io](https://crates.io/crates/icu_provider/2.4.0) | DECLARED |
+| ident_case | 1.0.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/ident_case/1.0.1) | DECLARED |
+| idna | 1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/idna/1.1.0) | DECLARED |
+| idna_adapter | 1.2.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/idna_adapter/1.2.2) | DECLARED |
+| ignore | 0.4.35 | Unlicense OR MIT | [crates.io](https://crates.io/crates/ignore/0.4.35) | DECLARED |
+| image | 0.25.10 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/image/0.25.10) | DECLARED |
+| image-webp | 0.2.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/image-webp/0.2.5) | DECLARED |
+| imagesize | 0.15.0 | MIT | [crates.io](https://crates.io/crates/imagesize/0.15.0) | DECLARED |
+| imara-diff | 0.2.0 | Apache-2.0 | [crates.io](https://crates.io/crates/imara-diff/0.2.0) | DECLARED |
+| indexmap | 2.15.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/indexmap/2.15.0) | DECLARED |
+| inout | 0.2.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/inout/0.2.6) | DECLARED |
+| io-extras | 0.19.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/io-extras/0.19.1) | DECLARED |
+| io-lifetimes | 2.0.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/io-lifetimes/2.0.4) | DECLARED |
+| io-lifetimes | 3.0.2 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/io-lifetimes/3.0.2) | DECLARED |
+| ipnet | 2.12.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ipnet/2.12.3) | DECLARED |
+| itertools | 0.11.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/itertools/0.11.0) | DECLARED |
+| itertools | 0.13.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/itertools/0.13.0) | DECLARED |
+| itoa | 1.0.19 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/itoa/1.0.19) | DECLARED |
+| jni | 0.21.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/jni/0.21.1) | DECLARED |
+| jni | 0.22.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jni/0.22.5) | DECLARED |
+| jni-macros | 0.22.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jni-macros/0.22.5) | DECLARED |
+| jni-sys | 0.3.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jni-sys/0.3.1) | DECLARED |
+| jni-sys | 0.4.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jni-sys/0.4.1) | DECLARED |
+| jni-sys-macros | 0.4.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jni-sys-macros/0.4.1) | DECLARED |
+| jobserver | 0.1.36 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/jobserver/0.1.36) | DECLARED |
+| js-sys | 0.3.106 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/js-sys/0.3.106) | DECLARED |
+| json-escape-simd | 3.1.3 | MIT | [crates.io](https://crates.io/crates/json-escape-simd/3.1.3) | DECLARED |
+| jsonschema | 0.47.0 | MIT | [crates.io](https://crates.io/crates/jsonschema/0.47.0) | DECLARED |
+| jsonschema-regex | 0.47.0 | MIT | [crates.io](https://crates.io/crates/jsonschema-regex/0.47.0) | DECLARED |
+| keccak | 0.2.4 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/keccak/0.2.4) | DECLARED |
+| khronos-egl | 6.0.0 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/khronos-egl/6.0.0) | DECLARED |
+| khronos_api | 3.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/khronos_api/3.1.0) | DECLARED |
+| kurbo | 0.13.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/kurbo/0.13.2) | DECLARED |
+| lazy_static | 1.5.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/lazy_static/1.5.1) | DECLARED |
+| libc | 0.2.192 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/libc/0.2.192) | DECLARED |
+| libloading | 0.8.9 | ISC | [crates.io](https://crates.io/crates/libloading/0.8.9) | DECLARED |
+| libm | 0.2.16 | MIT | [crates.io](https://crates.io/crates/libm/0.2.16) | DECLARED |
+| libsqlite3-sys | 0.30.1 | MIT | [crates.io](https://crates.io/crates/libsqlite3-sys/0.30.1) | DECLARED |
+| linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/linux-raw-sys/0.12.1) | DECLARED |
+| litemap | 0.8.3 | Unicode-3.0 | [crates.io](https://crates.io/crates/litemap/0.8.3) | DECLARED |
+| litrs | 1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/litrs/1.1.0) | DECLARED |
+| lock_api | 0.4.14 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/lock_api/0.4.14) | DECLARED |
+| log | 0.4.35 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/log/0.4.35) | DECLARED |
+| lru-slab | 0.1.3 | MIT OR Apache-2.0 OR Zlib | [crates.io](https://crates.io/crates/lru-slab/0.1.3) | DECLARED |
+| mac | 0.1.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/mac/0.1.1) | DECLARED |
+| markdown | 1.0.0 | MIT | [crates.io](https://crates.io/crates/markdown/1.0.0) | DECLARED |
+| markup5ever | 0.12.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/markup5ever/0.12.1) | DECLARED |
+| markup5ever_rcdom | 0.3.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/markup5ever_rcdom/0.3.0) | DECLARED |
+| matchers | 0.2.0 | MIT | [crates.io](https://crates.io/crates/matchers/0.2.0) | DECLARED |
+| maybe-owned | 0.3.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/maybe-owned/0.3.4) | DECLARED |
+| md-5 | 0.11.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/md-5/0.11.0) | DECLARED |
+| memchr | 2.8.4 | Unlicense OR MIT | [crates.io](https://crates.io/crates/memchr/2.8.4) | DECLARED |
+| memmap2 | 0.9.12 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/memmap2/0.9.12) | DECLARED |
+| memoffset | 0.9.1 | MIT | [crates.io](https://crates.io/crates/memoffset/0.9.1) | DECLARED |
+| micromap | 0.3.0 | MIT | [crates.io](https://crates.io/crates/micromap/0.3.0) | DECLARED |
+| mime | 0.3.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/mime/0.3.18) | DECLARED |
+| mime_guess | 2.0.5 | MIT | [crates.io](https://crates.io/crates/mime_guess/2.0.5) | DECLARED |
+| minimal-lexical | 0.2.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/minimal-lexical/0.2.1) | DECLARED |
+| miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | [crates.io](https://crates.io/crates/miniz_oxide/0.8.9) | DECLARED |
+| miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | [crates.io](https://crates.io/crates/miniz_oxide/0.9.1) | DECLARED |
+| mio | 1.2.6 | MIT | [crates.io](https://crates.io/crates/mio/1.2.6) | DECLARED |
+| moxcms | 0.8.2 | BSD-3-Clause OR Apache-2.0 | [crates.io](https://crates.io/crates/moxcms/0.8.2) | DECLARED |
+| multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/multiversion_no_op/1.0.0) | DECLARED |
+| naga | 30.0.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/naga/30.0.2) | DECLARED |
+| naga-types | 30.0.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/naga-types/30.0.2) | DECLARED |
+| native-tls | 0.2.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/native-tls/0.2.18) | DECLARED |
+| ndk-context | 0.1.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ndk-context/0.1.1) | DECLARED |
+| ndk-sys | 0.6.0+11769913 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ndk-sys/0.6.0+11769913) | DECLARED |
+| new_debug_unreachable | 1.0.6 | MIT | [crates.io](https://crates.io/crates/new_debug_unreachable/1.0.6) | DECLARED |
+| nix | 0.32.0 | MIT | [crates.io](https://crates.io/crates/nix/0.32.0) | DECLARED |
+| nohash-hasher | 0.2.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/nohash-hasher/0.2.0) | DECLARED |
+| nom | 7.1.3 | MIT | [crates.io](https://crates.io/crates/nom/7.1.3) | DECLARED |
+| normpath | 1.5.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/normpath/1.5.2) | DECLARED |
+| nsh-app-quantfalcon-native-android | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-describe | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-hack | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-ios-app | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-ios-host | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-linux-app | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-linux-host | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-macos-app | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-macos-host | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-test | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-web | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-windows-app | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-app-quantfalcon-native-windows-host | 0.0.0 | UNKNOWN | generated NSH wrapper | UNKNOWN |
+| nsh-base | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-base/0.10.1) | DECLARED |
+| nsh-core | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-core/0.10.1) | DECLARED |
+| nsh-dev | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-dev/0.10.1) | DECLARED |
+| nsh-engine | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-engine/0.10.1) | DECLARED |
+| nsh-gpu | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-gpu/0.10.1) | DECLARED |
+| nsh-i18n | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-i18n/0.10.1) | DECLARED |
+| nsh-ios-app | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-ios-app/0.10.1) | DECLARED |
+| nsh-ios-host | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-ios-host/0.10.1) | DECLARED |
+| nsh-js | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-js/0.10.1) | DECLARED |
+| nsh-linux-app | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-linux-app/0.10.1) | DECLARED |
+| nsh-linux-host | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-linux-host/0.10.1) | DECLARED |
+| nsh-macos-app | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-macos-app/0.10.1) | DECLARED |
+| nsh-macos-host | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-macos-host/0.10.1) | DECLARED |
+| nsh-macros | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-macros/0.10.1) | DECLARED |
+| nsh-package | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-package/0.10.1) | DECLARED |
+| nsh-platform-android | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-platform-android/0.10.1) | DECLARED |
+| nsh-platform-apple | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-platform-apple/0.10.1) | DECLARED |
+| nsh-platform-ios | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-platform-ios/0.10.1) | DECLARED |
+| nsh-platform-linux | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-platform-linux/0.10.1) | DECLARED |
+| nsh-platform-macos | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-platform-macos/0.10.1) | DECLARED |
+| nsh-platform-web | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-platform-web/0.10.1) | DECLARED |
+| nsh-platform-windows | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-platform-windows/0.10.1) | DECLARED |
+| nsh-testing | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-testing/0.10.1) | DECLARED |
+| nsh-updater | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-updater/0.10.1) | DECLARED |
+| nsh-windows-app | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-windows-app/0.10.1) | DECLARED |
+| nsh-windows-host | 0.10.1 | Apache-2.0 | [crates.io](https://crates.io/crates/nsh-windows-host/0.10.1) | DECLARED |
+| nu-ansi-term | 0.50.3 | MIT | [crates.io](https://crates.io/crates/nu-ansi-term/0.50.3) | DECLARED |
+| num | 0.4.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num/0.4.3) | DECLARED |
+| num-bigint | 0.4.8 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-bigint/0.4.8) | DECLARED |
+| num-cmp | 0.1.0 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/num-cmp/0.1.0) | DECLARED |
+| num-complex | 0.4.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-complex/0.4.6) | DECLARED |
+| num-conv | 0.2.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-conv/0.2.2) | DECLARED |
+| num-integer | 0.1.47 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-integer/0.1.47) | DECLARED |
+| num-iter | 0.1.46 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-iter/0.1.46) | DECLARED |
+| num-rational | 0.4.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-rational/0.4.2) | DECLARED |
+| num-traits | 0.2.19 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/num-traits/0.2.19) | DECLARED |
+| objc2 | 0.6.5 | MIT | [crates.io](https://crates.io/crates/objc2/0.6.5) | DECLARED |
+| objc2-app-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-app-kit/0.3.2) | DECLARED |
+| objc2-authentication-services | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-authentication-services/0.3.2) | DECLARED |
+| objc2-core-foundation | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-core-foundation/0.3.2) | DECLARED |
+| objc2-core-graphics | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-core-graphics/0.3.2) | DECLARED |
+| objc2-core-text | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-core-text/0.3.2) | DECLARED |
+| objc2-encode | 4.1.0 | MIT | [crates.io](https://crates.io/crates/objc2-encode/4.1.0) | DECLARED |
+| objc2-foundation | 0.3.2 | MIT | [crates.io](https://crates.io/crates/objc2-foundation/0.3.2) | DECLARED |
+| objc2-image-io | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-image-io/0.3.2) | DECLARED |
+| objc2-io-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-io-kit/0.3.2) | DECLARED |
+| objc2-io-surface | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-io-surface/0.3.2) | DECLARED |
+| objc2-metal | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-metal/0.3.2) | DECLARED |
+| objc2-quartz-core | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-quartz-core/0.3.2) | DECLARED |
+| objc2-ui-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/objc2-ui-kit/0.3.2) | DECLARED |
+| once_cell | 1.21.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/once_cell/1.21.4) | DECLARED |
+| onig | 6.5.3 | MIT | [crates.io](https://crates.io/crates/onig/6.5.3) | DECLARED |
+| onig_sys | 69.9.3 | MIT | [crates.io](https://crates.io/crates/onig_sys/69.9.3) | DECLARED |
+| openssl | 0.10.83 | Apache-2.0 | [crates.io](https://crates.io/crates/openssl/0.10.83) | DECLARED |
+| openssl-macros | 0.1.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/openssl-macros/0.1.2) | DECLARED |
+| openssl-probe | 0.2.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/openssl-probe/0.2.2) | DECLARED |
+| openssl-sys | 0.9.119 | MIT | [crates.io](https://crates.io/crates/openssl-sys/0.9.119) | DECLARED |
+| ordered-float | 5.5.1 | MIT | [crates.io](https://crates.io/crates/ordered-float/5.5.1) | DECLARED |
+| outref | 0.5.2 | MIT | [crates.io](https://crates.io/crates/outref/0.5.2) | DECLARED |
+| oxc_sourcemap | 9.0.0 | BSD-3-Clause | [crates.io](https://crates.io/crates/oxc_sourcemap/9.0.0) | DECLARED |
+| p256 | 0.14.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/p256/0.14.0) | DECLARED |
+| p384 | 0.14.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/p384/0.14.0) | DECLARED |
+| p521 | 0.14.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/p521/0.14.1) | DECLARED |
+| pango | 0.22.9 | MIT | [crates.io](https://crates.io/crates/pango/0.22.9) | DECLARED |
+| pango-sys | 0.22.11 | MIT | [crates.io](https://crates.io/crates/pango-sys/0.22.11) | DECLARED |
+| pangocairo | 0.22.9 | MIT | [crates.io](https://crates.io/crates/pangocairo/0.22.9) | DECLARED |
+| pangocairo-sys | 0.22.9 | MIT | [crates.io](https://crates.io/crates/pangocairo-sys/0.22.9) | DECLARED |
+| parking_lot | 0.12.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/parking_lot/0.12.5) | DECLARED |
+| parking_lot_core | 0.9.12 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/parking_lot_core/0.9.12) | DECLARED |
+| pbkdf2 | 0.13.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/pbkdf2/0.13.0) | DECLARED |
+| pem-rfc7468 | 1.0.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/pem-rfc7468/1.0.0) | DECLARED |
+| percent-encoding | 2.3.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/percent-encoding/2.3.2) | DECLARED |
+| phf | 0.11.3 | MIT | [crates.io](https://crates.io/crates/phf/0.11.3) | DECLARED |
+| phf | 0.13.1 | MIT | [crates.io](https://crates.io/crates/phf/0.13.1) | DECLARED |
+| phf | 0.14.0 | MIT | [crates.io](https://crates.io/crates/phf/0.14.0) | DECLARED |
+| phf_codegen | 0.11.3 | MIT | [crates.io](https://crates.io/crates/phf_codegen/0.11.3) | DECLARED |
+| phf_generator | 0.11.3 | MIT | [crates.io](https://crates.io/crates/phf_generator/0.11.3) | DECLARED |
+| phf_generator | 0.13.1 | MIT | [crates.io](https://crates.io/crates/phf_generator/0.13.1) | DECLARED |
+| phf_generator | 0.14.0 | MIT | [crates.io](https://crates.io/crates/phf_generator/0.14.0) | DECLARED |
+| phf_macros | 0.13.1 | MIT | [crates.io](https://crates.io/crates/phf_macros/0.13.1) | DECLARED |
+| phf_macros | 0.14.0 | MIT | [crates.io](https://crates.io/crates/phf_macros/0.14.0) | DECLARED |
+| phf_shared | 0.11.3 | MIT | [crates.io](https://crates.io/crates/phf_shared/0.11.3) | DECLARED |
+| phf_shared | 0.13.1 | MIT | [crates.io](https://crates.io/crates/phf_shared/0.13.1) | DECLARED |
+| phf_shared | 0.14.0 | MIT | [crates.io](https://crates.io/crates/phf_shared/0.14.0) | DECLARED |
+| pico-args | 0.5.0 | MIT | [crates.io](https://crates.io/crates/pico-args/0.5.0) | DECLARED |
+| pin-project-lite | 0.2.19 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/pin-project-lite/0.2.19) | DECLARED |
+| pkcs1 | 0.8.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/pkcs1/0.8.0) | DECLARED |
+| pkcs8 | 0.11.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/pkcs8/0.11.0) | DECLARED |
+| pkg-config | 0.3.34 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/pkg-config/0.3.34) | DECLARED |
+| png | 0.18.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/png/0.18.1) | DECLARED |
+| pollster | 0.4.0 | Apache-2.0/MIT | [crates.io](https://crates.io/crates/pollster/0.4.0) | DECLARED |
+| poly1305 | 0.9.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/poly1305/0.9.1) | DECLARED |
+| polycool | 0.4.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/polycool/0.4.0) | DECLARED |
+| polyval | 0.7.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/polyval/0.7.3) | DECLARED |
+| portable-atomic | 1.15.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/portable-atomic/1.15.0) | DECLARED |
+| portable-atomic-util | 0.2.8 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/portable-atomic-util/0.2.8) | DECLARED |
+| potential_utf | 0.1.6 | Unicode-3.0 | [crates.io](https://crates.io/crates/potential_utf/0.1.6) | DECLARED |
+| powerfmt | 0.2.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/powerfmt/0.2.1) | DECLARED |
+| ppv-lite86 | 0.2.21 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ppv-lite86/0.2.21) | DECLARED |
+| precomputed-hash | 0.1.1 | MIT | [crates.io](https://crates.io/crates/precomputed-hash/0.1.1) | DECLARED |
+| presser | 0.3.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/presser/0.3.1) | DECLARED |
+| prettyplease | 0.2.37 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/prettyplease/0.2.37) | DECLARED |
+| primefield | 0.14.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/primefield/0.14.0) | DECLARED |
+| primeorder | 0.14.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/primeorder/0.14.0) | DECLARED |
+| proc-macro-crate | 3.5.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/proc-macro-crate/3.5.0) | DECLARED |
+| proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/proc-macro2/1.0.107) | DECLARED |
+| profiling | 1.0.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/profiling/1.0.18) | DECLARED |
+| pxfm | 0.2.2 | BSD-3-Clause OR Apache-2.0 | [crates.io](https://crates.io/crates/pxfm/0.2.2) | DECLARED |
+| quick-error | 2.0.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/quick-error/2.0.1) | DECLARED |
+| quickjs-jit | 0.15.1 | MIT | [crates.io](https://crates.io/crates/quickjs-jit/0.15.1) | DECLARED |
+| quickjs-jit-core | 0.15.1 | MIT | [crates.io](https://crates.io/crates/quickjs-jit-core/0.15.1) | DECLARED |
+| quickjs-jit-macro | 0.15.1 | MIT | [crates.io](https://crates.io/crates/quickjs-jit-macro/0.15.1) | DECLARED |
+| quickjs-jit-stdlib | 0.15.1 | Apache-2.0 | [crates.io](https://crates.io/crates/quickjs-jit-stdlib/0.15.1) | DECLARED |
+| quickjs-jit-sys | 0.15.1 | MIT | [crates.io](https://crates.io/crates/quickjs-jit-sys/0.15.1) | DECLARED |
+| quinn | 0.11.12 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/quinn/0.11.12) | DECLARED |
+| quinn-proto | 0.11.19 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/quinn-proto/0.11.19) | DECLARED |
+| quinn-udp | 0.5.16 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/quinn-udp/0.5.16) | DECLARED |
+| quote | 1.0.47 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/quote/1.0.47) | DECLARED |
+| r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | [crates.io](https://crates.io/crates/r-efi/5.3.0) | COMPATIBLE-IF-ELECT-PERMISSIVE |
+| r-efi | 7.2.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | [crates.io](https://crates.io/crates/r-efi/7.2.0) | COMPATIBLE-IF-ELECT-PERMISSIVE |
+| rand | 0.10.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand/0.10.5) | DECLARED |
+| rand | 0.8.8 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand/0.8.8) | DECLARED |
+| rand | 0.9.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand/0.9.5) | DECLARED |
+| rand_chacha | 0.3.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_chacha/0.3.1) | DECLARED |
+| rand_chacha | 0.9.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_chacha/0.9.0) | DECLARED |
+| rand_core | 0.10.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_core/0.10.1) | DECLARED |
+| rand_core | 0.6.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_core/0.6.4) | DECLARED |
+| rand_core | 0.9.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_core/0.9.5) | DECLARED |
+| rand_pcg | 0.10.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rand_pcg/0.10.3) | DECLARED |
+| range-alloc | 0.1.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/range-alloc/0.1.5) | DECLARED |
+| ratex-font | 0.1.16 | MIT | [crates.io](https://crates.io/crates/ratex-font/0.1.16) | DECLARED |
+| ratex-layout | 0.1.16 | MIT | [crates.io](https://crates.io/crates/ratex-layout/0.1.16) | DECLARED |
+| ratex-lexer | 0.1.16 | MIT | [crates.io](https://crates.io/crates/ratex-lexer/0.1.16) | DECLARED |
+| ratex-parser | 0.1.16 | MIT | [crates.io](https://crates.io/crates/ratex-parser/0.1.16) | DECLARED |
+| ratex-types | 0.1.16 | MIT | [crates.io](https://crates.io/crates/ratex-types/0.1.16) | DECLARED |
+| raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | [crates.io](https://crates.io/crates/raw-window-handle/0.6.2) | DECLARED |
+| raw-window-metal | 1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/raw-window-metal/1.1.0) | DECLARED |
+| read-fonts | 0.41.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/read-fonts/0.41.0) | DECLARED |
+| redox_syscall | 0.5.18 | MIT | [crates.io](https://crates.io/crates/redox_syscall/0.5.18) | DECLARED |
+| ref-cast | 1.0.27 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ref-cast/1.0.27) | DECLARED |
+| ref-cast-impl | 1.0.27 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ref-cast-impl/1.0.27) | DECLARED |
+| referencing | 0.47.0 | MIT | [crates.io](https://crates.io/crates/referencing/0.47.0) | DECLARED |
+| regex | 1.13.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/regex/1.13.2) | DECLARED |
+| regex-automata | 0.4.19 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/regex-automata/0.4.19) | DECLARED |
+| regex-cursor | 0.1.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/regex-cursor/0.1.5) | DECLARED |
+| regex-lite | 0.1.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/regex-lite/0.1.9) | DECLARED |
+| regex-syntax | 0.8.12 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/regex-syntax/0.8.12) | DECLARED |
+| relative-path | 2.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/relative-path/2.1.0) | DECLARED |
+| renderdoc-sys | 1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/renderdoc-sys/1.1.0) | DECLARED |
+| reqwest | 0.13.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/reqwest/0.13.5) | DECLARED |
+| resvg | 0.48.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/resvg/0.48.1) | DECLARED |
+| rfc6979 | 0.6.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/rfc6979/0.6.0) | DECLARED |
+| rgb | 0.8.53 | MIT | [crates.io](https://crates.io/crates/rgb/0.8.53) | DECLARED |
+| ring | 0.17.14 | Apache-2.0 AND ISC | [crates.io](https://crates.io/crates/ring/0.17.14) | DECLARED |
+| ropey | 1.6.1 | MIT | [crates.io](https://crates.io/crates/ropey/1.6.1) | DECLARED |
+| roxmltree | 0.21.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/roxmltree/0.21.3) | DECLARED |
+| rsa | 0.10.0-rc.19 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rsa/0.10.0-rc.19) | DECLARED |
+| rusqlite | 0.32.1 | MIT | [crates.io](https://crates.io/crates/rusqlite/0.32.1) | DECLARED |
+| rust-i18n | 4.2.4 | MIT | [crates.io](https://crates.io/crates/rust-i18n/4.2.4) | DECLARED |
+| rust-i18n-macro | 4.2.4 | MIT | [crates.io](https://crates.io/crates/rust-i18n-macro/4.2.4) | DECLARED |
+| rust-i18n-support | 4.2.4 | MIT | [crates.io](https://crates.io/crates/rust-i18n-support/4.2.4) | DECLARED |
+| rust_decimal | 1.43.0 | MIT | [crates.io](https://crates.io/crates/rust_decimal/1.43.0) | DECLARED |
+| rustc-hash | 1.1.0 | Apache-2.0/MIT | [crates.io](https://crates.io/crates/rustc-hash/1.1.0) | DECLARED |
+| rustc-hash | 2.1.5 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/rustc-hash/2.1.5) | DECLARED |
+| rustc_version | 0.4.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rustc_version/0.4.1) | DECLARED |
+| rustix | 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/rustix/1.1.6) | DECLARED |
+| rustix-linux-procfs | 0.1.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/rustix-linux-procfs/0.1.1) | DECLARED |
+| rustls | 0.23.49 | Apache-2.0 OR ISC OR MIT | [crates.io](https://crates.io/crates/rustls/0.23.49) | DECLARED |
+| rustls-native-certs | 0.8.5 | Apache-2.0 OR ISC OR MIT | [crates.io](https://crates.io/crates/rustls-native-certs/0.8.5) | DECLARED |
+| rustls-pki-types | 1.16.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rustls-pki-types/1.16.0) | DECLARED |
+| rustls-platform-verifier | 0.7.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rustls-platform-verifier/0.7.1) | DECLARED |
+| rustls-platform-verifier-android | 0.2.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rustls-platform-verifier-android/0.2.0) | DECLARED |
+| rustls-webpki | 0.103.17 | ISC | [crates.io](https://crates.io/crates/rustls-webpki/0.103.17) | DECLARED |
+| rustversion | 1.0.23 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/rustversion/1.0.23) | DECLARED |
+| ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 | [crates.io](https://crates.io/crates/ryu/1.0.23) | DECLARED |
+| same-file | 1.0.6 | Unlicense/MIT | [crates.io](https://crates.io/crates/same-file/1.0.6) | DECLARED |
+| schannel | 0.1.31 | MIT | [crates.io](https://crates.io/crates/schannel/0.1.31) | DECLARED |
+| schemars | 1.2.3 | MIT | [crates.io](https://crates.io/crates/schemars/1.2.3) | DECLARED |
+| schemars_derive | 1.2.3 | MIT | [crates.io](https://crates.io/crates/schemars_derive/1.2.3) | DECLARED |
+| scopeguard | 1.2.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/scopeguard/1.2.0) | DECLARED |
+| sec1 | 0.8.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/sec1/0.8.1) | DECLARED |
+| secrecy | 0.10.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/secrecy/0.10.3) | DECLARED |
+| security-framework | 3.7.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/security-framework/3.7.0) | DECLARED |
+| security-framework-sys | 2.17.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/security-framework-sys/2.17.0) | DECLARED |
+| semver | 1.0.28 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/semver/1.0.28) | DECLARED |
+| serde | 1.0.230 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde/1.0.230) | DECLARED |
+| serde-saphyr | 1.3.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde-saphyr/1.3.0) | DECLARED |
+| serde_core | 1.0.230 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_core/1.0.230) | DECLARED |
+| serde_derive | 1.0.230 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_derive/1.0.230) | DECLARED |
+| serde_derive_internals | 0.30.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_derive_internals/0.30.0) | DECLARED |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_json/1.0.157) | DECLARED |
+| serde_spanned | 0.6.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_spanned/0.6.9) | DECLARED |
+| serde_spanned | 1.1.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/serde_spanned/1.1.3) | DECLARED |
+| serde_urlencoded | 0.7.1 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/serde_urlencoded/0.7.1) | DECLARED |
+| serdect | 0.4.3 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/serdect/0.4.3) | DECLARED |
+| sha1 | 0.10.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/sha1/0.10.7) | DECLARED |
+| sha1 | 0.11.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/sha1/0.11.0) | DECLARED |
+| sha2 | 0.10.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/sha2/0.10.9) | DECLARED |
+| sha2 | 0.11.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/sha2/0.11.3) | DECLARED |
+| sha3 | 0.12.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/sha3/0.12.0) | DECLARED |
+| shake | 0.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/shake/0.1.0) | DECLARED |
+| sharded-slab | 0.1.7 | MIT | [crates.io](https://crates.io/crates/sharded-slab/0.1.7) | DECLARED |
+| shlex | 1.3.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/shlex/1.3.0) | DECLARED |
+| shlex | 2.0.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/shlex/2.0.1) | DECLARED |
+| signal-hook-registry | 1.4.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/signal-hook-registry/1.4.9) | DECLARED |
+| signature | 3.0.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/signature/3.0.0) | DECLARED |
+| simd-adler32 | 0.3.10 | MIT | [crates.io](https://crates.io/crates/simd-adler32/0.3.10) | DECLARED |
+| simd-json | 0.18.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/simd-json/0.18.1) | DECLARED |
+| simd_cesu8 | 1.2.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/simd_cesu8/1.2.1) | DECLARED |
+| simdutf8 | 0.1.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/simdutf8/0.1.5) | DECLARED |
+| simplecss | 0.2.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/simplecss/0.2.2) | DECLARED |
+| siphasher | 1.0.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/siphasher/1.0.5) | DECLARED |
+| skrifa | 0.44.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/skrifa/0.44.0) | DECLARED |
+| slab | 0.4.12 | MIT | [crates.io](https://crates.io/crates/slab/0.4.12) | DECLARED |
+| slotmap | 1.1.1 | Zlib | [crates.io](https://crates.io/crates/slotmap/1.1.1) | DECLARED |
+| smallvec | 1.16.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/smallvec/1.16.7) | DECLARED |
+| snafu | 0.8.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/snafu/0.8.9) | DECLARED |
+| snafu-derive | 0.8.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/snafu-derive/0.8.9) | DECLARED |
+| socket2 | 0.6.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/socket2/0.6.7) | DECLARED |
+| spirv | 0.4.0+sdk-1.4.341.0 | Apache-2.0 | [crates.io](https://crates.io/crates/spirv/0.4.0+sdk-1.4.341.0) | DECLARED |
+| spki | 0.8.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/spki/0.8.1) | DECLARED |
+| sponge-cursor | 0.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/sponge-cursor/0.1.0) | DECLARED |
+| stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/stable_deref_trait/1.2.1) | DECLARED |
+| static_assertions | 1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/static_assertions/1.1.0) | DECLARED |
+| str_indices | 0.4.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/str_indices/0.4.4) | DECLARED |
+| strict-num | 0.1.1 | MIT | [crates.io](https://crates.io/crates/strict-num/0.1.1) | DECLARED |
+| string_cache | 0.8.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/string_cache/0.8.9) | DECLARED |
+| string_cache_codegen | 0.5.4 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/string_cache_codegen/0.5.4) | DECLARED |
+| strsim | 0.11.1 | MIT | [crates.io](https://crates.io/crates/strsim/0.11.1) | DECLARED |
+| strum_macros | 0.28.0 | MIT | [crates.io](https://crates.io/crates/strum_macros/0.28.0) | DECLARED |
+| subtle | 2.6.1 | BSD-3-Clause | [crates.io](https://crates.io/crates/subtle/2.6.1) | DECLARED |
+| svgtypes | 0.16.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/svgtypes/0.16.2) | DECLARED |
+| syn | 2.0.119 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/syn/2.0.119) | DECLARED |
+| syn | 3.0.10 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/syn/3.0.10) | DECLARED |
+| sync_wrapper | 1.0.3 | Apache-2.0 | [crates.io](https://crates.io/crates/sync_wrapper/1.0.3) | DECLARED |
+| synstructure | 0.14.0 | MIT | [crates.io](https://crates.io/crates/synstructure/0.14.0) | DECLARED |
+| syntect | 5.3.0 | MIT | [crates.io](https://crates.io/crates/syntect/5.3.0) | DECLARED |
+| system-deps | 9.0.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/system-deps/9.0.1) | DECLARED |
+| taffy | 0.16.1 | MIT | [crates.io](https://crates.io/crates/taffy/0.16.1) | DECLARED |
+| tar | 0.4.47 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/tar/0.4.47) | DECLARED |
+| target-lexicon | 0.13.5 | Apache-2.0 WITH LLVM-exception | [crates.io](https://crates.io/crates/target-lexicon/0.13.5) | DECLARED |
+| tempfile | 3.27.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/tempfile/3.27.0) | DECLARED |
+| tendril | 0.4.3 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/tendril/0.4.3) | DECLARED |
+| termcolor | 1.4.1 | Unlicense OR MIT | [crates.io](https://crates.io/crates/termcolor/1.4.1) | DECLARED |
+| thiserror | 1.0.69 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/thiserror/1.0.69) | DECLARED |
+| thiserror | 2.0.21 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/thiserror/2.0.21) | DECLARED |
+| thiserror-impl | 1.0.69 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/thiserror-impl/1.0.69) | DECLARED |
+| thiserror-impl | 2.0.21 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/thiserror-impl/2.0.21) | DECLARED |
+| thread_local | 1.1.10 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/thread_local/1.1.10) | DECLARED |
+| time | 0.3.55 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/time/0.3.55) | DECLARED |
+| time-core | 0.1.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/time-core/0.1.9) | DECLARED |
+| time-macros | 0.2.32 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/time-macros/0.2.32) | DECLARED |
+| tiny-skia | 0.12.0 | BSD-3-Clause | [crates.io](https://crates.io/crates/tiny-skia/0.12.0) | DECLARED |
+| tiny-skia-path | 0.12.0 | BSD-3-Clause | [crates.io](https://crates.io/crates/tiny-skia-path/0.12.0) | DECLARED |
+| tinystr | 0.8.5 | Unicode-3.0 | [crates.io](https://crates.io/crates/tinystr/0.8.5) | DECLARED |
+| tinyvec | 1.13.3 | Zlib OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/tinyvec/1.13.3) | DECLARED |
+| tokio | 1.55.0 | MIT | [crates.io](https://crates.io/crates/tokio/1.55.0) | DECLARED |
+| tokio-macros | 2.7.2 | MIT | [crates.io](https://crates.io/crates/tokio-macros/2.7.2) | DECLARED |
+| tokio-rustls | 0.26.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/tokio-rustls/0.26.6) | DECLARED |
+| tokio-stream | 0.1.19 | MIT | [crates.io](https://crates.io/crates/tokio-stream/0.1.19) | DECLARED |
+| tokio-tungstenite | 0.28.0 | MIT | [crates.io](https://crates.io/crates/tokio-tungstenite/0.28.0) | DECLARED |
+| tokio-util | 0.7.20 | MIT | [crates.io](https://crates.io/crates/tokio-util/0.7.20) | DECLARED |
+| toml | 0.8.23 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml/0.8.23) | DECLARED |
+| toml | 1.2.3+spec-1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml/1.2.3+spec-1.1.0) | DECLARED |
+| toml_datetime | 0.6.11 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_datetime/0.6.11) | DECLARED |
+| toml_datetime | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_datetime/1.1.3+spec-1.1.0) | DECLARED |
+| toml_edit | 0.22.27 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_edit/0.22.27) | DECLARED |
+| toml_edit | 0.25.22+spec-1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_edit/0.25.22+spec-1.1.0) | DECLARED |
+| toml_parser | 1.1.7+spec-1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_parser/1.1.7+spec-1.1.0) | DECLARED |
+| toml_write | 0.1.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_write/0.1.2) | DECLARED |
+| toml_writer | 1.2.0+spec-1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/toml_writer/1.2.0+spec-1.1.0) | DECLARED |
+| tower | 0.5.3 | MIT | [crates.io](https://crates.io/crates/tower/0.5.3) | DECLARED |
+| tower-http | 0.6.11 | MIT | [crates.io](https://crates.io/crates/tower-http/0.6.11) | DECLARED |
+| tower-layer | 0.3.3 | MIT | [crates.io](https://crates.io/crates/tower-layer/0.3.3) | DECLARED |
+| tower-service | 0.3.3 | MIT | [crates.io](https://crates.io/crates/tower-service/0.3.3) | DECLARED |
+| tracing | 0.1.45 | MIT | [crates.io](https://crates.io/crates/tracing/0.1.45) | DECLARED |
+| tracing-attributes | 0.1.32 | MIT | [crates.io](https://crates.io/crates/tracing-attributes/0.1.32) | DECLARED |
+| tracing-core | 0.1.37 | MIT | [crates.io](https://crates.io/crates/tracing-core/0.1.37) | DECLARED |
+| tracing-log | 0.2.0 | MIT | [crates.io](https://crates.io/crates/tracing-log/0.2.0) | DECLARED |
+| tracing-subscriber | 0.3.24 | MIT | [crates.io](https://crates.io/crates/tracing-subscriber/0.3.24) | DECLARED |
+| triomphe | 0.1.17 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/triomphe/0.1.17) | DECLARED |
+| try-lock | 0.2.5 | MIT | [crates.io](https://crates.io/crates/try-lock/0.2.5) | DECLARED |
+| tungstenite | 0.28.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/tungstenite/0.28.0) | DECLARED |
+| tungstenite | 0.30.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/tungstenite/0.30.0) | DECLARED |
+| two-face | 0.4.5 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/two-face/0.4.5) | DECLARED |
+| typed-path | 0.13.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/typed-path/0.13.0) | DECLARED |
+| typenum | 1.20.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/typenum/1.20.1) | DECLARED |
+| unicase | 2.10.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/unicase/2.10.0) | DECLARED |
+| unicode-bidi | 0.3.18 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/unicode-bidi/0.3.18) | DECLARED |
+| unicode-general-category | 1.1.0 | Apache-2.0 | [crates.io](https://crates.io/crates/unicode-general-category/1.1.0) | DECLARED |
+| unicode-id | 0.3.7 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/unicode-id/0.3.7) | DECLARED |
+| unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | [crates.io](https://crates.io/crates/unicode-ident/1.0.27) | DECLARED |
+| unicode-linebreak | 0.1.5 | Apache-2.0 | [crates.io](https://crates.io/crates/unicode-linebreak/0.1.5) | DECLARED |
+| unicode-normalization | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | [crates.io](https://crates.io/crates/unicode-normalization/0.1.26) | DECLARED |
+| unicode-properties | 0.1.5 | (MIT OR Apache-2.0) AND Unicode-3.0 | [crates.io](https://crates.io/crates/unicode-properties/0.1.5) | DECLARED |
+| unicode-script | 0.5.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/unicode-script/0.5.9) | DECLARED |
+| unicode-segmentation | 1.14.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/unicode-segmentation/1.14.0) | DECLARED |
+| unicode-vo | 0.1.0 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/unicode-vo/0.1.0) | DECLARED |
+| unicode-width | 0.2.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/unicode-width/0.2.3) | DECLARED |
+| universal-hash | 0.6.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/universal-hash/0.6.1) | DECLARED |
+| untrusted | 0.9.0 | ISC | [crates.io](https://crates.io/crates/untrusted/0.9.0) | DECLARED |
+| ureq | 3.5.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ureq/3.5.2) | DECLARED |
+| ureq-proto | 0.7.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/ureq-proto/0.7.2) | DECLARED |
+| url | 2.5.9 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/url/2.5.9) | DECLARED |
+| usvg | 0.48.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/usvg/0.48.1) | DECLARED |
+| utf-8 | 0.7.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/utf-8/0.7.6) | DECLARED |
+| utf8-zero | 0.8.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/utf8-zero/0.8.1) | DECLARED |
+| utf8_iter | 1.1.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/utf8_iter/1.1.0) | DECLARED |
+| utf_types | 1.0.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/utf_types/1.0.0) | DECLARED |
+| uuid | 1.30.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/uuid/1.30.0) | DECLARED |
+| uuid-simd | 0.8.0 | MIT | [crates.io](https://crates.io/crates/uuid-simd/0.8.0) | DECLARED |
+| valuable | 0.1.1 | MIT | [crates.io](https://crates.io/crates/valuable/0.1.1) | DECLARED |
+| value-trait | 0.12.3 | Apache-2.0/MIT | [crates.io](https://crates.io/crates/value-trait/0.12.3) | DECLARED |
+| vcpkg | 0.2.15 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/vcpkg/0.2.15) | DECLARED |
+| version-compare | 0.2.2 | MIT | [crates.io](https://crates.io/crates/version-compare/0.2.2) | DECLARED |
+| version_check | 0.9.5 | MIT/Apache-2.0 | [crates.io](https://crates.io/crates/version_check/0.9.5) | DECLARED |
+| vsimd | 0.8.0 | MIT | [crates.io](https://crates.io/crates/vsimd/0.8.0) | DECLARED |
+| vte | 0.15.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/vte/0.15.0) | DECLARED |
+| walkdir | 2.5.1 | Unlicense/MIT | [crates.io](https://crates.io/crates/walkdir/2.5.1) | DECLARED |
+| walkdir | 3.1.1 | Unlicense OR MIT | [crates.io](https://crates.io/crates/walkdir/3.1.1) | DECLARED |
+| want | 0.3.2 | MIT | [crates.io](https://crates.io/crates/want/0.3.2) | DECLARED |
+| wasi | 0.11.1+wasi-snapshot-preview1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/wasi/0.11.1+wasi-snapshot-preview1) | DECLARED |
+| wasip2 | 1.0.4+wasi-0.2.12 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/wasip2/1.0.4+wasi-0.2.12) | DECLARED |
+| wasm-bindgen | 0.2.129 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-bindgen/0.2.129) | DECLARED |
+| wasm-bindgen-futures | 0.4.79 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-bindgen-futures/0.4.79) | DECLARED |
+| wasm-bindgen-macro | 0.2.129 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-bindgen-macro/0.2.129) | DECLARED |
+| wasm-bindgen-macro-support | 0.2.129 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-bindgen-macro-support/0.2.129) | DECLARED |
+| wasm-bindgen-shared | 0.2.129 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-bindgen-shared/0.2.129) | DECLARED |
+| wasm-streams | 0.5.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wasm-streams/0.5.0) | DECLARED |
+| wayland-sys | 0.31.11 | MIT | [crates.io](https://crates.io/crates/wayland-sys/0.31.11) | DECLARED |
+| web-sys | 0.3.106 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/web-sys/0.3.106) | DECLARED |
+| web-time | 1.1.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/web-time/1.1.0) | DECLARED |
+| webpki-root-certs | 1.0.12 | CDLA-Permissive-2.0 | [crates.io](https://crates.io/crates/webpki-root-certs/1.0.12) | REVIEW |
+| webpki-roots | 0.26.11 | CDLA-Permissive-2.0 | [crates.io](https://crates.io/crates/webpki-roots/0.26.11) | REVIEW |
+| webpki-roots | 1.0.12 | CDLA-Permissive-2.0 | [crates.io](https://crates.io/crates/webpki-roots/1.0.12) | REVIEW |
+| webview2-com | 0.39.1 | MIT | [crates.io](https://crates.io/crates/webview2-com/0.39.1) | DECLARED |
+| webview2-com-macros | 0.8.1 | MIT | [crates.io](https://crates.io/crates/webview2-com-macros/0.8.1) | DECLARED |
+| webview2-com-sys | 0.39.1 | MIT | [crates.io](https://crates.io/crates/webview2-com-sys/0.39.1) | DECLARED |
+| weezl | 0.1.12 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/weezl/0.1.12) | DECLARED |
+| wgpu | 30.0.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wgpu/30.0.2) | DECLARED |
+| wgpu-core | 30.0.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wgpu-core/30.0.2) | DECLARED |
+| wgpu-core-deps-apple | 30.0.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wgpu-core-deps-apple/30.0.2) | DECLARED |
+| wgpu-core-deps-emscripten | 30.0.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wgpu-core-deps-emscripten/30.0.2) | DECLARED |
+| wgpu-core-deps-windows-linux-android | 30.0.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wgpu-core-deps-windows-linux-android/30.0.2) | DECLARED |
+| wgpu-hal | 30.0.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wgpu-hal/30.0.2) | DECLARED |
+| wgpu-naga-bridge | 30.0.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wgpu-naga-bridge/30.0.2) | DECLARED |
+| wgpu-types | 30.0.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/wgpu-types/30.0.2) | DECLARED |
+| winapi-util | 0.1.11 | Unlicense OR MIT | [crates.io](https://crates.io/crates/winapi-util/0.1.11) | DECLARED |
+| windows | 0.62.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows/0.62.2) | DECLARED |
+| windows-collections | 0.3.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-collections/0.3.2) | DECLARED |
+| windows-core | 0.62.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-core/0.62.2) | DECLARED |
+| windows-future | 0.3.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-future/0.3.2) | DECLARED |
+| windows-implement | 0.60.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-implement/0.60.2) | DECLARED |
+| windows-interface | 0.59.3 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-interface/0.59.3) | DECLARED |
+| windows-link | 0.100.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-link/0.100.0) | DECLARED |
+| windows-link | 0.101.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-link/0.101.0) | DECLARED |
+| windows-link | 0.2.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-link/0.2.1) | DECLARED |
+| windows-numerics | 0.3.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-numerics/0.3.1) | DECLARED |
+| windows-result | 0.4.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-result/0.4.1) | DECLARED |
+| windows-strings | 0.5.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-strings/0.5.1) | DECLARED |
+| windows-sys | 0.101.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-sys/0.101.0) | DECLARED |
+| windows-sys | 0.45.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-sys/0.45.0) | DECLARED |
+| windows-sys | 0.52.0 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-sys/0.52.0) | DECLARED |
+| windows-sys | 0.61.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-sys/0.61.2) | DECLARED |
+| windows-targets | 0.42.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-targets/0.42.2) | DECLARED |
+| windows-targets | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-targets/0.52.6) | DECLARED |
+| windows-threading | 0.2.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows-threading/0.2.1) | DECLARED |
+| windows_aarch64_gnullvm | 0.42.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_aarch64_gnullvm/0.42.2) | DECLARED |
+| windows_aarch64_gnullvm | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_aarch64_gnullvm/0.52.6) | DECLARED |
+| windows_aarch64_msvc | 0.42.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_aarch64_msvc/0.42.2) | DECLARED |
+| windows_aarch64_msvc | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_aarch64_msvc/0.52.6) | DECLARED |
+| windows_i686_gnu | 0.42.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_i686_gnu/0.42.2) | DECLARED |
+| windows_i686_gnu | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_i686_gnu/0.52.6) | DECLARED |
+| windows_i686_gnullvm | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_i686_gnullvm/0.52.6) | DECLARED |
+| windows_i686_msvc | 0.42.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_i686_msvc/0.42.2) | DECLARED |
+| windows_i686_msvc | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_i686_msvc/0.52.6) | DECLARED |
+| windows_x86_64_gnu | 0.42.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_x86_64_gnu/0.42.2) | DECLARED |
+| windows_x86_64_gnu | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_x86_64_gnu/0.52.6) | DECLARED |
+| windows_x86_64_gnullvm | 0.42.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_x86_64_gnullvm/0.42.2) | DECLARED |
+| windows_x86_64_gnullvm | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_x86_64_gnullvm/0.52.6) | DECLARED |
+| windows_x86_64_msvc | 0.42.2 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_x86_64_msvc/0.42.2) | DECLARED |
+| windows_x86_64_msvc | 0.52.6 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/windows_x86_64_msvc/0.52.6) | DECLARED |
+| winnow | 0.7.15 | MIT | [crates.io](https://crates.io/crates/winnow/0.7.15) | DECLARED |
+| winnow | 1.0.5 | MIT | [crates.io](https://crates.io/crates/winnow/1.0.5) | DECLARED |
+| winx | 0.36.5 | Apache-2.0 WITH LLVM-exception | [crates.io](https://crates.io/crates/winx/0.36.5) | DECLARED |
+| wit-bindgen | 0.57.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/wit-bindgen/0.57.1) | DECLARED |
+| wnaf | 0.14.1 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/wnaf/0.14.1) | DECLARED |
+| writeable | 0.6.4 | Unicode-3.0 | [crates.io](https://crates.io/crates/writeable/0.6.4) | DECLARED |
+| wuff | 0.2.10 | MIT | [crates.io](https://crates.io/crates/wuff/0.2.10) | DECLARED |
+| x25519-dalek | 3.0.0 | BSD-3-Clause | [crates.io](https://crates.io/crates/x25519-dalek/3.0.0) | DECLARED |
+| xml-rs | 0.8.29 | MIT | [crates.io](https://crates.io/crates/xml-rs/0.8.29) | DECLARED |
+| xml5ever | 0.18.1 | MIT OR Apache-2.0 | [crates.io](https://crates.io/crates/xml5ever/0.18.1) | DECLARED |
+| xmlwriter | 0.1.0 | MIT | [crates.io](https://crates.io/crates/xmlwriter/0.1.0) | DECLARED |
+| yoke | 0.8.4 | Unicode-3.0 | [crates.io](https://crates.io/crates/yoke/0.8.4) | DECLARED |
+| yoke-derive | 0.8.4 | Unicode-3.0 | [crates.io](https://crates.io/crates/yoke-derive/0.8.4) | DECLARED |
+| zerocopy | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/zerocopy/0.8.66) | DECLARED |
+| zerocopy-derive | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/zerocopy-derive/0.8.66) | DECLARED |
+| zerofrom | 0.1.8 | Unicode-3.0 | [crates.io](https://crates.io/crates/zerofrom/0.1.8) | DECLARED |
+| zerofrom-derive | 0.1.8 | Unicode-3.0 | [crates.io](https://crates.io/crates/zerofrom-derive/0.1.8) | DECLARED |
+| zeroize | 1.9.2 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/zeroize/1.9.2) | DECLARED |
+| zeroize_derive | 1.5.0 | Apache-2.0 OR MIT | [crates.io](https://crates.io/crates/zeroize_derive/1.5.0) | DECLARED |
+| zerotrie | 0.2.5 | Unicode-3.0 | [crates.io](https://crates.io/crates/zerotrie/0.2.5) | DECLARED |
+| zerovec | 0.11.9 | Unicode-3.0 | [crates.io](https://crates.io/crates/zerovec/0.11.9) | DECLARED |
+| zerovec-derive | 0.11.7 | Unicode-3.0 | [crates.io](https://crates.io/crates/zerovec-derive/0.11.7) | DECLARED |
+| zip | 9.10.0 | MIT | [crates.io](https://crates.io/crates/zip/9.10.0) | DECLARED |
+| zlib-rs | 0.6.10 | Zlib | [crates.io](https://crates.io/crates/zlib-rs/0.6.10) | DECLARED |
+| zmij | 1.0.23 | MIT | [crates.io](https://crates.io/crates/zmij/1.0.23) | DECLARED |
+| zopfli | 0.8.4 | Apache-2.0 | [crates.io](https://crates.io/crates/zopfli/0.8.4) | DECLARED |
+| zstd | 0.14.5 | BSD-3-Clause | [crates.io](https://crates.io/crates/zstd/0.14.5) | DECLARED |
+| zstd-safe | 8.4.0 | BSD-3-Clause | [crates.io](https://crates.io/crates/zstd-safe/8.4.0) | DECLARED |
+| zstd-sys | 2.2.0+zstd.1.6.0 | BSD-3-Clause AND BSD-2-Clause | [crates.io](https://crates.io/crates/zstd-sys/2.2.0+zstd.1.6.0) | DECLARED |
+| zune-core | 0.5.5 | MIT OR Apache-2.0 OR Zlib | [crates.io](https://crates.io/crates/zune-core/0.5.5) | DECLARED |
+| zune-jpeg | 0.5.17 | MIT OR Apache-2.0 OR Zlib | [crates.io](https://crates.io/crates/zune-jpeg/0.5.17) | DECLARED |
+
+## Go Dependencies
+
+No Go module manifest or Go dependency was found in the project files intended for publication.
+
+## Node.js and TypeScript Dependencies
+
+No `package.json` or Node.js lockfile was found. The TypeScript frontend imports NSH framework modules and the project's native module.
+
+| Package | Version | License | Source | Status |
+|---|---|---|---|---|
+| NSH frontend modules (`nsh`, `nsh/base`, `nsh/desktop`, `nsh/test`) | 0.10.1 | UNKNOWN | NSH framework frontend imports | UNKNOWN |
+| `fs/promises` | UNKNOWN | UNKNOWN | Imported by `src/pages/tools-workbench.tsx` | UNKNOWN |
+
+## Other Dependencies, SDKs, Binaries, and Assets
+
+| Package | Version | License | Source | Status |
+|---|---|---|---|---|
+| SQLite bundled through rusqlite / libsqlite3-sys | UNKNOWN | See retained notices / public domain claim in dependency sources | rusqlite bundled feature | REVIEW |
+| SQLCipher sources present in libsqlite3-sys | UNKNOWN | See retained `sqlcipher/LICENSE` if present in the dependency package | libsqlite3-sys | REVIEW |
+| NSH command-line toolchain | 0.10.1 | UNKNOWN | separately installed build tool | UNKNOWN |
+| GlobalCom.dll | UNKNOWN | UNKNOWN | Loaded at runtime from an installation directory by `ext/quantfalcon-native/src/quote/fingerprint.rs` | UNKNOWN |
+| Microsoft YaHei font | UNKNOWN | UNKNOWN | Font name referenced by UI drawing code; not shipped as a project font file | REVIEW |
+| Brand images | UNKNOWN | UNKNOWN | `src/assets/brand/` | REVIEW |
+| Cursor image | UNKNOWN | UNKNOWN | `src/assets/cursor/` | REVIEW |
+| Formula icons | UNKNOWN | UNKNOWN | `src/assets/formula-icons/` (166 files) | REVIEW |
+| Toolbar images and SVG icons | UNKNOWN | UNKNOWN | `src/assets/toolbar/` (199 files) | REVIEW |
+| Built-in indicator formulas | UNKNOWN | UNKNOWN | `ext/quantfalcon-native/formula/` | REVIEW |
+| Match notification sound | UNKNOWN | UNKNOWN | `ext/quantfalcon-native/sound/match.wav`; embedded metadata identifies a Windows 95 sound and Microsoft Corporation copyright | REVIEW |
+| Other embedded sounds | UNKNOWN | UNKNOWN | `ext/quantfalcon-native/sound/` | REVIEW |
+| Pinyin lookup data and polyphone corrections | UNKNOWN | UNKNOWN | `ext/quantfalcon-native/src/pinyin_data.rs`, `ext/quantfalcon-native/src/pinyin.rs` | REVIEW |
+| Market data, news, and third-party service content | UNKNOWN | UNKNOWN | external providers | REVIEW |
+| Local private login component | UNKNOWN | UNKNOWN | `ext/quantfalcon-native/private/` and `private.zip`; gitignored local-only material | REVIEW |
+| Windows installer data payload | UNKNOWN | UNKNOWN | `tools/build-windows-installer.ps1` copies a local data directory into the installer | REVIEW |
+
+## Manual Review Required
+
+Do not treat this project as fully cleared for public binary distribution until the REVIEW and UNKNOWN items above have been resolved. In particular:
+
+- Confirm provenance and redistribution rights for icons, toolbar images, brand images, formulas, and sounds.
+- Confirm whether `match.wav` may be redistributed. Its embedded metadata names Microsoft Corporation.
+- Confirm the license and redistribution rights of `GlobalCom.dll` if a distributed build loads it.
+- Confirm NSH toolchain and generated wrapper licensing.
+- Confirm whether pinyin data is original or derived from a third-party table.
+- Keep local private login sources and credentials out of the public repository.
+- If an installer ships local market data or saved login files, confirm that those materials may be redistributed.
+- CDLA-Permissive-2.0 packages such as `webpki-root-certs` need confirmation because FSF has not published a dedicated GPL compatibility listing for that data license.
+- Multi-licensed `r-efi` packages should be used under MIT or Apache-2.0 unless LGPL obligations are intentionally accepted.
+
+The following historical inventory and retained license texts are preserved from the previous notices file. They remain useful for copyright and license-text retention, but the current lockfile scan above is the up-to-date package list for this audit.
+
+## Previous Inventory Preserved from the Earlier Notices File
+
 This document identifies third-party software and other materials associated with QuantFalcon. Third-party materials remain the property of their respective rights holders and are governed exclusively by their own licenses and terms. The custom terms in [LICENSE](LICENSE) do not apply to, relicense, or restrict rights in those third-party materials.
 
 License expressions below are reproduced as declared by the exact package versions. `UNKNOWN` means that the license or, where used in another column, the relevant information could not be established from the available evidence. Inclusion in this inventory does not establish ownership or authorization.

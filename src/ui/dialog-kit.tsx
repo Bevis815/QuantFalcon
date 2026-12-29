@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { tr } from "../i18n";
 import { Scroll, View } from "nsh";
 import { Text } from "./localized";

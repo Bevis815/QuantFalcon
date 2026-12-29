@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 type ContractRequest = { symbol: string; name: string };
 type Handler = (request: ContractRequest) => void;
 

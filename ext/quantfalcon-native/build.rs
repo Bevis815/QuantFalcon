@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 use std::{env, path::PathBuf};
 
 fn main() {
@@ -137,21 +138,97 @@ fn generate_local_values() {
             local.insert(key.to_string(), value.to_string());
         }
     }
+    let literal_for = |key: &str, default: &str| -> String {
+        if path.is_file() {
+            local.get(key).unwrap_or_else(|| panic!("Missing local setting: {key}")).clone()
+        } else {
+            format!("{:?}", default)
+        }
+    };
+    let home_value = unquote_literal(&literal_for("PATH", "QuantFalcon"));
+    let home_prefix = format!("{}\\", home_value.trim_end_matches(['\\', '/']));
     let mut out = String::from("#[allow(dead_code)]\npub(crate) mod local_values {\n");
     let mut front = Vec::new();
     for (key, default, frontend) in defaults {
-        let literal = if path.is_file() {
-            local.get(*key).unwrap_or_else(|| panic!("Missing local setting: {key}")).clone()
-        } else {
-            format!("{:?}", default)
-        };
+        let literal = literal_for(key, default);
+        if key.starts_with("PATH") && *key != "PATH" {
+            let value = unquote_literal(&literal);
+            let name = key.to_ascii_lowercase();
+            if let Some(suffix) = value.strip_prefix(&home_prefix) {
+                out.push_str(&format!(
+                    "    pub fn {name}() -> String {{\n        install_path({suffix:?})\n    }}\n"
+                ));
+            } else {
+                out.push_str(&format!(
+                    "    pub fn {name}() -> String {{\n        {literal}.to_owned()\n    }}\n"
+                ));
+            }
+            continue;
+        }
         out.push_str(&format!("    pub const {key}: &str = {literal};\n"));
         if *frontend {
             front.push(format!("({key:?}, {key})"));
         }
     }
-    out.push_str("    pub fn frontend() -> Vec<(&'static str, &'static str)> {\n        vec![");
-    out.push_str(&front.join(", "));
-    out.push_str("]\n    }\n}\n");
+    out.push_str(&format!(
+        r#"    const FALLBACK_HOME: &str = {home_literal};
+    pub(crate) fn install_home() -> &'static str {{
+        static HOME: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+        HOME.get_or_init(|| {{
+            if let Ok(value) = std::env::var(ENV_HOME) {{
+                let value = value.trim();
+                if !value.is_empty() {{
+                    return value.to_owned();
+                }}
+            }}
+            if let Ok(exe) = std::env::current_exe() {{
+                if let Some(dir) = exe.parent() {{
+                    let bundled = dir.join("data");
+                    if bundled.join("sys").is_dir() && bundled.join("WHData").is_dir() {{
+                        return bundled.to_string_lossy().into_owned();
+                    }}
+                    if dir.join("sys").is_dir() && dir.join("WHData").is_dir() {{
+                        return dir.to_string_lossy().into_owned();
+                    }}
+                }}
+            }}
+            FALLBACK_HOME.to_owned()
+        }})
+    }}
+    fn install_path(suffix: &str) -> String {{
+        let home = install_home().trim_end_matches(['\\', '/']);
+        if suffix.is_empty() {{
+            return home.to_owned();
+        }}
+        format!("{{home}}\\{{suffix}}")
+    }}
+    pub fn path() -> String {{
+        install_path("")
+    }}
+    pub fn frontend() -> Vec<(&'static str, &'static str)> {{
+        vec![{front}]
+    }}
+}}
+"#,
+        home_literal = literal_for("PATH", "QuantFalcon"),
+        front = front.join(", "),
+    ));
     std::fs::write(PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("local_values.rs"), out).unwrap();
+}
+
+fn unquote_literal(literal: &str) -> String {
+    let inner = literal.trim();
+    let inner = inner.strip_prefix('"').and_then(|text| text.strip_suffix('"')).unwrap_or(inner);
+    let mut out = String::new();
+    let mut chars = inner.chars();
+    while let Some(ch) = chars.next() {
+        if ch == '\\' {
+            if let Some(next) = chars.next() {
+                out.push(next);
+            }
+        } else {
+            out.push(ch);
+        }
+    }
+    out
 }

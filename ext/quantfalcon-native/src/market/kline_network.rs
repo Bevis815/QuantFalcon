@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use crate::kline::{Bar, Period};
 use crate::market::minute_record::{SOURCE_RECORD_SIZE, parse_source_record, parse_source_records};

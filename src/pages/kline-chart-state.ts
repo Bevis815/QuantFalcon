@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { signal } from "nsh";
 
 export const klineChartPage = signal<"分时图" | "K线图" | "资讯链" | "F10资料">("K线图");

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { tr } from "./src/i18n";
 import { computed, effect, keymap, mount, signal, View } from "nsh";
 import { Text } from "./src/ui/localized";
@@ -44,6 +45,8 @@ import { NewsDesk, newsDeskTitle, NewsGuide } from "./src/pages/news-desk";
 import { newsReady, NewsWindows } from "./src/pages/news-workbench";
 import { currentQuoteTitle, QuoteWorkbench, showBottomTab } from "./src/pages/quote-workbench";
 import { WebWorkbench, webPageTitle } from "./src/pages/web-workbench";
+import { AiWorkbench } from "./src/pages/ai-workbench";
+import { FloatingAIWidget } from "./src/pages/floating-ai/FloatingAIWidget";
 import { ToolsWorkbench, showToolsTab } from "./src/pages/tools-workbench";
 import { TradeWorkbench } from "./src/pages/trade-workbench";
 import { flashNotice, setNotice } from "./src/pages/trade-store";
@@ -97,6 +100,7 @@ function pageTitle(): string {
   if (workspace === "web") return webPageTitle();
   if (workspace === "news") return newsDeskTitle();
   if (workspace === "guide") return "小编导读";
+  if (workspace === "ai") return "QuantFalcon AI";
   if (workspace !== "kline") return PANEL_LABEL[workspace] ?? "";
   const page = klineChartPage();
   return page === "分时图" ? "系统分时图" : page === "资讯链" || page === "F10资料" ? page : "系统K线图";
@@ -147,6 +151,7 @@ function renderPanel(panel: DockPanel) {
   if (panel.id === "web") return <WebWorkbench />;
   if (panel.id === "news") return <NewsDesk />;
   if (panel.id === "guide") return <NewsGuide />;
+  if (panel.id === "ai") return <AiWorkbench />;
   if (panel.id === "quotes") return <QuoteWorkbench />;
   if (panel.id === "kline") return <KlineWorkbench />;
   if (panel.id === "formula") return <FormulaWorkbench />;
@@ -483,7 +488,7 @@ function Shell() {
           }
         />
       </Toolbar>
-      <View class="min-h-0 flex-1 bg-background">
+      <View class="relative min-h-0 flex-1 bg-background">
         {detachedPanels().includes(currentWorkspace() as PanelId) ? (
           <View class="flex-1 items-center justify-center">
             <Text class="text-sm text-muted-foreground">{`${PANEL_LABEL[currentWorkspace()] ?? ""} 已在独立窗口。`}</Text>
@@ -491,6 +496,7 @@ function Shell() {
         ) : (
           renderPanel({ id: currentWorkspace() })
         )}
+        <FloatingAIWidget />
       </View>
       <BottomBar />
     </View>

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Events produced by the independent TCP transport.
 
 use super::session::TransportState;

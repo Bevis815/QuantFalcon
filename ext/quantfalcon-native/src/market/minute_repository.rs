@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Locates candidate local timeshare files without using the live quote connection.
 
 use super::minute::MinutePoint;
@@ -19,7 +20,7 @@ fn data_root() -> PathBuf {
     if let Ok(dir) = std::env::var(crate::local_values::ENV_DATA_DIR) {
         return PathBuf::from(dir);
     }
-    PathBuf::from(crate::local_values::PATH_DATA)
+    PathBuf::from(crate::local_values::path_data())
 }
 
 fn market_folder(market_id: u32) -> Option<&'static str> {
@@ -119,7 +120,8 @@ mod tests {
 
     #[test]
     fn local_qlrt_directories_have_no_files() {
-        let root = Path::new(crate::local_values::PATH_DATA);
+        let root = PathBuf::from(crate::local_values::path_data());
+        let root = Path::new(&root);
         if !root.is_dir() {
             return;
         }
@@ -137,7 +139,8 @@ mod tests {
     #[test]
     fn j2701_has_no_local_timeshare_points() {
         let _catalog = crate::code_table::test_guard();
-        if !Path::new(crate::local_values::PATH_MARKETDATA_CODETABLE).is_dir() {
+        let codetable = PathBuf::from(crate::local_values::path_marketdata_codetable());
+        if !Path::new(&codetable).is_dir() {
             return;
         }
         crate::code_table::reset_for_tests();

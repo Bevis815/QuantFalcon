@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { Canvas as BaseCanvas, Text as BaseText, type CanvasProps, type CanvasRenderingContext2D, type JSX, type TextProps } from "nsh";
 import { language, tr } from "../i18n";
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { Core } from "quantfalcon-native";
 
 type LocalSetting =

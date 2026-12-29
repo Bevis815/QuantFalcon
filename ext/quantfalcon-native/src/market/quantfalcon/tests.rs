@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 use super::{
     adapter::{Adapter, QuantFalconMarketAdapter},
     auth::{AuthError, AuthSession, AuthState, MockAuthResult, Mode},

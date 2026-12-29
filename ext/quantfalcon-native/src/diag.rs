@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Local diagnostics for the 系统工具 entries: quote node ping and about info.
 
 use std::net::TcpStream;

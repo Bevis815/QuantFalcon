@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Deterministic connect-worker tests. All socket traffic here is loopback TestData.
 
 use super::*;

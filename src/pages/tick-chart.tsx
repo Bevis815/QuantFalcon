@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { computed, effect, pixelRatio, signal, untracked, View } from "nsh";
 import { Canvas, Text } from "../ui/localized";
 import type { CanvasRenderingContext2D, CanvasSize } from "nsh";

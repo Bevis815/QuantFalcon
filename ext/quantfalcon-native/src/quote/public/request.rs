@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 // Fallback used when the local login implementation is unavailable.
 
 pub const CLIENT_VERSION: &str = env!("CARGO_PKG_VERSION");

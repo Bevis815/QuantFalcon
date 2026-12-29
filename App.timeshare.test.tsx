@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, open, test } from "nsh/test";
 
 test("the timeshare chart shows several days around the previous settlement", async () => {

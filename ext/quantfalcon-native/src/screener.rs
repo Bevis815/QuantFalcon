@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Conditional screening of mainland stocks and futures, and the constituents of indexes.
 
 use crate::code_table::{self, CodeRecord};

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! One quote channel: asynchronous TCP connection, send, receive, and state.
 
 use crate::log::{self, Level};

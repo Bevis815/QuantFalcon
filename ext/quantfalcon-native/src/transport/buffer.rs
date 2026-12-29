@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Receive buffer backed by the existing generic frame decoder.
 
 pub use super::send_queue::{DEFAULT_SEND_CAPACITY, SendQueue};

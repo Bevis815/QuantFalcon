@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, open, test } from "nsh/test";
 import { moveColumn, orderedColumns, sortQuoteRows } from "./src/pages/quote-columns";
 import { quoteText } from "./src/pages/quote-display";

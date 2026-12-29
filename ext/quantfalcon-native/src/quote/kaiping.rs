@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 const LIMIT_EPS: f32 = 1.0e-6;
 const VOLUME_EPS: f32 = 0.01;

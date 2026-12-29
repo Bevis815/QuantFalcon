@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 use super::directory::DirectoryEntry;
 use super::*;
 use crate::market::domain::admission::{Generation, Sourced};
@@ -175,7 +176,7 @@ fn historical_kline_query_keeps_local_file_source_and_sqlite_is_unverified() {
 #[test]
 fn local_file_history_is_labeled_local_file_when_sqlite_is_empty() {
     let _fixture = Fixture::new("file");
-    let path = PathBuf::from(crate::local_values::PATH_DATA_DCE_DAY_00058201_DAT);
+    let path = PathBuf::from(crate::local_values::path_data_dce_day_00058201_dat());
     let result = get_klines("J2701", Some("DCE"), "day");
     match result {
         QueryResult::Data { source, value, .. } => {

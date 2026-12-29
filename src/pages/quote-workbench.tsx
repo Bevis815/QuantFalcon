@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { batch, computed, effect, linkedSignal, type GestureResponderEvent, type JSX, pixelRatio, Scroll, signal, untracked, View, windowSize, type ScrollRef } from "nsh";
 import { Menu } from "nsh/desktop";
 import { clampColumnWidth, emptyColumnLayout, moveColumn, orderedColumns, sortQuoteRows, TEXT_COLUMNS, type QuoteColumnLayout } from "./quote-columns";

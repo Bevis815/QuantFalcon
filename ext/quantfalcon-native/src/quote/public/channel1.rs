@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 pub fn md5code_from_digest(_digest: &str, _time_seed: u32, _context: [u8; 3]) -> String {
     String::new()
 }

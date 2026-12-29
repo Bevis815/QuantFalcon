@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import type { DrawingDto, HistoryBarDto } from "quantfalcon-native";
 
 /** Matches the main chart `xScale` band paddings in `kline-workbench.tsx`. */

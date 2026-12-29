@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { localSetting } from "../local-settings";
 import { computed, Scroll, View } from "nsh";
 import { Text } from "../ui/localized";

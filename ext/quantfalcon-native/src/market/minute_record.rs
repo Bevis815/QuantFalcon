@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 pub const SOURCE_RECORD_SIZE: usize = 36;
 pub const CACHE_RECORD_SIZE: usize = 37;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Authentication state is independent of transport connectivity.
 //! Production authentication is unavailable until an authorized interface exists.
 

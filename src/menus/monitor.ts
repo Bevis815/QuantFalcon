@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { signal } from "nsh";
 import { Core, type ContractLookupDto } from "quantfalcon-native";
 import { addSymbolsToWatchlist, liveQuoteNote, loadLocalHistory, rememberBrowse, setHistoryPeriod, setMonitorSymbols, setWorkspace } from "../store";

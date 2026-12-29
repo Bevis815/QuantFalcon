@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use super::consumption::{self, ParsedFrame8000};
 use super::fingerprint::{MachineFingerprint, collect as collect_machine};
@@ -15,7 +16,6 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-pub const DEFAULT_INSTALL_DIR: &str = crate::local_values::PATH;
 pub const BOARD_SUBSCRIBE_LIMIT: usize = 200;
 pub const HEARTBEAT: [u8; 8] = [0x3a, 0x6c, 0xb9, 0x02, 0x00, 0xbf, 0x00, 0x00];
 const HEARTBEAT_INTERVAL: Duration = Duration::from_millis(1000);
@@ -711,9 +711,7 @@ fn load_delta_methods() -> [u8; 256] {
 }
 
 pub fn default_install_dir() -> PathBuf {
-    std::env::var(crate::local_values::ENV_HOME)
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from(DEFAULT_INSTALL_DIR))
+    PathBuf::from(crate::local_values::path())
 }
 
 pub fn quote_endpoint_entries() -> Vec<(String, SocketAddr)> {
@@ -982,12 +980,10 @@ impl Session {
         };
         let option = if let Some(link) = self.option.as_ref() {
             if link.accepted { "authenticated" } else { "pending" }
-        } else if self.option_refused {
-            "rejected"
-        } else if main_failed || self.option_retry.is_some() {
-            "failed"
         } else if self.phase == LivePhase::Authenticated && self.endpoint.ip().is_loopback() {
             "skipped"
+        } else if main_failed {
+            failed
         } else {
             "pending"
         };
@@ -1157,6 +1153,12 @@ impl Session {
         let mut next = self.candidate_index + 1;
         while next < self.candidates.len() {
             let endpoint = self.candidates[next];
+            // Keep a loopback session on loopback nodes so a local test
+            // server cannot fall through to the production quote list.
+            if self.endpoint.ip().is_loopback() != endpoint.ip().is_loopback() {
+                next += 1;
+                continue;
+            }
             log_line(
                 Level::Warn,
                 format!("{reason}，改连下一个行情节点 {endpoint}"),
@@ -1398,7 +1400,6 @@ impl Session {
                         self.send_option_board();
                     }
                     Some((status, text)) => {
-                        self.option_refused = true;
                         return self.drop_option(&format!("登录被拒绝 (status={status}) {text}"));
                     }
                     None => {}
@@ -1435,7 +1436,7 @@ impl Session {
         self.tas_candidate += 1;
         {
             let mut shared = self.shared_mut();
-            shared.tas_phase = if self.tas_refused { "Rejected" } else { "Disconnected" }.into();
+            shared.tas_phase = "Disconnected".into();
             shared.tas_message = reason.to_owned();
             shared.push_recent(format!("tas link: {reason}"));
         }
@@ -1526,7 +1527,6 @@ impl Session {
                         log_line(Level::Info, "TAS login accepted");
                     }
                     Some((status, text)) => {
-                        self.tas_refused = true;
                         let message = if text.is_empty() {
                             format!("登录被拒绝 (status={status})")
                         } else {
@@ -2500,6 +2500,11 @@ impl Session {
                 format!("登录被服务器拒绝 (status={status})")
             };
             log_line(Level::Warn, message.clone());
+            if matches!(self.phase, LivePhase::LoggingIn | LivePhase::AwaitingLogin)
+                && self.try_next_endpoint(&message)
+            {
+                return Ok(());
+            }
             self.set_phase(LivePhase::Rejected, message);
         }
         Ok(())
@@ -3809,9 +3814,9 @@ mod tests {
             thread::sleep(LOOPBACK_POLL);
         }
         let status = shared.lock().unwrap().clone();
-        assert_eq!(status.tas_phase, "Rejected");
+        assert_eq!(status.tas_phase, "Disconnected");
         assert!(status.tas_message.contains("TAS账号无权限"), "{}", status.tas_message);
-        assert!(session.tas_refused);
+        assert!(session.tas_retry.is_some());
         assert!(session.tas.is_none());
         server.join().unwrap();
     }
@@ -3841,6 +3846,50 @@ mod tests {
         assert!(status.message.contains("账号密码错"), "{}", status.message);
         session.shutdown();
         server.join().unwrap();
+    }
+
+    #[cfg(quantfalcon_private_login)]
+    #[test]
+    fn rejected_login_tries_the_next_loopback_node() {
+        let rejector = TcpListener::bind("127.0.0.1:0").unwrap();
+        let reject_addr = rejector.local_addr().unwrap();
+        let acceptor = TcpListener::bind("127.0.0.1:0").unwrap();
+        let accept_addr = acceptor.local_addr().unwrap();
+        let reject_server = thread::spawn(move || {
+            let (mut ch0, _) = rejector.accept().unwrap();
+            let _ = read_exact(&mut ch0, 518);
+            let mut reject = login_response(0);
+            reject[LOGIN_STATUS_OFFSET..LOGIN_STATUS_OFFSET + 4].copy_from_slice(&1i32.to_le_bytes());
+            ch0.write_all(&reject).unwrap();
+            thread::sleep(Duration::from_millis(300));
+        });
+        let accept_server = thread::spawn(move || {
+            let (mut ch0, _) = acceptor.accept().unwrap();
+            let _ = read_exact(&mut ch0, 518);
+            ch0.write_all(&login_response(0x11223344)).unwrap();
+            let (mut ch1, _) = acceptor.accept().unwrap();
+            let _ = read_exact(&mut ch1, 518);
+            ch1.write_all(&login_response(0x55667788)).unwrap();
+            thread::sleep(Duration::from_millis(400));
+        });
+        let shared = Arc::new(Mutex::new(LiveStatus::default()));
+        let mut session = Session::new(reject_addr, default_install_dir(), Arc::clone(&shared));
+        session.candidates = vec![reject_addr, accept_addr];
+        session.candidate_index = 0;
+        session.endpoint = reject_addr;
+        session.start_connect();
+        assert_eq!(session.phase, LivePhase::AwaitingLogin);
+        session.start_login("DATA".into(), "12345678".into());
+        let deadline = Instant::now() + Duration::from_secs(4);
+        while session.phase != LivePhase::Authenticated && Instant::now() < deadline {
+            let _ = session.pump();
+            thread::sleep(LOOPBACK_POLL);
+        }
+        assert_eq!(session.phase, LivePhase::Authenticated, "{}", shared.lock().unwrap().message);
+        assert_eq!(session.endpoint, accept_addr);
+        session.close_connections();
+        reject_server.join().unwrap();
+        accept_server.join().unwrap();
     }
 }
 

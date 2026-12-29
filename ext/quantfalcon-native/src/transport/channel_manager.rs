@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Thread-safe lifetime and lookup of channels by their application keys.
 
 use super::callback::ChannelCallback;

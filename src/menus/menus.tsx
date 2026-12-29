@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { localSetting } from "../local-settings";
 import { tr } from "../i18n";
 import brandLogo from "../assets/brand/quantfalcon-mark.png";
@@ -9,7 +10,7 @@ import { setNotice } from "../pages/trade-store";
 import type { TopMenuEntry } from "../ui/top-menu";
 import { openAlertForm, openRadar } from "./alert-dialogs";
 import { openContract } from "./monitor";
-import { openGuide, openNewsPage, openWebPage, restorePage, savePage } from "./pages";
+import { openAi, openGuide, openNewsPage, openWebPage, restorePage, savePage } from "./pages";
 import { openOptions, openPageDialog } from "./personal-dialogs";
 import { TRADE_ENTRIES } from "../trade-entries";
 import { openDialog, setLanguage } from "./state";
@@ -89,6 +90,7 @@ export const helpItems: TopMenuEntry[] = [
 ];
 
 export const systemItems: TopMenuEntry[] = [
+  { label: "QuantFalcon AI", onSelect: () => openAi() },
   { label: "市场雷达", onSelect: () => openRadar() },
   { label: "批量预警", onSelect: () => openAlertForm() },
   { label: "价格预警列表", onSelect: () => openDialog("alertList") },

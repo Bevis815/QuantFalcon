@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use crate::dynamic_quote::{self, ParsedDynamicQuote};
 use crate::error::CoreError;

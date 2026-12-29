@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 use super::hip3;
 use super::model::*;
 use super::spot;

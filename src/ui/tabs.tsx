@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { Text } from "./localized";
 import { Tab, Tabs as BaseTabs } from "nsh/base";
 

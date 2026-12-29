@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { Text } from "./localized";
 import { Button as BaseButton } from "nsh/base";
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Local formula helpers whose algorithms are written in `funcDes.json`.
 //! Live quote fields, settlement and average price stay refused.
 

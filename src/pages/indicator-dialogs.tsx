@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { effect, Image, Scroll, signal, View, type InputRef } from "nsh";
 import { Text } from "../ui/localized";
 import { FORMULA_ICONS } from "./formula-icons";

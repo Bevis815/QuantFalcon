@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { cleanup, computed, effect, keymap, pixelRatio, Scroll, signal, untracked, View, type CanvasRenderingContext2D } from "nsh";
 import { Core, type FormulaLineDto, type HistoryBarDto } from "quantfalcon-native";
 import { MenuName, popupColumns, popupHeight, TitlePopup } from "./chart-title";

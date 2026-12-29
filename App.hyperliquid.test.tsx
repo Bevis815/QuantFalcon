@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, open, test } from "nsh/test";
 
 async function shot(app: Awaited<ReturnType<typeof open>>, name: string) {

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use crate::error::CoreError;
 use encoding_rs::GBK;
@@ -36,7 +37,7 @@ fn configure_path() -> PathBuf {
     if let Ok(path) = std::env::var(crate::local_values::ENV_BILL_CONFIGURE) {
         return PathBuf::from(path);
     }
-    PathBuf::from(crate::local_values::PATH_SYS_TRHTML_BILLANALYSIS_CONFIGURE_INI)
+    PathBuf::from(crate::local_values::path_sys_trhtml_billanalysis_configure_ini())
 }
 
 fn split_aliases(value: &str) -> Vec<String> {

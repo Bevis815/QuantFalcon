@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Dual-channel lifecycle for the independent quote transport.
 //!
 //! This module does not connect to a quote server on its own and does not

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Account, position, risk, condition orders, history, storage, network, chart, configuration.
 
 use crate::error::CoreError;

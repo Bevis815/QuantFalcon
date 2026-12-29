@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, test } from "nsh/test";
 import type { NewsItemDto } from "quantfalcon-native";
 import { filterNews, NEWS_DESKS, newsTime } from "./news-desk-data";

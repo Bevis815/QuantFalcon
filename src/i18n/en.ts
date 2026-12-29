@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { localSetting } from "../local-settings";
 export const EN: Record<string, string> = {
   "登录中": "Logging in",
+  "连接中": "Connecting",
   "登录失败": "Login failed",
   "登录被拒绝": "Login rejected",
   "未启用": "Disabled",
@@ -2125,5 +2127,33 @@ export const EN: Record<string, string> = {
   "自选已从本地文件导入。价格栏保持空白，直到行情通道接入。": "Watchlist imported from a local file. Price fields remain blank until market data is connected.",
   "正在加载": "Loading",
   "多语言": "Language",
-  "简体中文": "简体中文"
+  "简体中文": "简体中文",
+  "QuantFalcon AI": "QuantFalcon AI",
+  "你的智能量化研究助手。": "Your intelligent quantitative research assistant.",
+  "从行情理解到策略研究，让量化研究更智能。": "From market understanding to strategy research, make quantitative research smarter.",
+  "介绍一下 QuantFalcon。": "Introduce QuantFalcon.",
+  "什么是 MACD？": "What is MACD?",
+  "帮我设计一个量化交易策略。": "Help me design a quantitative trading strategy.",
+  "帮我编写一个 Pine Script 指标。": "Help me write a Pine Script indicator.",
+  "解释 Rust 的异步运行机制。": "Explain how Rust async execution works.",
+  "新建会话": "New Session",
+  "会话列表": "Sessions",
+  "停止生成": "Stop",
+  "发送": "Send",
+  "设置": "Settings",
+  "Provider 配置": "Provider Settings",
+  "测试连接": "Test Connection",
+  "测试中…": "Testing…",
+  "保存": "Save",
+  "复制": "Copy",
+  "复制代码": "Copy Code",
+  "正在初始化 QuantFalcon AI…": "Initializing QuantFalcon AI…",
+  "打开设置": "Open Settings",
+  "AI 输入框": "AI Input",
+  "就绪": "Ready",
+  "生成中": "Generating",
+  "待配置": "Needs Setup",
+  "未初始化": "Not Initialized",
+  "已结束": "Ended",
+  "进行中": "Active"
 };

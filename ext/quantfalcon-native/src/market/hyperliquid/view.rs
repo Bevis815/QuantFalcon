@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 use super::engine::*;
 use super::model::*;
 use super::rest_client::Config;

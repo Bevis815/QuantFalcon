@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Trading gateway boundary. Default mode is paper; fills are never forged.
 
 use crate::error::CoreError;

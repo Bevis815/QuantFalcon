@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Connection state machine for the independent quote transport.
 //!
 //! TCP connection completion, request transmission, login-response acceptance,

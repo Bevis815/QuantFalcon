@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Connection destination policy, independent of the socket implementation.
 
 use super::error::TransportError;

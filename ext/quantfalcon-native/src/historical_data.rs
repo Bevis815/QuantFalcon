@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Historical ticks and confirmed QuantFalcon `.dat` bars.
 //!
 //! Day files are 37-byte records. Minute and hour files start with a `u32`
@@ -177,7 +178,7 @@ fn data_root() -> PathBuf {
     if let Ok(dir) = std::env::var(crate::local_values::ENV_DATA_DIR) {
         return PathBuf::from(dir);
     }
-    PathBuf::from(crate::local_values::PATH_DATA)
+    PathBuf::from(crate::local_values::path_data())
 }
 
 pub fn decode_day(bytes: &[u8]) -> Result<Vec<Bar>, CoreError> {
@@ -393,7 +394,7 @@ mod tests {
 
     #[test]
     fn local_j2701_min5_file_matches_header_count() {
-        let path = PathBuf::from(crate::local_values::PATH_DATA_DCE_MIN5_00058201_DAT);
+        let path = PathBuf::from(crate::local_values::path_data_dce_min5_00058201_dat());
         if !path.is_file() {
             return;
         }
@@ -407,7 +408,7 @@ mod tests {
 
     #[test]
     fn local_j2701_day_file_matches_confirmed_first_bar() {
-        let path = PathBuf::from(crate::local_values::PATH_DATA_DCE_DAY_00058201_DAT);
+        let path = PathBuf::from(crate::local_values::path_data_dce_day_00058201_dat());
         if !path.is_file() {
             return;
         }

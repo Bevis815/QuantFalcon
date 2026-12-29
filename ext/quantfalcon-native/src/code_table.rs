@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use crate::contract::market_ids;
 use crate::error::CoreError;
@@ -105,7 +106,7 @@ fn candidate_dirs() -> Vec<PathBuf> {
     if let Ok(dir) = std::env::var(crate::local_values::ENV_CODETABLE_DIR) {
         dirs.push(PathBuf::from(dir));
     }
-    dirs.push(PathBuf::from(crate::local_values::PATH_MARKETDATA_CODETABLE));
+    dirs.push(PathBuf::from(crate::local_values::path_marketdata_codetable()));
     dirs
 }
 
@@ -1274,7 +1275,7 @@ mod tests {
     #[test]
     fn local_shfe_table_resolves_rb2701_when_present() {
         let _guard = test_guard();
-        let path = PathBuf::from(crate::local_values::PATH_MARKETDATA_CODETABLE_5_DAT);
+        let path = PathBuf::from(crate::local_values::path_marketdata_codetable_5_dat());
         if !path.is_file() {
             return;
         }
@@ -1341,8 +1342,8 @@ mod tests {
     #[test]
     fn local_option_chain_decodes_cu_and_sse_pair() {
         let _guard = test_guard();
-        let cu = PathBuf::from(crate::local_values::PATH_MARKETDATA_CODETABLE_26_DAT);
-        let sse = PathBuf::from(crate::local_values::PATH_MARKETDATA_CODETABLE_29_DAT);
+        let cu = PathBuf::from(crate::local_values::path_marketdata_codetable_26_dat());
+        let sse = PathBuf::from(crate::local_values::path_marketdata_codetable_29_dat());
         if !cu.is_file() || !sse.is_file() {
             return;
         }

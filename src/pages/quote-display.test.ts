@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, test } from "nsh/test";
 import { quoteDate, quoteNumbers, quoteTradeUnit } from "./quote-display";
 

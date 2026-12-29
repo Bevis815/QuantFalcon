@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { localNavigation } from "../local-settings";
 import { computed, signal, View, WebView } from "nsh";
 import { Text } from "../ui/localized";

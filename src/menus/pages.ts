@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { signal } from "nsh";
 import { klineChartPage } from "../pages/kline-chart-state";
 import { newsDeskName, showNewsDesk } from "../pages/news-desk";
@@ -7,6 +8,7 @@ import { showWebPage, webPageTitle } from "../pages/web-workbench";
 import { currentWorkspace, klineHistoryPeriod, klineSymbol, loadLocalHistory, setHistoryPeriod, setWorkspace, type Workspace } from "../store";
 import { TRADE_ENTRIES } from "../trade-entries";
 import { openDialog, pages, startPage, type PageView } from "./state";
+import { openFloatingAi } from "../pages/floating-ai/FloatingAIWidget";
 
 export const FIXED_PAGES = ["我的合约", "期权主力合约"];
 /** The saved page on screen; 保存页面 writes to it. */
@@ -33,10 +35,15 @@ export function openGuide() {
   setWorkspace("guide");
 }
 
+export function openAi() {
+  openFloatingAi();
+}
+
 export function applyView(view: PageView) {
   if (view.workspace === "web") return openWebPage(view.page);
   if (view.workspace === "news") return openNewsPage(view.page);
   if (view.workspace === "guide") return openGuide();
+  if (view.workspace === "ai") return openAi();
   if (view.workspace === "quotes") return restoreQuoteView(view);
   if (view.workspace !== "kline") return setWorkspace((view.workspace === "trade" && !TRADE_ENTRIES ? "quotes" : view.workspace) as Workspace);
   klineChartPage.set((view.chartPage === "账户" ? "K线图" : view.chartPage) as Parameters<typeof klineChartPage.set>[0]);

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use super::fingerprint::{collect as collect_machine, MachineFingerprint};
 use super::request::build_login_request;
@@ -803,8 +804,17 @@ fn worker_loop(shared: Arc<Mutex<NewsStatus>>, rx: Receiver<NewsCommand>) {
         return;
     }
 
+    let saved = super::autologin::load_saved_login(&install_dir);
+    let (account, password) = match saved.as_ref() {
+        Some(login) => (login.account().to_owned(), login.password().to_owned()),
+        None => (String::new(), String::new()),
+    };
+    drop(saved);
+
+    let mut endpoint_index = 0usize;
     let mut stream: Option<(TcpStream, SocketAddr)> = None;
-    for (name, addr) in &endpoints {
+    while endpoint_index < endpoints.len() {
+        let (name, addr) = &endpoints[endpoint_index];
         {
             let mut guard = shared_lock(&shared);
             guard.endpoint = format!("{name} {addr}");
@@ -815,23 +825,16 @@ fn worker_loop(shared: Arc<Mutex<NewsStatus>>, rx: Receiver<NewsCommand>) {
                 stream = Some((connected, *addr));
                 break;
             }
-            Err(_) => continue,
+            Err(_) => endpoint_index += 1,
         }
     }
-    let Some((mut stream, addr)) = stream else {
+    let Some((mut stream, mut addr)) = stream else {
         set_phase(&shared, NewsPhase::Failed, "所有资讯服务器连接失败");
         return;
     };
     let _ = stream.set_nodelay(true);
     let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
     let local_ip = stream.local_addr().ok().map(|addr| addr.ip());
-
-    let saved = super::autologin::load_saved_login(&install_dir);
-    let (account, password) = match saved.as_ref() {
-        Some(login) => (login.account().to_owned(), login.password().to_owned()),
-        None => (String::new(), String::new()),
-    };
-    drop(saved);
     let machine = collect_machine(local_ip, &install_dir);
     let login = match build_news_login_request(&account, &password, &machine) {
         Ok(bytes) => bytes,
@@ -840,7 +843,6 @@ fn worker_loop(shared: Arc<Mutex<NewsStatus>>, rx: Receiver<NewsCommand>) {
             return;
         }
     };
-    drop(password);
     if stream.write_all(&login).is_err() {
         set_phase(&shared, NewsPhase::Failed, "发送资讯登录帧失败");
         return;
@@ -1010,8 +1012,46 @@ fn worker_loop(shared: Arc<Mutex<NewsStatus>>, rx: Receiver<NewsCommand>) {
                         } else {
                             format!("资讯登录被拒绝: {text}")
                         };
-                        set_phase(&shared, NewsPhase::Rejected, message.clone());
-                        log_line(Level::Warn, message);
+                        log_line(Level::Warn, message.clone());
+                        let mut switched = false;
+                        endpoint_index += 1;
+                        while endpoint_index < endpoints.len() {
+                            let (name, next) = &endpoints[endpoint_index];
+                            {
+                                let mut guard = shared_lock(&shared);
+                                guard.endpoint = format!("{name} {next}");
+                                guard.message = format!("登录被拒绝，改连资讯服务器 {name} {next}");
+                            }
+                            set_phase(&shared, NewsPhase::Connecting, format!("改连资讯服务器 {name} {next}"));
+                            match TcpStream::connect_timeout(next, CONNECT_TIMEOUT) {
+                                Ok(mut connected) => {
+                                    let _ = connected.set_nodelay(true);
+                                    let _ = connected.set_read_timeout(Some(READ_TIMEOUT));
+                                    let local_ip = connected.local_addr().ok().map(|addr| addr.ip());
+                                    let machine = collect_machine(local_ip, &install_dir);
+                                    match build_news_login_request(&account, &password, &machine) {
+                                        Ok(login) if connected.write_all(&login).is_ok() => {
+                                            stream = connected;
+                                            addr = *next;
+                                            buffer.clear();
+                                            set_phase(&shared, NewsPhase::LoggingIn, "已发送资讯登录请求");
+                                            switched = true;
+                                            break;
+                                        }
+                                        Ok(_) => endpoint_index += 1,
+                                        Err(error) => {
+                                            set_phase(&shared, NewsPhase::Failed, format!("资讯登录帧: {error}"));
+                                            return;
+                                        }
+                                    }
+                                }
+                                Err(_) => endpoint_index += 1,
+                            }
+                        }
+                        if switched {
+                            continue;
+                        }
+                        set_phase(&shared, NewsPhase::Rejected, message);
                         return;
                     }
                 }

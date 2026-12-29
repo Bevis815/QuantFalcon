@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { localSetting } from "../local-settings";
 export const FORMULA_FUNCTIONS: [name: string, usage: string][] = [
   ["ABS", "ABS(X),求X的绝对值"],

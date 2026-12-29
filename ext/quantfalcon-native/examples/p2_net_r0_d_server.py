@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
 """Device B: explicit, one-run LAN listener for synthetic TestData.
 
 No package installation or QuantFalcon files are required. No socket is created unless

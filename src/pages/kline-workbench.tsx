@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { computed, effect, Image, keymap, List, pixelRatio, signal, View } from "nsh";
 import { Canvas, Text } from "../ui/localized";
 import { language, tr } from "../i18n";

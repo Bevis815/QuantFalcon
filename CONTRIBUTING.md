@@ -2,32 +2,115 @@
 
 ## English
 
-QuantFalcon is not currently accepting third-party code contributions. Please do not submit pull requests containing code, documentation changes, or other materials for inclusion in the Project.
+Thank you for your interest in QuantFalcon.
 
-The Project does not provide any default authorization for code contributions. Submitting a pull request, patch, or other material does not create a contribution agreement, and the Project does not undertake to review, accept, or incorporate unsolicited submissions.
+### Issues
 
-The Project grants no permission to third parties to modify or distribute its copyrighted materials, except for permissions under the GitHub Terms of Service, separate written permission from the copyright holder, and rights that cannot be restricted under applicable law. See [LICENSE](LICENSE).
+Developers may open issues to report bugs, propose improvements, or ask
+questions about the project.
 
-If the Project opens to contributions in the future, a separate contribution agreement must first be established and published. Until then, any exception requires prior written authorization from the copyright holder.
+Do not put security vulnerabilities, active keys, passwords, or tokens in a
+public issue. Report security problems privately as described in
+[SECURITY.md](SECURITY.md).
 
-Under the [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), users may view and fork public repositories. Closing or declining pull requests, or disabling pull requests, does not prevent users from forking this repository. Nothing in this policy limits those platform permissions.
+### Pull requests
 
-Third-party components remain governed by their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Developers may submit pull requests with code, documentation, tests, or other
+project materials.
 
-Please report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+The maintainer retains full discretion to review, request changes, merge, or
+decline any pull request. Submitting a pull request does not require the
+project to merge it.
+
+This project does not grant third parties direct write access to the
+repository.
+
+### License of contributions
+
+All contributions must be compatible with GPL-3.0-only.
+
+By submitting a contribution for inclusion in QuantFalcon, you agree that your
+contribution may be provided to recipients under GPL-3.0-only, the same license
+that applies to the project's covered materials.
+
+You retain copyright in your original contribution. This project does not
+currently require a Contributor License Agreement, and it does not require
+copyright assignment.
+
+### Attribution
+
+Keep existing copyright, license, and attribution notices.
+
+If your contribution includes a notice from another author, preserve that
+notice.
+
+### Unauthorized third-party material
+
+Do not submit code, assets, data, fonts, icons, sounds, or documentation that
+you do not have the right to contribute.
+
+Do not copy proprietary or otherwise unauthorized third-party source into this
+project.
+
+If a contribution is derived from another open-source project, identify the
+origin, the original license, and the files involved.
+
+### Review
+
+Contributions may be reviewed for technical quality, licensing, security, and
+fit with the project. Licensing review may delay or prevent a merge even if the
+code works.
+
+### Related documents
+
+- [LICENSE](LICENSE)
+- [COPYRIGHT](COPYRIGHT)
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- [SECURITY.md](SECURITY.md)
 
 ## 中文
 
-QuantFalcon 目前暂不接受第三方代码贡献。请勿提交包含代码、文档修改或其他材料的 Pull Request，以请求将其纳入本项目。
+欢迎参与 QuantFalcon。
 
-本项目不提供默认的代码贡献授权。提交 Pull Request、补丁或其他材料不会形成贡献协议，本项目也不承担审查、接受或合并未经请求提交内容的义务。
+### Issue
 
-除 GitHub 服务条款下的权限、版权持有人另行给予的书面许可，以及适用法律不允许限制的权利外，本项目不授予第三方修改或分发其受版权保护内容的许可。详见 [LICENSE](LICENSE)。
+开发者可以提交 Issue，用于报告缺陷、提出改进或讨论项目问题。
 
-如果本项目未来开放贡献，必须先另行制定并公布贡献协议。在此之前，任何例外均需获得版权持有人的事先书面授权。
+请勿在公开 Issue 中提交安全漏洞细节、有效密钥、密码或令牌。安全问题请按照
+[SECURITY.md](SECURITY.md) 私下报告。
 
-根据 [GitHub 服务条款](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)，用户可以浏览和 Fork 公开仓库。关闭或拒绝 Pull Request，或禁用 Pull Request 功能，都不会阻止用户 Fork 本仓库。本政策不限制上述平台权限。
+### Pull Request
 
-第三方组件仍受其各自许可证约束。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+开发者可以提交 Pull Request，包括代码、文档、测试或其他项目材料。
 
-请按照 [SECURITY.md](SECURITY.md) 私下报告安全漏洞。
+维护者保留审查、要求修改、合并或拒绝任何 Pull Request 的决定权。提交 Pull
+Request 并不意味着项目必须合并该贡献。
+
+本项目不向第三方授予仓库的直接写入权限。
+
+### 贡献的许可证
+
+所有贡献都必须遵守 GPL-3.0-only。
+
+将贡献提交并入本项目，即表示该贡献可以按照 GPL-3.0-only 向接收者提供，与本项目受覆盖材料的许可证一致。
+
+贡献者保留其原创贡献的版权。本项目目前不要求签署 CLA，也不要求转让版权。
+
+### 来源与版权声明
+
+必须保留已有的版权、许可证和署名声明。
+
+如果贡献中包含其他作者的声明，应一并保留。
+
+### 未经授权的第三方材料
+
+禁止提交你无权贡献的代码、资源、数据、字体、图标、音频或文档。
+
+禁止将未经授权的第三方源码复制进本项目。
+
+如果贡献来源于其他开源项目，必须说明来源、原始许可证以及涉及的文件。
+
+### 审查
+
+贡献可能接受技术质量、许可证、安全和项目适配性审查。即使代码可以运行，许可证问题也可能导致暂缓或拒绝合并。

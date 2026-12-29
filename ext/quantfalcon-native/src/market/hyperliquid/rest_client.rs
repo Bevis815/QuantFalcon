@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 use super::model::*;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, VecDeque};

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 pub const FORMULAS: &[(&str, &str, &str)] = &[
     ("K线形态", "K线.XTRD", include_str!("../formula/K线形态/K线.XTRD")),

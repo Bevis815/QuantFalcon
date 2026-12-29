@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { localSetting } from "../local-settings";
 /** Market categories, indexes and common futures products supplied by the local market catalog. */
 export const EN_MARKET: Record<string, string> = {

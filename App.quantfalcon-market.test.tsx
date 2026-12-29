@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, open, test } from "nsh/test";
 
 test("QuantFalcon market panel shows login, status and local empty quotes before a live session", async () => {

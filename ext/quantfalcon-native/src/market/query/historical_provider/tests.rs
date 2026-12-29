@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 use super::*;
 use crate::market::query::{
     QuoteSelection, get_quote, register_provider,
@@ -133,7 +134,7 @@ fn provider_status_reports_dataset_state() {
 #[test]
 fn local_file_klines_are_local_file_and_support_range_and_paging() {
     let fixture = Fixture::new("local-file");
-    let path = PathBuf::from(crate::local_values::PATH_DATA_DCE_DAY_00058201_DAT);
+    let path = PathBuf::from(crate::local_values::path_data_dce_day_00058201_dat());
     let result = fixture.provider.get_klines(
         &fixture.session,
         &KlineQuery::new("J2701", Some("DCE"), "day"),
@@ -646,7 +647,8 @@ fn adjacent_time_ranges_have_no_duplicates_or_gaps() {
 fn nsh_reads_j2701_history_through_historical_provider() {
     let _fixture = Fixture::new("nsh");
     let day = crate::Core::market_query_klines("J2701".into(), "DCE".into(), "日线".into());
-    if std::path::Path::new(crate::local_values::PATH_DATA_DCE_DAY_00058201_DAT).is_file() {
+    let day_path = PathBuf::from(crate::local_values::path_data_dce_day_00058201_dat());
+    if std::path::Path::new(&day_path).is_file() {
         assert_eq!(day.result, "Data");
         assert_eq!(day.source, "LocalFile");
         assert_eq!(day.provider, PROVIDER_ID);
@@ -654,7 +656,8 @@ fn nsh_reads_j2701_history_through_historical_provider() {
         assert_eq!(payload(&day)["isolation"]["period"], "day");
     }
     let min5 = crate::Core::market_query_klines("J2701".into(), "DCE".into(), "5分钟".into());
-    if std::path::Path::new(crate::local_values::PATH_DATA_DCE_MIN5_00058201_DAT).is_file() {
+    let min5_path = PathBuf::from(crate::local_values::path_data_dce_min5_00058201_dat());
+    if std::path::Path::new(&min5_path).is_file() {
         assert_eq!(min5.result, "Data");
         assert_eq!(min5.source, "LocalFile");
         assert_eq!(payload(&min5)["bars"].as_array().unwrap().len(), 6000);
@@ -761,7 +764,8 @@ fn repeated_nsh_history_queries_do_not_subscribe() {
     assert_eq!(super::super::subscription_requests(), 0);
     assert!(crate::Core::quantfalcon_market_status().subscriptions.is_empty());
     let indicators = crate::Core::market_query_kline_indicators("J2701".into(), "DCE".into(), "day".into());
-    if std::path::Path::new(crate::local_values::PATH_DATA_DCE_DAY_00058201_DAT).is_file() {
+    let indicators_path = PathBuf::from(crate::local_values::path_data_dce_day_00058201_dat());
+    if std::path::Path::new(&indicators_path).is_file() {
         assert_eq!(indicators.len(), 600);
     }
 }

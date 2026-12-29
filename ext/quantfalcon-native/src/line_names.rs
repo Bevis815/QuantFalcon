@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 pub fn line_cname(kind: i32) -> &'static str {
     match kind {

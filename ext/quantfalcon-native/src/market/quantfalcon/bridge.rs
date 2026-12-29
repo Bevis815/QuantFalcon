@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Status and market rows transferred from Rust to TSX. Passwords are never returned.
 
 use super::{

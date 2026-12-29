@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, test } from "nsh/test";
 import { keepUnchangedRows, LIVE_BOARD_LIMIT, liveBoardWindowStart, quoteBoardFillWidth, quoteBoardPadCount } from "./quote-board";
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Local last-trade dates.
 //!
 //! Futures dates come from `Data\<market>\lastdate.json` (`NameID_<id>.date`)
@@ -25,7 +26,7 @@ fn data_root() -> PathBuf {
     if let Ok(dir) = std::env::var(crate::local_values::ENV_DATA_DIR) {
         return PathBuf::from(dir);
     }
-    PathBuf::from(crate::local_values::PATH_DATA)
+    PathBuf::from(crate::local_values::path_data())
 }
 
 fn lastdate_folder(market_id: u32) -> Option<&'static str> {
@@ -206,7 +207,8 @@ mod tests {
     #[test]
     fn local_shme_lastdate_reads_nameid_when_present() {
         reset_for_tests();
-        let path = Path::new(crate::local_values::PATH_DATA_SHME_LASTDATE_JSON);
+        let path = PathBuf::from(crate::local_values::path_data_shme_lastdate_json());
+        let path = Path::new(&path);
         if !path.is_file() {
             return;
         }

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Local condition-order drafts. They are stored on this machine and never
 //! evaluated against a live price, because the quote feed is disconnected.
 

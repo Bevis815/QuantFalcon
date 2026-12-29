@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import type { JSX } from "nsh";
 import { language, tr } from "../i18n";
 import { brandText } from "../i18n/brand";

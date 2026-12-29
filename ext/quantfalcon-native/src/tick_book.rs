@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Five-level books of Tick chart points: those carried by the tick history, and
 //! those recorded from live quotes. Only data the server delivered is used.
 

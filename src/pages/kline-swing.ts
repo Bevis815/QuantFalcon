@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import type { HistoryBarDto } from "quantfalcon-native";
 
 export type SwingKind = "high" | "low";

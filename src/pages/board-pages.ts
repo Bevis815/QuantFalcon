@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import type { ContractLookupDto } from "quantfalcon-native";
 
 const LABELS: Record<string, Record<string, string>> = {

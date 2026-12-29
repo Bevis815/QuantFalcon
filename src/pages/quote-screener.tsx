@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { batch, computed, effect, Scroll, signal, untracked, View } from "nsh";
 import { Text } from "../ui/localized";
 import { Core, type ScreenConditionDto, type ScreenResultDto, type ScreenRowDto } from "quantfalcon-native";

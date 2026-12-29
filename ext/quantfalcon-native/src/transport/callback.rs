@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Business notifications emitted by the Channel layer.
 
 use super::event::ReceiveContext;

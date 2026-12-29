@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Loopback-only test transport. Its JSON messages are not the QuantFalcon protocol.
 
 use super::{

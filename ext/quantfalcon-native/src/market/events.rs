@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Shared event bus for additional market providers.
 use serde_json::{Value, json};
 use std::collections::VecDeque;

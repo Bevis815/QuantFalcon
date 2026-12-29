@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { effect, Image, signal, View } from "nsh";
 import { Core } from "quantfalcon-native";
 import background from "../assets/brand/quantfalcon-startup.jpg";
@@ -17,11 +18,15 @@ const INITIAL: Session[] = [
 const MIN_DISPLAY_MS = 900;
 const TIMEOUT_MS = 15000;
 
+function stillConnecting(state: string): boolean {
+  return state === "pending" || state === "rejected";
+}
+
 function stateLabel(state: string): string {
   switch (state) {
     case "authenticated": return "已登录";
     case "failed": return "登录失败";
-    case "rejected": return "登录被拒绝";
+    case "rejected": return "连接中";
     case "skipped": return "未启用";
     case "timeout": return "连接超时";
     default: return "登录中";
@@ -30,7 +35,7 @@ function stateLabel(state: string): string {
 
 function stateColor(state: string): string {
   if (state === "authenticated") return "#16803c";
-  if (state === "failed" || state === "rejected" || state === "timeout") return "#c2410c";
+  if (state === "failed" || state === "timeout") return "#c2410c";
   if (state === "skipped") return "#6b7280";
   return "#2878a8";
 }
@@ -89,10 +94,10 @@ export function StartupScreen(props: { onFinish: (warning?: string) => void }) {
         const elapsed = Date.now() - startedAt;
         const timedOut = elapsed >= TIMEOUT_MS;
         const shown = timedOut
-          ? next.map((s) => (s.state === "pending" ? { ...s, state: "timeout" } : s))
+          ? next.map((s) => (stillConnecting(s.state) ? { ...s, state: "timeout" } : s))
           : next;
         sessions.set(shown);
-        const pending = next.some((s) => s.state === "pending");
+        const pending = next.some((s) => stillConnecting(s.state));
         if (!pending && elapsed >= MIN_DISPLAY_MS) {
           if (next.every((s) => s.state === "authenticated" || s.state === "skipped")) {
             phase.set("success");
@@ -104,14 +109,14 @@ export function StartupScreen(props: { onFinish: (warning?: string) => void }) {
           phase.set("partial");
         }
       } catch {
-        sessions.set(sessions().map((s) => (s.state === "pending" ? { ...s, state: "failed" } : s)));
+        sessions.set(sessions().map((s) => (stillConnecting(s.state) ? { ...s, state: "failed" } : s)));
         phase.set("partial");
       }
     }, 200);
     return () => clearInterval(timer);
   });
 
-  const completed = () => sessions().filter((s) => s.state !== "pending").length;
+  const completed = () => sessions().filter((s) => !stillConnecting(s.state)).length;
   const authenticated = () => sessions().filter((s) => s.state === "authenticated").length;
   const message = () => {
     if (phase() === "success") {

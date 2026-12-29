@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use super::minute_record::{CacheRecord, encode_cache_record, parse_cache_records, parse_source_records, to_cache_record};
 use super::minute_response::{MinuteResponse, parse_response};

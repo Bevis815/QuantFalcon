@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { signal, View } from "nsh";
 import { Canvas, Text } from "../ui/localized";
 import { klineHistoryPeriod, loadLocalHistory, setHistoryPeriod } from "../store";

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Mai language subset. Assignment is `:=` or `:`. Execution reads local bars only.
 //! Live quote fields, settlement and average price stay refused.
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { computed, List, Scroll, View } from "nsh";
 import { Text } from "../ui/localized";
 import type { ListRef, ScrollRef } from "nsh";

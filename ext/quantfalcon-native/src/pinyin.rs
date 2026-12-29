@@ -71,7 +71,7 @@ fn sys_dir() -> PathBuf {
     if let Ok(path) = std::env::var(crate::local_values::ENV_SYS_DIR) {
         return PathBuf::from(path);
     }
-    PathBuf::from(crate::local_values::PATH_SYS)
+    PathBuf::from(crate::local_values::path_sys())
 }
 
 fn parse_mulpy(text: &str) -> Vec<MulpyRule> {

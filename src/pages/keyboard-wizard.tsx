@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { cleanup, effect, keymap, lifecycle, signal, untracked, View, type GestureResponderEvent, type InputRef, type ViewRef } from "nsh";
 import { currentWindow } from "nsh/desktop";
 import { Text } from "../ui/localized";

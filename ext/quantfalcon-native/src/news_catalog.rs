@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use crate::error::CoreError;
 use encoding_rs::GBK;
@@ -14,7 +15,7 @@ fn catalog_path() -> PathBuf {
     if let Ok(path) = std::env::var(crate::local_values::ENV_NEWSCLASS) {
         return PathBuf::from(path);
     }
-    PathBuf::from(crate::local_values::PATH_NEWSCLASS_INI)
+    PathBuf::from(crate::local_values::path_newsclass_ini())
 }
 
 fn decode(bytes: &[u8]) -> String {
@@ -112,7 +113,7 @@ mod tests {
 
     #[test]
     fn installed_catalog_has_226_classes_when_present() {
-        let path = PathBuf::from(crate::local_values::PATH_NEWSCLASS_INI);
+        let path = PathBuf::from(crate::local_values::path_newsclass_ini());
         if !path.is_file() {
             return;
         }

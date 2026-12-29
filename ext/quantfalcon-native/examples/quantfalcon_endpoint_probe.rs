@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! One explicit TCP endpoint, one attempt, and no application writes.
 
 use std::fmt;

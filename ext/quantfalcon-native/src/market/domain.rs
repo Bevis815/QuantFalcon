@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Normalized market data and pure admission checks. No transport, I/O or NSH exports.
 
 pub(crate) mod admission;

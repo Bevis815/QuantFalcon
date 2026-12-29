@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Owned FIFO for socket writes. A partially written entry stays at the head.
 
 use super::error::TransportError;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! A channel owns one session and one receive FIFO per subconnection index.
 
 use super::buffer::ReceiveBuffer;

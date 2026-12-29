@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, test } from "nsh/test";
 import type { LiveTickDto } from "quantfalcon-native";
 import { clockText, filterTrades, mergeSessionTicks, openCloseKind, parseClock, priceLabelStep, priceLevels, sessionTrades, sliceTrades, type TradeFilter } from "./tick-trades";

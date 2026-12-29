@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import type { ContractLookupDto } from "quantfalcon-native";
 import { quoteText, type QuoteCell } from "./quote-display";
 

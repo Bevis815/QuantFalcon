@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Timeshare file parser.
 //!
 //! No nonempty local timeshare file was available to establish record length,

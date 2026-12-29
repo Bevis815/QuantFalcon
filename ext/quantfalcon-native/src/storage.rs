@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Local SQLite store. Watchlist rows persist here. Tick and bar tables exist
 //! for a future authorized feed; this module never invents prices.
 

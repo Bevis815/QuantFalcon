@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { Dialog } from "../ui/dialog-kit";
 import { closeDialog, dialogOpen, windowId, type DialogName } from "./state";
 

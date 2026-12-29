@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Read-only queries for agents. These queries never connect or create subscriptions.
 use super::engine::Engine;
 use super::model::*;

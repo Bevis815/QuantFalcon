@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use super::fingerprint::MachineFingerprint;
 use super::request::build_login_request;

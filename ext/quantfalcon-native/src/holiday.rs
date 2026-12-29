@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Domestic holiday calendar from `sys/holiday.json`.
 //!
 //! `ISNEARHOLIDAY` asks whether the next weekday after the bar's trading date
@@ -28,7 +29,7 @@ fn catalog_path() -> PathBuf {
     if let Ok(path) = std::env::var(crate::local_values::ENV_HOLIDAY_JSON) {
         return PathBuf::from(path);
     }
-    PathBuf::from(crate::local_values::PATH_SYS_HOLIDAY_JSON)
+    PathBuf::from(crate::local_values::path_sys_holiday_json())
 }
 
 fn yyyymmdd(year: i32, month: u32, day: u32) -> u32 {
@@ -232,7 +233,7 @@ mod tests {
     #[test]
     fn local_holiday_json_marks_2024_spring_festival() {
         reset_for_tests();
-        let path = PathBuf::from(crate::local_values::PATH_SYS_HOLIDAY_JSON);
+        let path = PathBuf::from(crate::local_values::path_sys_holiday_json());
         if !path.is_file() {
             return;
         }

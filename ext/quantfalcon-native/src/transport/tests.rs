@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Loopback tests for the independent TCP transport.
 //! All data exchanged here is local test data with origin `TestData`.
 

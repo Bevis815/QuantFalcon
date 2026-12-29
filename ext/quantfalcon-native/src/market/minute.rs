@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Intraday point type. No local timeshare record has confirmed these fields.
 
 #[derive(Debug, Clone, PartialEq)]

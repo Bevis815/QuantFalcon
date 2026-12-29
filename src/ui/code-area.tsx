@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { Scroll, View, type InputRef } from "nsh";
 import { Text } from "./localized";
 import { Input } from "nsh/base";

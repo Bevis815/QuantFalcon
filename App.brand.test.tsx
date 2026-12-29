@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, open, test } from "nsh/test";
 import { tr } from "./src/i18n";
 import { localSetting } from "./src/local-settings";

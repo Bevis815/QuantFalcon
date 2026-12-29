@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Independent TCP transport for loopback and explicitly configured endpoints.
 //!
 //! This module is separate from `quote::transport` and `quote::channel`.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 pub const WINDOW_SIZE: usize = 0x1000;
 

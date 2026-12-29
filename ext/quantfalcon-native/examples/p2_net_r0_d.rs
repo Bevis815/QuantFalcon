@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Device A: exercises the production transport against the controlled device B.
 
 use std::error::Error;

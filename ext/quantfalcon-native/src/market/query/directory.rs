@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Uncollapsed local contract directory for instrument resolution.
 //!
 //! `code_table::all_records` keeps one record per symbol. This reader uses the
@@ -21,7 +22,7 @@ fn directories() -> Vec<PathBuf> {
     if let Ok(dir) = std::env::var(crate::local_values::ENV_CODETABLE_DIR) {
         dirs.push(PathBuf::from(dir));
     }
-    dirs.push(PathBuf::from(crate::local_values::PATH_MARKETDATA_CODETABLE));
+    dirs.push(PathBuf::from(crate::local_values::path_marketdata_codetable()));
     dirs
 }
 

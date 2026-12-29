@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Read-only probe: one news login, then every `name msg_hex subtype payload_hex` line of a job file.
 use std::time::{Duration, Instant};
 use quantfalcon_native::live_probe::news_client as news;

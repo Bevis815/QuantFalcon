@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { tr } from "../i18n";
 import { changeBase } from "./quote-display";
 import { computed, effect, Scroll, signal, View, WebView } from "nsh";

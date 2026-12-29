@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! In-memory cache for decoded local timeshare points.
 //! Empty results are stored as empty, so a missing file never becomes a curve.
 

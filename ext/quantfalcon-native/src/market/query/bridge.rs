@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! NSH projection of the read-only query facade.
 
 use super::{QueryResult, QuoteSelection};

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { signal } from "nsh";
 
 /** Time of the status bar; the shell sets it with every quote refresh. */

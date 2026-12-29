@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! All socket endpoints and payloads in these tests are loopback TestData.
 
 use super::callback::ChannelEvent;

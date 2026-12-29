@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { untracked, View } from "nsh";
 import { Text } from "../ui/localized";
 import { ContextMenu, MenuItem, MenuSeparator, Submenu } from "nsh/base";

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { computed, List, Scroll, signal, View } from "nsh";
 import { Text } from "../ui/localized";
 import { Core, type ContractLookupDto, type OptionTotalsDto } from "quantfalcon-native";

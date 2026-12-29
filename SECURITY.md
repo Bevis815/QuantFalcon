@@ -2,9 +2,13 @@
 
 ## Reporting a Vulnerability
 
-Please report suspected security vulnerabilities in QuantFalcon privately by email to:
+Please report suspected security vulnerabilities in QuantFalcon privately. Do not open a public issue for an unfixed vulnerability.
+
+Primary contact currently published in this repository:
 
 **songrong123@proton.me**
+
+If a dedicated security mailbox is published later, it may be listed here as well. Until the maintainer confirms a replacement address, use the private contact above. Do not send vulnerability reports to a public issue tracker.
 
 To help us understand and investigate the issue, please include, where possible:
 
@@ -27,8 +31,8 @@ The Project will review reports received through the email address above and may
 
 ## Scope and Authorized Testing
 
-Do not access other people's accounts or data, disrupt services, or test third-party systems without authorization. This policy does not grant permission to modify, distribute, or otherwise use the Project beyond the terms in [LICENSE](LICENSE).
+Do not access other people's accounts or data, disrupt services, or test third-party systems without authorization. This policy does not expand or reduce the rights granted by [LICENSE](LICENSE).
 
 ## 中文说明
 
-如发现安全漏洞，请通过电子邮件私下报告至 **songrong123@proton.me**。禁止公开披露有效的密钥、密码或令牌，请勿擅自公开第三方安全漏洞的细节。
+如发现安全漏洞，请私下报告，不要将未修复漏洞提交到公开 Issue。当前仓库公布的联系邮箱为 **songrong123@proton.me**。禁止公开披露有效的密钥、密码或令牌，请勿擅自公开第三方安全漏洞的细节。

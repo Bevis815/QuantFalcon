@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Read-only Hyperliquid main-market perpetual data provider.
 #![allow(dead_code)]
 

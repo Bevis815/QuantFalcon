@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use crate::error::CoreError;
 use encoding_rs::GBK;
@@ -47,7 +48,7 @@ fn catalog_path() -> PathBuf {
     if let Ok(path) = std::env::var(crate::local_values::ENV_FSZS_JSON) {
         return PathBuf::from(path);
     }
-    PathBuf::from(crate::local_values::PATH_SYS_FSZS_JSON)
+    PathBuf::from(crate::local_values::path_sys_fszs_json())
 }
 
 pub fn load_calendar() -> Result<usize, CoreError> {

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { tr } from "../i18n";
 import { Input as BaseInput } from "nsh/base";
 

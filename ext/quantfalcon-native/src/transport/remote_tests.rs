@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use super::callback::ChannelEvent;
 use super::channel::{Channel, ChannelKey, SubConnection};

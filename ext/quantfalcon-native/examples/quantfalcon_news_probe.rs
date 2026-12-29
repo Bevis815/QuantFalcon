@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! QuantFalcon 资讯服务器（8213）诊断探针：登录、推送分类、列表与正文。
 //!
 //! Usage:

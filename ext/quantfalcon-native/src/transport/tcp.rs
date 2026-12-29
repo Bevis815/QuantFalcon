@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Independent TCP connection built on the standard library.
 //!
 //! Connection attempts run on a worker thread and can be cancelled. The socket

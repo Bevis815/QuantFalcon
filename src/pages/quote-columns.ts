@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import type { QuoteCell } from "./quote-display";
 
 export type QuoteColumnLayout = {

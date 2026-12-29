@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import type { HistoricalTimesharePointDto } from "quantfalcon-native";
 
 export const TIMESHARE_DAYS_MAX = 11;

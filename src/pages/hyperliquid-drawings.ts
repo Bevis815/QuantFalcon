@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { computed, type CanvasRenderingContext2D } from "nsh";
 import { Core, type DrawingDto } from "quantfalcon-native";
 import { applyHandleMove, nearestBandIndex, yToPrice } from "../chart-geom";

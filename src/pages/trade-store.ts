@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { signal } from "nsh";
 
 const noticeSignal = signal("交易默认处于模拟环境，真实交易需要明确授权。");

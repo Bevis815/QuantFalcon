@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Market catalog. Group names come from QuantFalcon `MenuFloder.ini`, not from live quotes.
 //!
 //! The submodules below look up local intraday history. The candidate `QLRT`

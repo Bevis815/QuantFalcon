@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! K-line bars and period names. History comes from the SQLite cache, then from
 //! confirmed QuantFalcon `.dat` files. Missing or undecoded periods fail closed.
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { expect, open, test } from "nsh/test";
 
 const openDesktop = () => open("./App.tsx", { width: 1280, height: 900, platform: "windows" });

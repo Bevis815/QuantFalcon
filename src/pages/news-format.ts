@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import type { InfoSeatDto } from "quantfalcon-native";
 import { brandText } from "../i18n/brand";
 

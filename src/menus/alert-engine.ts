@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 /** Conditions shared by 批量预警 and 市场雷达. Pure: no quotes are read here. */
 
 export interface MarketSample {

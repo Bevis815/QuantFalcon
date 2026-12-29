@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use super::minute_response::{MinuteResponse, SOURCE_RECORD_SIZE};
 use std::collections::HashMap;

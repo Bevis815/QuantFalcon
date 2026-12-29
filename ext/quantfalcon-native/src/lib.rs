@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! QuantFalcon native core. TSX imports this crate as `quantfalcon-native`.
 //!
 //! Heavy work, disk and sockets belong here. Unfinished behavior returns
@@ -7,6 +8,7 @@ include!(concat!(env!("OUT_DIR"), "/local_data.rs"));
 include!(concat!(env!("OUT_DIR"), "/local_values.rs"));
 
 mod account;
+mod agent;
 #[allow(dead_code)]
 mod channel0;
 mod bill_analysis;
@@ -645,6 +647,55 @@ pub struct LocalHistoryDto {
     pub indicators: Vec<IndicatorPointDto>,
 }
 
+/// QuantFalcon AI runtime status. API keys are never included.
+#[derive(Debug, Clone, PartialEq, JsObject)]
+pub struct AgentStatusDto {
+    pub initialized: bool,
+    pub agent_id: String,
+    pub agent_name: String,
+    pub provider: String,
+    pub model: String,
+    pub state: String,
+    pub current_session_id: String,
+    pub has_api_key: bool,
+    pub last_error: String,
+}
+
+/// Public Agent provider settings. The API Key itself is never returned.
+#[derive(Debug, Clone, PartialEq, JsObject)]
+pub struct AgentConfigDto {
+    pub provider: String,
+    pub base_url: String,
+    pub model: String,
+    pub temperature: f64,
+    pub max_tokens: i32,
+    pub has_api_key: bool,
+}
+
+/// One in-memory conversation session.
+#[derive(Debug, Clone, PartialEq, Eq, JsObject)]
+pub struct AgentSessionDto {
+    pub id: String,
+    pub title: String,
+    pub updated_unix_ms: i64,
+    pub ended: bool,
+}
+
+/// One reconstructed chat turn.
+#[derive(Debug, Clone, PartialEq, Eq, JsObject)]
+pub struct AgentMessageDto {
+    pub role: String,
+    pub text: String,
+}
+
+/// Streaming event for the chat UI: start / delta / complete / error.
+#[derive(Debug, Clone, PartialEq, Eq, JsObject)]
+pub struct AgentEventDto {
+    pub session_id: String,
+    pub kind: String,
+    pub text: String,
+}
+
 #[module]
 pub struct Core;
 
@@ -1181,13 +1232,13 @@ impl Core {
     fn local_sys_dir() -> std::path::PathBuf {
         std::env::var(crate::local_values::ENV_SYS_DIR)
             .map(std::path::PathBuf::from)
-            .unwrap_or_else(|_| std::path::PathBuf::from(crate::local_values::PATH_SYS))
+            .unwrap_or_else(|_| std::path::PathBuf::from(crate::local_values::path_sys()))
     }
 
     fn local_data_dir() -> std::path::PathBuf {
         std::env::var(crate::local_values::ENV_DATA_DIR)
             .map(std::path::PathBuf::from)
-            .unwrap_or_else(|_| std::path::PathBuf::from(crate::local_values::PATH_DATA))
+            .unwrap_or_else(|_| std::path::PathBuf::from(crate::local_values::path_data()))
     }
 
     fn read_local_text(path: &std::path::Path) -> String {
@@ -4332,6 +4383,141 @@ impl Core {
             session_time::trade_time_rule(),
             session_time::rata_die(1970, 1, 1).unwrap_or(0)
         )
+    }
+
+    /// Build the single QuantFalcon LlmAgent on ADK-Rust. Missing API Key leaves a needs_config status.
+    pub async fn initialize_agent() -> Result<AgentStatusDto, error::CoreError> {
+        agent::initialize().await.map(agent_status_dto)
+    }
+
+    pub async fn get_agent_status() -> AgentStatusDto {
+        agent_status_dto(agent::status().await)
+    }
+
+    pub async fn get_agent_config() -> AgentConfigDto {
+        agent_config_dto(agent::get_config().await)
+    }
+
+    /// Update provider settings. An empty `api_key` keeps the stored secret.
+    pub async fn update_agent_config(
+        provider: String,
+        api_key: String,
+        base_url: String,
+        model: String,
+        temperature: f64,
+        max_tokens: i32,
+    ) -> Result<AgentConfigDto, error::CoreError> {
+        let patch = agent::config::AgentConfigPatch {
+            provider: Some(provider),
+            api_key: if api_key.trim().is_empty() {
+                None
+            } else {
+                Some(api_key)
+            },
+            base_url: Some(base_url),
+            model: Some(model),
+            temperature: Some(temperature as f32),
+            max_tokens: Some(max_tokens),
+        };
+        agent::update_config(patch).await.map(agent_config_dto)
+    }
+
+    /// Calls the real model service. Never returns a mocked success.
+    pub async fn test_provider_connection() -> Result<String, error::CoreError> {
+        agent::test_connection().await
+    }
+
+    pub async fn create_session(title: String) -> Result<AgentSessionDto, error::CoreError> {
+        agent::create_session(title).await.map(agent_session_dto)
+    }
+
+    pub async fn list_sessions() -> Result<Vec<AgentSessionDto>, error::CoreError> {
+        agent::list_sessions()
+            .await
+            .map(|rows| rows.into_iter().map(agent_session_dto).collect())
+    }
+
+    pub async fn select_session(session_id: String) -> Result<AgentSessionDto, error::CoreError> {
+        agent::select_session(session_id).await.map(agent_session_dto)
+    }
+
+    pub async fn end_session(session_id: String) -> Result<(), error::CoreError> {
+        agent::end_session(session_id).await
+    }
+
+    pub async fn delete_session(session_id: String) -> Result<(), error::CoreError> {
+        agent::delete_session(session_id).await
+    }
+
+    pub async fn session_messages(session_id: String) -> Result<Vec<AgentMessageDto>, error::CoreError> {
+        agent::session_messages(session_id).await.map(|rows| {
+            rows.into_iter()
+                .map(|row| AgentMessageDto {
+                    role: row.role,
+                    text: row.text,
+                })
+                .collect()
+        })
+    }
+
+    /// Starts a streaming turn. Poll `poll_agent_events` for start/delta/complete/error.
+    pub async fn stream_message(session_id: String, text: String) -> Result<(), error::CoreError> {
+        agent::stream_message(session_id, text).await
+    }
+
+    /// Sends a message and waits for the full reply. Used by tests and non-streaming callers.
+    pub async fn send_message(session_id: String, text: String) -> Result<String, error::CoreError> {
+        agent::send_message(session_id, text).await
+    }
+
+    pub async fn cancel_generation(session_id: String) -> Result<bool, error::CoreError> {
+        agent::cancel_generation(session_id).await
+    }
+
+    pub async fn poll_agent_events(session_id: String) -> Vec<AgentEventDto> {
+        agent::poll_events(session_id)
+            .await
+            .into_iter()
+            .map(|event| AgentEventDto {
+                session_id: event.session_id,
+                kind: event.kind,
+                text: event.text,
+            })
+            .collect()
+    }
+}
+
+fn agent_status_dto(status: agent::AgentStatus) -> AgentStatusDto {
+    AgentStatusDto {
+        initialized: status.initialized,
+        agent_id: status.agent_id,
+        agent_name: status.agent_name,
+        provider: status.provider,
+        model: status.model,
+        state: status.state,
+        current_session_id: status.current_session_id,
+        has_api_key: status.has_api_key,
+        last_error: status.last_error,
+    }
+}
+
+fn agent_config_dto(config: agent::config::AgentConfigPublic) -> AgentConfigDto {
+    AgentConfigDto {
+        provider: config.provider,
+        base_url: config.base_url,
+        model: config.model,
+        temperature: f64::from(config.temperature),
+        max_tokens: config.max_tokens,
+        has_api_key: config.has_api_key,
+    }
+}
+
+fn agent_session_dto(session: agent::session::SessionInfo) -> AgentSessionDto {
+    AgentSessionDto {
+        id: session.id,
+        title: session.title,
+        updated_unix_ms: session.updated_unix_ms,
+        ended: session.ended,
     }
 }
 

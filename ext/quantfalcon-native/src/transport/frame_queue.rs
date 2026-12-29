@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! One FIFO per subconnection. The queue and callbacks share immutable frames.
 
 use super::event::ReceiveContext;

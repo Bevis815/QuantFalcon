@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { cleanup, computed, effect, Scroll, signal, untracked, View, type ScrollRef } from "nsh";
 import { Scrollbar } from "nsh/base";
 import { Core } from "quantfalcon-native";

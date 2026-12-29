@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { localSetting } from "../local-settings";
 import { computed, Image, openUrl, signal, View } from "nsh";
 import brandLogo from "../assets/brand/quantfalcon-mark.png";

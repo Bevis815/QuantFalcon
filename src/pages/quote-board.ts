@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 // Keep this in sync with the native live session's board capacity.
 export const LIVE_BOARD_LIMIT = 200;
 

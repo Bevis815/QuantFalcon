@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! HIP-3 and spot adapters sharing the existing Hyperliquid engine, subscriptions and storage.
 use super::engine::*;
 use super::hip3::{self, Hip3Dex};

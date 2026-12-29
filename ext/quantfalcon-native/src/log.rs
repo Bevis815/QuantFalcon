@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! In-process log ring. Disk logging is a later storage task.
 
 use std::sync::Mutex;

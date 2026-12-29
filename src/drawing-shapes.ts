@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import type { DrawingDto, HistoryBarDto } from "quantfalcon-native";
 import { bandCenterX, bandStep, priceToY } from "./chart-geom";
 

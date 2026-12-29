@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import { localSetting } from "./local-settings";
 import { batch, signal } from "nsh";
 import { TIMESHARE_DAYS_DEFAULT, TIMESHARE_DAYS_MAX } from "./pages/timeshare-geom";
@@ -25,7 +26,7 @@ import {
 import { mergeBoard } from "./menus/alert-engine";
 import { LIVE_BOARD_LIMIT, WATCH_RESERVE } from "./pages/quote-board";
 
-export type Workspace = "quotes" | "kline" | "trade" | "formula" | "tools" | "web" | "news" | "guide";
+export type Workspace = "quotes" | "kline" | "trade" | "formula" | "tools" | "web" | "news" | "guide" | "ai";
 export type ChartOverlay = "无" | "均线" | "BOLL";
 export type ChartStudy = "成交量" | "持仓量" | "MACD" | "RSI" | "KDJ" | "ATR" | "CCI";
 export type DrawTool =

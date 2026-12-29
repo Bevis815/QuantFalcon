@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import sheet from "../assets/formula-icons/sheet.png";
 import i1 from "../assets/formula-icons/ICO1.png";
 import i2 from "../assets/formula-icons/ICO2.png";

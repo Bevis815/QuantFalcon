@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use super::minute_history_cache::{HistoricalDay, TimeshareSource, store_completed};
 use super::minute_record::{parse_source_records, to_cache_record};

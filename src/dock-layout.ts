@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 import type { DockAreaLayout } from "nsh/base";
 
 export const PANEL_LABEL: Record<string, string> = {

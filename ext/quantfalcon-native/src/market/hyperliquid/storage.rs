@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 use super::model::*;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};

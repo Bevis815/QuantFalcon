@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 use crate::error::CoreError;
 
@@ -466,7 +467,7 @@ mod tests {
 
     #[test]
     fn j2701_day_regression_locks_last_bar_values() {
-        let path = PathBuf::from(crate::local_values::PATH_DATA_DCE_DAY_00058201_DAT);
+        let path = PathBuf::from(crate::local_values::path_data_dce_day_00058201_dat());
         if !path.is_file() {
             return;
         }

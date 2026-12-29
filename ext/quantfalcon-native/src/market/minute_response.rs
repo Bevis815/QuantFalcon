@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 
 pub const RESPONSE_TYPE: u16 = 0x423e;
 pub const RECORD_AREA_OFFSET: usize = 0x68;

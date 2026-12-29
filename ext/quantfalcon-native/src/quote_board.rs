@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! Quote-board catalogs shipped with the QuantFalcon install.
 //!
 //! `ClassPlate.ini` 的种类号与 `行业分类.json` 的 `TabClass`、`UnitInfo.json`
@@ -161,7 +162,7 @@ pub(crate) fn sys_dir() -> PathBuf {
     if let Ok(path) = std::env::var(crate::local_values::ENV_SYS_DIR) {
         return PathBuf::from(path);
     }
-    PathBuf::from(crate::local_values::PATH_SYS)
+    PathBuf::from(crate::local_values::path_sys())
 }
 
 fn decode(bytes: &[u8]) -> String {
@@ -1847,7 +1848,7 @@ fn page_dir() -> PathBuf {
     sys_dir()
         .parent()
         .map(Path::to_path_buf)
-        .unwrap_or_else(|| PathBuf::from(crate::local_values::PATH))
+        .unwrap_or_else(|| PathBuf::from(crate::local_values::path()))
         .join("page")
 }
 

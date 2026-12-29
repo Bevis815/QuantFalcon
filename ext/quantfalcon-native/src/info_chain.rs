@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-only
 //! 资讯链 page data: contract profile, seat positions, consensus, supply/demand
 //! rows, event library, related news and exchange announcements.
 //!
