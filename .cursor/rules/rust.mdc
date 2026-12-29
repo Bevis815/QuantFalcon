@@ -1,0 +1,33 @@
+---
+description: QuantFalcon 原生模块 Rust 约定：Core 门面、失败关闭、平台与测试
+globs: "ext/quantfalcon-native/**/*.rs, ext/quantfalcon-native/Cargo.toml, ext/quantfalcon-native/build.rs"
+alwaysApply: false
+---
+
+# Rust（quantfalcon-native）
+
+先模仿同模块现有写法。完整规范见 `ai-docs/CODING_STANDARDS.md` §2。
+
+- 每个模块文件顶部写 `//!`，说明职责与失败关闭边界。新模块在父模块 `mod` 列表声明。默认私有；跨模块用 `pub(crate)`。
+- 对 TSX 暴露的每个 `pub` 项（`Core` 方法、DTO 结构体及字段）写 `///`。缺注释会被 `nsh check` 警告。
+- DTO：`#[derive(Debug, Clone, PartialEq, Eq, JsObject)]`（含浮点时去掉 `Eq`）。对外数值用 `String`，缺失为 `""`（不是 `"0"`、不是 `"--"`）。内部保留 `Option<f64>` 等强类型。字段 snake_case。
+- 错误统一 `crate::error::CoreError`：`invalid`、`not_connected`、`not_implemented`、`storage`、`LiveTradingDisabled`。失败关闭，不返回编造值。
+- `impl Core` 的同步方法只做内存操作。磁盘 / SQLite / 阻塞网络写 `pub async fn`，用固定模板：
+
+```rust
+pub async fn load_thing() -> Result<ThingDto, error::CoreError> {
+    let dir = data_dir();
+    blocking(move || {
+        storage::bind_runtime_dir(dir);
+        // blocking work
+    })
+    .await
+    .map_err(|_| error::CoreError::storage("thing load task failed"))?
+}
+```
+
+- 全局状态：`static X: Mutex<T>` / `LazyLock<Mutex<T>>`；加锁用 `lock().unwrap_or_else(|e| e.into_inner())`。生产路径避免 `unwrap()` / `expect()`。
+- Windows 专属代码放 `#[cfg(windows)]`，并提供其他平台回退。每个 `unsafe` 块写明安全理由。
+- 不要改已有 `Core` 方法的 Rust 名或参数顺序。不要把公开登录分支改成“能登录”的近似实现。
+- 测试写在同文件 `#[cfg(test)]` 或同目录 `tests.rs`。SQLite 测试先取 `storage::test_guard()`。socket 测试只用回环地址和内联 `TestData`。绝不连接真实服务器或写入真实凭据。
+- 改完 Rust 导出后，先跑 `nsh build` / `nsh test` / `nsh run` 让 nsh 更新 `.nsh/types/quantfalcon-native.d.ts`，再跑 `nsh check`。不要手改该声明文件。

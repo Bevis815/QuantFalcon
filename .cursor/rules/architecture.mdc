@@ -1,0 +1,25 @@
+---
+description: 定位 QuantFalcon 模块：外壳、store、行情链路、K 线、菜单与 Core 门面
+alwaysApply: false
+---
+
+# 模块定位
+
+更完整的地图见 `ai-docs/ARCHITECTURE.md`。
+
+- 入口：`App.tsx` 的 `Root` / `App`。面板：`quotes` / `kline` / `trade` / `formula` / `tools`。
+- 前端状态：`src/store.ts`；K 线面板开关 `src/pages/kline-chart-state.ts`；持久化设置与对话框 `src/menus/state.ts`。
+- 页面 `src/pages/*`，菜单与对话框 `src/menus/*`，共享控件 `src/ui/*`，翻译 `src/i18n/*`。
+- 原生门面：`ext/quantfalcon-native/src/lib.rs` 的 `Core`。DTO 与 `Core` 方法集中在 `lib.rs`，业务逻辑放领域模块。
+- 行情主链路：`store.refreshLiveQuotes()` → `Core.quantfalconMarketEnsureLogin()` / `quantfalconMarketStatus()` → `quantfalconMarketEnsureBoard()` → `refreshFromCore()`。Rust：`quote/live.rs`，桥接 `market/quantfalcon/bridge.rs`。
+- 历史数据：`market/query.rs`（只读、不联网）。实时 K 线 / 分时 / Tick 走已认证 8206 会话。缺失或未解码周期失败关闭。
+- 实时帧解析：`quote/live.rs`、`quote/packet47.rs`、`quote/consumption.rs`、`quote/reassembly.rs`。K 线响应：`market/kline_network.rs`。本地 `.dat`：`historical_data.rs`、`kline.rs`。
+- 预警规则：`src/menus/alert-engine.ts`；轮询：`src/menus/monitor.ts`。
+
+## 常见改动落点
+
+- 新原生接口：领域模块 + `lib.rs` DTO / `Core` 方法。
+- 新持久化设置：`src/menus/state.ts` 的 `saved(...)`。
+- 新界面文案：代码中文 + `src/i18n/en.ts`。
+- 新对话框：`src/menus/*-dialogs.tsx` 或 `src/ui/dialog-kit.tsx`；需要时加 `DialogName` 并在 `App.tsx` 渲染。
+- 新页面：`src/pages/*.tsx` + 状态信号；必要时改 `App.tsx` 的 `renderPanel`。

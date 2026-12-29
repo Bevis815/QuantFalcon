@@ -1,0 +1,34 @@
+---
+description: QuantFalcon 项目红线、常用命令与完成前检查
+alwaysApply: true
+---
+
+# QuantFalcon（Cursor）
+
+完整指南以 `AGENTS.md` 为准。需要架构或规范细节时再读 `ai-docs/ARCHITECTURE.md`、`ai-docs/CODING_STANDARDS.md`。本规则与 `AGENTS.md` 冲突时以 `AGENTS.md` 为准。
+
+本仓库是 NSH 0.10.1 + TSX（QuickJS，无 DOM / Node）+ Rust `quantfalcon-native` 桌面行情终端，不是 Electron / Tauri / 浏览器套壳。不要按 React DOM 或 npm 项目的方式改代码。
+
+## 红线
+
+1. 不造假数据：缺失保持 `""`、界面 `—` / `----` / 「未接入 / 未实现」，或返回 `CoreError::not_connected` / `CoreError::not_implemented`。不要用 0、随机数、模拟行情或模拟成交填充。
+2. 真实交易保持关闭：不要把 `src/trade-entries.ts` 的 `TRADE_ENTRIES` 改成 `true`，不要实现真实下单或资金划转。
+3. 不碰 `private/`（根目录与 `ext/quantfalcon-native/private/`）和凭据。不要创建/恢复私有文件，不要伪造账号密码，不要把密钥写进代码、测试、日志、文档或提交。不要改 `build.rs` 对 `quantfalcon_private_login` / `quantfalcon_local_data` / `quantfalcon_local_settings` 的判定。
+4. 不手改生成物：`.nsh/**`、`Cargo.lock`（除非 cargo 更新）、`LICENSE`、`THIRD_PARTY_NOTICES.md`。
+5. 任务不需要就不新增依赖。
+6. `unsafe` 仅限 Windows FFI。平台代码必须在 macOS / Linux 上仍能 `cargo check` / `cargo test`。
+7. 不要把 gitignore 的本地文件加入版本库，也不要让代码或测试依赖它们。AI 文档放 `ai-docs/`，不要挪进 `/docs/`。
+8. 用户可见中文走 `src/ui/localized` 的 `Text` / `Canvas` 或显式 `tr()`，并同步 `src/i18n/en.ts`（市场/品种词条可放 `src/i18n/en-market.ts`）。不要用 `nsh` 原生 `Text` 直接渲染中文。
+9. 最小改动：不顺手重构、不扩需求、不全局换肤、不删防御性分支与既有 `#[allow(dead_code)]`。
+
+## 命令
+
+- 检查：`nsh check`；结构化诊断用 `nsh check --format json`。基线 0 error、1 条既有 nsh 警告。不要新增类型错误。
+- TSX 测试：`nsh test <文件>` 或 `nsh test --filter "关键词"`。`nsh test` 不会跑 Rust 单测。
+- Rust 测试：`cargo test --manifest-path ext/quantfalcon-native/Cargo.toml`
+- 既有 3 个 Rust 失败不要为了全绿去改，除非任务明确要求：`formula::tests::drawline1_connects_marked_highs`、`market::kline_network::tests::day_response_reads_first_segment_records`、`market::query::historical_provider::tests::nsh_reads_j2701_history_through_historical_provider`。
+- 不要在测试或自动流程里运行 `ext/quantfalcon-native/examples/*`（会连真实行情服务器）。
+
+## 完成前
+
+跑对应检查与测试；确认无假数据、无打开交易、无凭据、无改生成物；新增中文有英文；新增 Rust 导出有 `///`。报告时写明未验证的部分。

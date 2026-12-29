@@ -1,0 +1,22 @@
+---
+description: 改完 QuantFalcon 代码后该跑哪些 nsh check、nsh test 与 cargo test
+alwaysApply: false
+---
+
+# 验证范围
+
+任意改动至少跑 `nsh check`。按改动范围再跑：
+
+| 改动范围 | 至少运行 |
+|---|---|
+| 某个纯逻辑 `.ts` | 对应 `nsh test src/....test.ts` |
+| `src/store.ts` / 行情显示 / 自选 | `nsh test App.test.tsx`、`App.columns.test.tsx`、`App.r1c.test.tsx`、`src/pages/quote-display.test.ts`、`src/pages/quote-board.test.ts` |
+| `App.tsx` / `src/menus/*` / 停靠布局 | `nsh test App.menus.test.tsx`、`App.parity.test.tsx`、`App.test.tsx`、`App.restore-check.test.tsx` |
+| K 线 / 指标 / 画线 / 公式 | `nsh test App.kline-chart.test.tsx`、`App.kline-draw.test.tsx`、`App.kline-parity.test.tsx`、`src/chart-geom.test.ts`、`src/drawing-shapes.test.ts`、`src/pages/kline-paint.test.ts` |
+| i18n | `nsh test App.language.test.tsx`、`App.brand.test.tsx` |
+| Rust 模块 | `cargo test --manifest-path ext/quantfalcon-native/Cargo.toml` 对应测试，再跑相关 TSX 测试 |
+| 新增/修改原生接口 | 先 `nsh build`（或 `nsh test` / `nsh run`）更新类型声明，再 `nsh check`、`cargo test`、相关 `nsh test` |
+
+端到端测试统一 `open("./App.tsx", { width, height, platform: "windows" })`。用 `waitFor`，不要固定 sleep。测试不要依赖外网或本机 QuantFalcon 安装。
+
+`cargo test` 允许既有 3 个失败（见 `AGENTS.md` §2）。不要为清零警告去改无关 `dead_code`。
