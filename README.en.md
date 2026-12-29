@@ -33,6 +33,7 @@ nsh run --target linux
 - Local historical data, watchlists, drawings, indicators, formulas, and price alerts.
 - Cross-platform desktop architecture: shared UI and business core, without Electron or a full-window WebView.
 - Documentation is available in ten languages. The application UI currently supports Simplified Chinese and English.
+- System tray on macOS, Windows and Linux: closing the window keeps QuantFalcon running in the tray; the tray icon, the Dock/taskbar icon, or a second launch restores it.
 - Live trading stays disabled. Prices and fills are not filled with simulated data.
 
 ## Cross-platform advantages
@@ -44,6 +45,49 @@ QuantFalcon is designed as a cross-platform desktop application. The interface a
 3. **UI separated from the business core.** TSX only composes the interface. Quote caches, watchlists, formulas, indicators, historical data, and fail-closed rules live in the Rust core, so those rules do not need to be rewritten when the desktop host changes.
 4. **Platform differences stay localized.** Windows uses the system credential store, machine fingerprint, and sound APIs. Other platforms use the corresponding fallback or fail-closed path. Missing capabilities are not filled with simulated quotes or simulated fills.
 5. **Current verification scope.** Windows is the fully verified target with installation notes. macOS and Linux are built from the same source and NSH hosts. NSH also provides Web, iOS, and Android development hosts; this project's current documentation and tests remain desktop-focused.
+
+## Build and Packaging
+
+Packaging is driven by `make`; run `make help` for the full target list.
+
+```sh
+make doctor          # check nsh, Rust, Zig, cargo-zigbuild, Python
+make check           # nsh check
+make test            # nsh test
+make package         # package for the current host
+make dist            # all packages this host can build, into dist/
+```
+
+| Target | Output |
+| --- | --- |
+| `make package-macos` | `dist/QuantFalcon.app` and `dist/QuantFalcon-<version>-macos-<arch>.zip` (macOS host, ad-hoc signed) |
+| `make package-macos-dmg` | `dist/QuantFalcon-<version>-macos-<arch>.dmg` |
+| `make package-windows` | `dist/QuantFalcon-<version>-windows-x86_64.zip` and `.exe` (Zig cross build) |
+| `make package-linux` | `dist/QuantFalcon-<version>-linux-x86_64.tar.gz` (native on Linux, Zig cross build elsewhere) |
+| `make package-linux-deb` | the same runner as `.deb` besides the `.tar.gz` |
+
+How the cross-platform packaging works:
+
+- `nsh package` produces the per-platform app directory and archives from
+  `nsh.json` (name, id, version, icon `src/assets/brand/quantfalcon.png`).
+- `scripts/zig-cargo` is a `CARGO` wrapper for `nsh package`: it redirects
+  nsh's release-runner builds for other targets through `cargo-zigbuild`
+  and places the binaries where nsh expects them.
+- **Windows** is cross-built with `cargo-zigbuild --target
+  x86_64-pc-windows-gnu` (`make package-windows`). The app icon (generated
+  from `quantfalcon.png`), version info and application manifest are
+  compiled by `zig rc` from `packaging/windows/quantfalcon.rc` and linked
+  into `QuantFalcon.exe` (`make windows-res`).
+- **Linux** is cross-built with `cargo-zigbuild --target
+  x86_64-unknown-linux-gnu.2.39` against an Ubuntu GTK 4 sysroot fetched by
+  `make linux-sysroot` into `.nsh/linux-sysroot` (see
+  `scripts/linux-sysroot.py`). On a Linux host, `make package-linux` builds
+  natively instead.
+- **macOS** is built on a macOS host by nsh itself.
+
+Requirements: `nsh` 0.10.1, a Rust toolchain, `cargo-zigbuild`, `zig` and
+`python3`; `make icons` additionally needs Pillow. `make doctor` reports
+which pieces are missing.
 
 ---
 

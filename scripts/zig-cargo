@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# CARGO wrapper used by `make package-windows` and `make package-linux`.
+#
+# nsh builds its generated release runners by invoking `$CARGO build ...`
+# for the target's `nsh-<os>-app` package. On a host other than the target,
+# this wrapper redirects that build through cargo-zigbuild and places the
+# cross-compiled executable where nsh looks for it. All other cargo
+# invocations (metadata, the describe probe, native macOS builds) pass
+# through to the real cargo unchanged.
+#
+# Environment:
+#   QF_REAL_CARGO       cargo binary to forward to (default: cargo)
+#   QF_WINDOWS_TARGET   Zig target for Windows (default: x86_64-pc-windows-gnu)
+#   QF_LINUX_TARGET     Zig target for Linux (default: x86_64-unknown-linux-gnu.2.39)
+#   QF_LINUX_SYSROOT    Ubuntu GTK4 sysroot (default: <repo>/.nsh/linux-sysroot)
+set -euo pipefail
+
+REAL_CARGO="${QF_REAL_CARGO:-cargo}"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WINDOWS_TARGET="${QF_WINDOWS_TARGET:-x86_64-pc-windows-gnu}"
+LINUX_TARGET="${QF_LINUX_TARGET:-x86_64-unknown-linux-gnu.2.39}"
+LINUX_TRIPLE="${LINUX_TARGET%%.*}"
+LINUX_SYSROOT="${QF_LINUX_SYSROOT:-$REPO_ROOT/.nsh/linux-sysroot}"
+WINDOWS_RES="${QF_WINDOWS_RES:-$REPO_ROOT/.nsh/windows/quantfalcon.res}"
+HOST_OS="$(uname -s)"
+
+log() { printf 'zig-cargo: %s\n' "$*" >&2; }
+
+# nsh's cross_build probes `$CARGO xwin --version` before building a
+# Windows runner off Windows. Answer it so nsh proceeds to the build.
+if [[ "${1:-}" == "xwin" && "${2:-}" == "--version" ]]; then
+  echo "cargo-xwin 0.0.0 (zig-cargo wrapper)"
+  exit 0
+fi
+
+original=("$@")
+args=("$@")
+# nsh prepends `xwin` (the cargo-xwin subcommand) for Windows builds.
+if [[ "${#args[@]}" -gt 0 && "${args[0]}" == "xwin" ]]; then
+  args=("${args[@]:1}")
+fi
+
+profile=""
+package=""
+manifest=""
+target_flag=""
+for ((i = 0; i < ${#args[@]}; i++)); do
+  case "${args[i]}" in
+    --profile) profile="${args[i + 1]:-}" ;;
+    -p | --package) package="${args[i + 1]:-}" ;;
+    --manifest-path) manifest="${args[i + 1]:-}" ;;
+    --target) target_flag="${args[i + 1]:-}" ;;
+    --target=*) target_flag="${args[i]#--target=}" ;;
+  esac
+done
+
+# Only the release runner builds of the generated workspace are redirected.
+if [[ "${args[0]:-}" != "build" || "$profile" != "runner" ]]; then
+  exec "$REAL_CARGO" "${original[@]}"
+fi
+
+target_dir=""
+if [[ -n "$manifest" ]]; then
+  target_dir="$("$REAL_CARGO" metadata --no-deps --format-version 1 --manifest-path "$manifest" 2>/dev/null |
+    sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')"
+fi
+if [[ -z "$target_dir" ]]; then
+  target_dir="${CARGO_TARGET_DIR:-$(dirname "${manifest:-.}")/target}"
+fi
+
+# Strips --target and its value from args into `without_target`.
+without_target=()
+for ((i = 0; i < ${#args[@]}; i++)); do
+  case "${args[i]}" in
+    --target)
+      i=$((i + 1))
+      ;;
+    --target=*) ;;
+    *) without_target+=("${args[i]}") ;;
+  esac
+done
+# `cargo zigbuild` takes cargo build's arguments without the `build` verb.
+zig_args=("${without_target[@]:1}")
+
+case "$package" in
+  *-windows-app)
+    case "$HOST_OS" in
+      MINGW* | MSYS* | CYGWIN*) exec "$REAL_CARGO" "${original[@]}" ;;
+    esac
+    if ! command -v cargo-zigbuild >/dev/null 2>&1; then
+      log "cargo-zigbuild not found (install: cargo install cargo-zigbuild)"
+      exit 2
+    fi
+    asked_target="${target_flag:-x86_64-pc-windows-msvc}"
+    if [[ -f "$WINDOWS_RES" ]]; then
+      # Embed the app icon, version info and manifest that nsh only
+      # writes when it packages on Windows (compiled by `zig rc`).
+      triple_env="$(printf '%s' "$WINDOWS_TARGET" | tr 'a-z-' 'A-Z_')"
+      export "CARGO_TARGET_${triple_env}_RUSTFLAGS=-C link-arg=$WINDOWS_RES"
+    fi
+    log "building $package with cargo-zigbuild for $WINDOWS_TARGET"
+    "$REAL_CARGO" zigbuild "${zig_args[@]}" --target "$WINDOWS_TARGET"
+    # nsh expects the executable under the triple it asked Cargo for.
+    src="$target_dir/$WINDOWS_TARGET/runner/$package.exe"
+    dst_dir="$target_dir/$asked_target/runner"
+    mkdir -p "$dst_dir"
+    cp -f "$src" "$dst_dir/$package.exe"
+    ;;
+  *-linux-app)
+    if [[ "$HOST_OS" == "Linux" ]]; then
+      exec "$REAL_CARGO" "${original[@]}"
+    fi
+    if ! command -v cargo-zigbuild >/dev/null 2>&1; then
+      log "cargo-zigbuild not found (install: cargo install cargo-zigbuild)"
+      exit 2
+    fi
+    if [[ ! -f "$LINUX_SYSROOT/.complete" ]]; then
+      log "Linux sysroot missing at $LINUX_SYSROOT (run: make linux-sysroot)"
+      exit 2
+    fi
+    log "building $package with cargo-zigbuild for $LINUX_TARGET (sysroot $LINUX_SYSROOT)"
+    env -u PKG_CONFIG_PATH \
+      PKG_CONFIG_ALLOW_CROSS=1 \
+      PKG_CONFIG_SYSROOT_DIR="$LINUX_SYSROOT" \
+      PKG_CONFIG_LIBDIR="$LINUX_SYSROOT/usr/lib/x86_64-linux-gnu/pkgconfig:$LINUX_SYSROOT/usr/share/pkgconfig" \
+      CFLAGS_x86_64_unknown_linux_gnu="-I$LINUX_SYSROOT/usr/include/x86_64-linux-gnu -I$LINUX_SYSROOT/usr/include" \
+      CXXFLAGS_x86_64_unknown_linux_gnu="-I$LINUX_SYSROOT/usr/include/x86_64-linux-gnu -I$LINUX_SYSROOT/usr/include" \
+      "$REAL_CARGO" zigbuild "${zig_args[@]}" --target "$LINUX_TARGET"
+    # nsh expects the runner beside the other profiles, with no triple dir.
+    src="$target_dir/$LINUX_TRIPLE/runner/$package"
+    dst_dir="$target_dir/runner"
+    mkdir -p "$dst_dir"
+    cp -f "$src" "$dst_dir/$package"
+    ;;
+  *)
+    exec "$REAL_CARGO" "${original[@]}"
+    ;;
+esac

@@ -27,7 +27,6 @@ reference/
 node_modules/
 __pycache__/
 *.log
-/dist/
 
 # Local-only development documentation and test data
 /P2_LOCAL_R1.md
@@ -35,3 +34,6 @@ __pycache__/
 /QUANTFALCON_功能核查与后续计划书.md
 /testdata/
 /tools/historical_dat_validate.py
+
+# Makefile packaging output
+/dist/

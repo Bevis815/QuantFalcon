@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { localSetting } from "../local-settings";
 import { tr } from "../i18n";
-import brandLogo from "../assets/brand/quantfalcon-mark.png";
-import { Application, currentWindow, Tray, Window } from "nsh/desktop";
+import { currentWindow, Window } from "nsh/desktop";
+import { shell } from "../desktop-host";
 import { Core } from "quantfalcon-native";
 import { openIndicatorManager } from "../pages/indicator-dialogs";
 import { openMarketAccess, openSourceStatus, showBottomTab, showQuoteBoard } from "../pages/quote-workbench";
@@ -29,21 +29,9 @@ export function toggleFullScreen() {
   win.setMode(win.state()?.mode === "fullScreen" ? "normal" : "fullScreen");
 }
 
-/** 收到后台运行: the window goes to the notification area; quotes and alerts go on. */
+/** 收到后台运行: the window hides to the tray; quotes and alerts go on. */
 function runInBackground() {
-  const win = Window.get("main") ?? currentWindow();
-  const back = () => {
-    win.show();
-    win.focus();
-    Tray.set(null);
-  };
-  Tray.set({
-    icon: brandLogo,
-    tooltip: "QuantFalcon",
-    menu: [{ label: tr("打开 QuantFalcon"), onSelect: back }, { label: tr("退出"), onSelect: () => Application.quit() }],
-    onClick: back,
-  });
-  win.hide();
+  shell.hideMainWindow();
 }
 
 async function updateCatalog() {
