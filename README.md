@@ -1,6 +1,10 @@
 # QuantFalcon
 
 <p align="center">
+  <a href="README.md">简体中文</a> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <img src="src/assets/brand/quantfalcon.png" alt="QuantFalcon" width="128" />
 </p>
 
@@ -18,36 +22,6 @@ nsh run --target windows
 - 本地历史数据、自选、画线、指标、公式和价格预警。
 - 支持简体中文和英语。
 - 真实交易保持关闭。价格与成交不会使用模拟数据填充。
-
----
-
-## Copyright Notice
-
-Copyright (c) 2026 Bevis. All Rights Reserved. This notice applies only to materials that the copyright holder owns or is authorized to license.
-
-## Source Availability
-
-QuantFalcon is source-available software. Its source code is publicly available for viewing and reference as permitted by the GitHub platform. It is not open-source software as defined by the Open Source Initiative.
-
-## Usage Restrictions
-
-No general permission is granted to use, modify, copy, redistribute, sublicense, or commercially exploit the Project's copyrighted materials. Any use beyond the authorized scope requires the prior written permission of the copyright holder. These restrictions do not limit the permissions granted by the [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), including viewing and forking public repositories. Third-party contributions are not currently accepted; see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## License
-
-See [LICENSE](LICENSE) for the custom restrictive terms.
-
-## Disclaimer
-
-See [DISCLAIMER.md](DISCLAIMER.md).
-
-## Third-Party Notices
-
-Third-party components remain subject to their respective licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## Security Policy
-
-See [SECURITY.md](SECURITY.md) to report vulnerabilities privately.
 
 ---
 
