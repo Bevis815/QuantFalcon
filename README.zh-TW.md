@@ -17,7 +17,7 @@
   <img src="src/assets/brand/quantfalcon.png" alt="QuantFalcon" width="128" />
 </p>
 
-跨平台桌面行情交易終端。同一套 TSX 介面與 Rust 業務核心，由 NSH 原生宿主執行。技術棧：NSH 0.10.1 + TSX + Rust nshm。
+跨平台桌面行情交易終端。介面使用 TSX，業務核心使用 Rust，整體執行在 NSH 原生桌面框架上。
 
 ```sh
 nsh check
@@ -27,12 +27,29 @@ nsh run --target macos
 nsh run --target linux
 ```
 
+## 技術棧
+
+本專案使用的框架是 **NSH 0.10.1**，不是 Electron、Tauri，也不是瀏覽器套殼。
+
+| 層次 | 技術 | 作用 |
+| --- | --- | --- |
+| 桌面框架 | NSH 0.10.1 | 原生視窗、選單、托盤、停靠、表格和打包 |
+| 介面 | TSX | 函式元件，執行在 QuickJS 引擎中 |
+| 業務核心 | Rust nshm `quantfalcon-native` | 行情、公式、SQLite、網路和失敗關閉規則 |
+| 執行階段 | QuickJS | 無 DOM、無 Node、無獨立 React DOM |
+
+- 沒有 `package.json` / npm 前端工程。
+- 介面透過 `nsh`、`nsh/base`、`nsh/desktop` 呼叫框架能力。
+- 原生能力透過 `import { Core } from "quantfalcon-native"` 進入 Rust 核心。
+- Windows 宿主是 Win32，macOS 宿主是 AppKit，Linux 宿主是 GTK。
+
 ## 功能
 
 - 主視窗、選單、即時行情、K 線、分時、Tick、選擇權及資訊。
 - 本地歷史資料、自選、畫線、指標、公式和價格預警。
 - 跨平台桌面架構：共享介面與業務核心，不使用 Electron 或整窗 WebView。
 - 文件提供十種語言版本。應用介面目前支援簡體中文和英語。
+- 支援 macOS、Windows、Linux 系統托盤：關閉主視窗後保持托盤執行，點擊托盤圖示、程式塢/工作列圖示或再次啟動可恢復視窗。
 - 真實交易保持關閉。價格與成交不會使用模擬資料填充。
 
 ## 跨平台優勢
@@ -44,6 +61,47 @@ QuantFalcon 按跨平台桌面架構設計，介面和業務規則不綁定某�
 3. **介面與業務核心分離。** TSX 只負責組合介面。行情快取、自選、公式、指標、歷史資料和失敗關閉規則放在 Rust 核心中，桌面平台切換時不必重寫這些規則。
 4. **平台差異集中處理。** Windows 上使用系統憑證儲存、機器指紋和音效介面。其他平台走對應的降級或失敗關閉路徑，不會用模擬行情或模擬成交填補缺失能力。
 5. **目前驗證範圍。** Windows 是目前完整驗證和安裝說明的目標平台。macOS 與 Linux 使用同一套原始碼和 NSH 宿主建置。NSH 還提供 Web、iOS、Android 等開發宿主，本專案目前文件和測試仍以桌面為主。
+
+## Build and Packaging
+
+打包由 `make` 驅動；執行 `make help` 可查看完整目標列表。
+
+```sh
+make doctor          # check nsh, Rust, Zig, cargo-zigbuild, Python
+make check           # nsh check
+make test            # nsh test
+make package         # package for the current host
+make dist            # all packages this host can build, into dist/
+```
+
+| Target | Output |
+| --- | --- |
+| `make package-macos` | `dist/QuantFalcon.app` and `dist/QuantFalcon-<version>-macos-<arch>.zip` (macOS host, ad-hoc signed) |
+| `make package-macos-dmg` | `dist/QuantFalcon-<version>-macos-<arch>.dmg` |
+| `make package-windows` | `dist/QuantFalcon-<version>-windows-x86_64.zip` and `.exe` (Zig cross build) |
+| `make package-linux` | `dist/QuantFalcon-<version>-linux-x86_64.tar.gz` (native on Linux, Zig cross build elsewhere) |
+| `make package-linux-deb` | the same runner as `.deb` besides the `.tar.gz` |
+
+跨平台打包方式：
+
+- `nsh package` produces the per-platform app directory and archives from
+  `nsh.json` (name, id, version, icon `src/assets/brand/quantfalcon.png`).
+- `scripts/zig-cargo` is a `CARGO` wrapper for `nsh package`: it redirects
+  nsh's release-runner builds for other targets through `cargo-zigbuild`
+  and places the binaries where nsh expects them.
+- **Windows** is cross-built with `cargo-zigbuild --target
+  x86_64-pc-windows-gnu` (`make package-windows`). The app icon (generated
+  from `quantfalcon.png`), version info and application manifest are
+  compiled by `zig rc` from `packaging/windows/quantfalcon.rc` and linked
+  into `QuantFalcon.exe` (`make windows-res`).
+- **Linux** is cross-built with `cargo-zigbuild --target
+  x86_64-unknown-linux-gnu.2.39` against an Ubuntu GTK 4 sysroot fetched by
+  `make linux-sysroot` into `.nsh/linux-sysroot` (see
+  `scripts/linux-sysroot.py`). On a Linux host, `make package-linux` builds
+  natively instead.
+- **macOS** is built on a macOS host by nsh itself.
+
+需求：`nsh` 0.10.1、Rust 工具鏈、`cargo-zigbuild`、`zig` 和 `python3`；`make icons` 另外需要 Pillow。`make doctor` 會報告缺少哪些元件。
 
 ---
 

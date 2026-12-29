@@ -17,7 +17,7 @@
   <img src="src/assets/brand/quantfalcon.png" alt="QuantFalcon" width="128" />
 </p>
 
-Cross-platform desktop market and trading terminal. One TSX interface and one Rust core run on native NSH hosts. Stack: NSH 0.10.1 + TSX + Rust nshm.
+Cross-platform desktop market and trading terminal. The UI is TSX, the business core is Rust, and the whole app runs on the native NSH desktop framework.
 
 ```sh
 nsh check
@@ -26,6 +26,22 @@ nsh run --target windows
 nsh run --target macos
 nsh run --target linux
 ```
+
+## Framework
+
+This project uses **NSH 0.10.1**. It does not use Electron, Tauri, or a browser shell.
+
+| Layer | Technology | Role |
+| --- | --- | --- |
+| Desktop framework | NSH 0.10.1 | Native windows, menus, tray, docking, tables, and packaging |
+| UI | TSX | Function components running in the QuickJS engine |
+| Business core | Rust nshm `quantfalcon-native` | Quotes, formulas, SQLite, networking, and fail-closed rules |
+| Runtime | QuickJS | No DOM, no Node, and no separate React DOM |
+
+- There is no `package.json` / npm frontend project.
+- The UI calls framework APIs through `nsh`, `nsh/base`, and `nsh/desktop`.
+- Native capabilities enter the Rust core through `import { Core } from "quantfalcon-native"`.
+- The Windows host is Win32, the macOS host is AppKit, and the Linux host is GTK.
 
 ## Features
 

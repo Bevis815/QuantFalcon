@@ -6,8 +6,8 @@
 ## 1. 技术栈与 NSH 运行时
 
 - **框架**：NSH 0.10.1（CLI 位于 `~/.local/bin/nsh`，`nsh --version` → `nsh 0.10.1`）。应用清单 `nsh.json`：
-  - `name: QuantFalcon`，`id: com.quantfalcon.terminal`，`version: 0.1.0`，`build: 1`，`appearance: dark`，`theme: theme.json`
-  - `icon: src/assets/brand/quantfalcon.png`，`window.title: QuantFalcon`
+  - `name: QuantFalcon`，`id: com.wh6rebuild.terminal`，`version: 0.1.0`，`build: 1`，`appearance: dark`，`theme: theme.json`
+  - `icon: src/assets/brand/quantfalcon.png`，`window.title: QuantFalcon`，`singleInstance: true`
   - `dependencies.quantfalcon-native.path: ext/quantfalcon-native`（本地 nshm，锁在 `nsh.lock`）
 - **构建与运行**：`nsh` 把 TSX 打包为 QuickJS 字节码；运行时是原生宿主（Windows 目标为 Win32 宿主；本机开发默认 macOS AppKit；`--target` 还支持 linux / web / tui / gpui / ios / android）。**没有 DOM、没有 Node、没有 npm/package.json**。TS 类型由 `nsh check` 用 TypeScript 7 原生的 `tsc` 检查（扩展自 `.nsh/tsconfig.json`）。
 - **自动生成的类型**：`.nsh/types/quantfalcon-native.d.ts`（由 Rust 源码生成，含 JSDoc）、`.nsh/types/nsh/*.d.ts`（框架 API）、`.nsh/types/{fs,net,os,process,websocket}.d.ts`、`.nsh/types/standard/*`。`.nsh/` 整个目录被 gitignore，属于生成物，**不要手改**。

@@ -17,7 +17,7 @@
   <img src="src/assets/brand/quantfalcon.png" alt="QuantFalcon" width="128" />
 </p>
 
-Terminal de bureau multiplateforme pour les cotations et le trading. Une interface TSX et un cœur Rust s’exécutent sur des hôtes natifs NSH. Pile : NSH 0.10.1 + TSX + Rust nshm.
+Terminal de bureau multiplateforme pour les cotations et le trading. L’interface est en TSX, le cœur métier est en Rust, et l’ensemble s’exécute sur le framework de bureau natif NSH.
 
 ```sh
 nsh check
@@ -27,12 +27,29 @@ nsh run --target macos
 nsh run --target linux
 ```
 
+## Framework
+
+Ce projet utilise **NSH 0.10.1**. Il n’utilise ni Electron, ni Tauri, ni une coque de navigateur.
+
+| Couche | Technologie | Rôle |
+| --- | --- | --- |
+| Framework de bureau | NSH 0.10.1 | Fenêtres natives, menus, zone de notification, ancrage, tableaux et empaquetage |
+| Interface | TSX | Composants fonction exécutés dans le moteur QuickJS |
+| Cœur métier | Rust nshm `quantfalcon-native` | Cotations, formules, SQLite, réseau et règles de fermeture en cas d’échec |
+| Runtime | QuickJS | Pas de DOM, pas de Node, pas de React DOM séparé |
+
+- Il n’y a pas de projet frontend `package.json` / npm.
+- L’interface appelle les API du framework via `nsh`, `nsh/base` et `nsh/desktop`.
+- Les capacités natives entrent dans le cœur Rust via `import { Core } from "quantfalcon-native"`.
+- L’hôte Windows est Win32, l’hôte macOS est AppKit et l’hôte Linux est GTK.
+
 ## Fonctionnalités
 
 - Fenêtre principale, menus, cotations en direct, chandeliers, timeshare, Tick, options et actualités.
 - Données historiques locales, listes de suivi, dessins, indicateurs, formules et alertes de prix.
 - Architecture de bureau multiplateforme : interface et cœur métier partagés, sans Electron ni WebView plein écran.
 - La documentation est disponible en dix langues. L’interface de l’application prend actuellement en charge le chinois simplifié et l’anglais.
+- Zone de notification sur macOS, Windows et Linux : fermer la fenêtre principale laisse QuantFalcon actif dans la zone de notification ; l’icône de cette zone, l’icône du Dock/de la barre des tâches ou un second lancement restaurent la fenêtre.
 - Le trading réel reste désactivé. Les prix et les exécutions ne sont pas remplis avec des données simulées.
 
 ## Avantages multiplateformes
@@ -44,6 +61,47 @@ QuantFalcon est conçu comme une application de bureau multiplateforme. L’inte
 3. **Interface séparée du cœur métier.** TSX ne fait que composer l’interface. Les caches de cotations, listes de suivi, formules, indicateurs, données historiques et règles de fermeture en cas d’échec résident dans le cœur Rust ; ces règles n’ont donc pas à être réécrites lorsque l’hôte de bureau change.
 4. **Les différences de plateforme restent localisées.** Windows utilise le magasin d’identifiants du système, l’empreinte machine et les API sonores. Les autres plateformes suivent le chemin de repli ou de fermeture en cas d’échec correspondant. Les capacités manquantes ne sont pas comblées par des cotations ou des exécutions simulées.
 5. **Périmètre de vérification actuel.** Windows est la cible entièrement vérifiée, avec des notes d’installation. macOS et Linux sont construits à partir du même code source et des hôtes NSH. NSH fournit aussi des hôtes de développement Web, iOS et Android ; la documentation et les tests actuels de ce projet restent centrés sur le bureau.
+
+## Build and Packaging
+
+L’empaquetage passe par `make` ; exécutez `make help` pour la liste complète des cibles.
+
+```sh
+make doctor          # check nsh, Rust, Zig, cargo-zigbuild, Python
+make check           # nsh check
+make test            # nsh test
+make package         # package for the current host
+make dist            # all packages this host can build, into dist/
+```
+
+| Target | Output |
+| --- | --- |
+| `make package-macos` | `dist/QuantFalcon.app` and `dist/QuantFalcon-<version>-macos-<arch>.zip` (macOS host, ad-hoc signed) |
+| `make package-macos-dmg` | `dist/QuantFalcon-<version>-macos-<arch>.dmg` |
+| `make package-windows` | `dist/QuantFalcon-<version>-windows-x86_64.zip` and `.exe` (Zig cross build) |
+| `make package-linux` | `dist/QuantFalcon-<version>-linux-x86_64.tar.gz` (native on Linux, Zig cross build elsewhere) |
+| `make package-linux-deb` | the same runner as `.deb` besides the `.tar.gz` |
+
+Fonctionnement de l’empaquetage multiplateforme :
+
+- `nsh package` produces the per-platform app directory and archives from
+  `nsh.json` (name, id, version, icon `src/assets/brand/quantfalcon.png`).
+- `scripts/zig-cargo` is a `CARGO` wrapper for `nsh package`: it redirects
+  nsh's release-runner builds for other targets through `cargo-zigbuild`
+  and places the binaries where nsh expects them.
+- **Windows** is cross-built with `cargo-zigbuild --target
+  x86_64-pc-windows-gnu` (`make package-windows`). The app icon (generated
+  from `quantfalcon.png`), version info and application manifest are
+  compiled by `zig rc` from `packaging/windows/quantfalcon.rc` and linked
+  into `QuantFalcon.exe` (`make windows-res`).
+- **Linux** is cross-built with `cargo-zigbuild --target
+  x86_64-unknown-linux-gnu.2.39` against an Ubuntu GTK 4 sysroot fetched by
+  `make linux-sysroot` into `.nsh/linux-sysroot` (see
+  `scripts/linux-sysroot.py`). On a Linux host, `make package-linux` builds
+  natively instead.
+- **macOS** is built on a macOS host by nsh itself.
+
+Prérequis : `nsh` 0.10.1, une chaîne d’outils Rust, `cargo-zigbuild`, `zig` et `python3` ; `make icons` nécessite en plus Pillow. `make doctor` indique les éléments manquants.
 
 ---
 

@@ -17,7 +17,7 @@
   <img src="src/assets/brand/quantfalcon.png" alt="QuantFalcon" width="128" />
 </p>
 
-Кроссплатформенный настольный терминал котировок и торговли. Один интерфейс TSX и одно ядро Rust работают на нативных хостах NSH. Стек: NSH 0.10.1 + TSX + Rust nshm.
+Кроссплатформенный настольный терминал котировок и торговли. Интерфейс написан на TSX, бизнес-ядро — на Rust, всё приложение работает на нативном настольном фреймворке NSH.
 
 ```sh
 nsh check
@@ -27,12 +27,29 @@ nsh run --target macos
 nsh run --target linux
 ```
 
+## Фреймворк
+
+Этот проект использует **NSH 0.10.1**. Он не использует Electron, Tauri и не является оболочкой браузера.
+
+| Слой | Технология | Назначение |
+| --- | --- | --- |
+| Настольный фреймворк | NSH 0.10.1 | Нативные окна, меню, трей, стыковка, таблицы и упаковка |
+| Интерфейс | TSX | Функциональные компоненты в движке QuickJS |
+| Бизнес-ядро | Rust nshm `quantfalcon-native` | Котировки, формулы, SQLite, сеть и правила отказа при ошибке |
+| Среда выполнения | QuickJS | Без DOM, без Node и без отдельного React DOM |
+
+- Нет фронтенд-проекта `package.json` / npm.
+- Интерфейс вызывает API фреймворка через `nsh`, `nsh/base` и `nsh/desktop`.
+- Нативные возможности входят в ядро Rust через `import { Core } from "quantfalcon-native"`.
+- Хост Windows — Win32, хост macOS — AppKit, хост Linux — GTK.
+
 ## Возможности
 
 - Главное окно, меню, котировки в реальном времени, свечи, таймшер, Tick, опционы и новости.
 - Локальные исторические данные, списки наблюдения, рисование, индикаторы, формулы и ценовые оповещения.
 - Кроссплатформенная настольная архитектура: общий интерфейс и бизнес-ядро без Electron и полнооконного WebView.
 - Документация доступна на десяти языках. Интерфейс приложения сейчас поддерживает упрощённый китайский и английский.
+- Системный трей на macOS, Windows и Linux: закрытие главного окна оставляет QuantFalcon в трее; значок трея, значок Dock/панели задач или повторный запуск восстанавливают окно.
 - Реальная торговля остаётся отключённой. Цены и сделки не заполняются имитационными данными.
 
 ## Кроссплатформенные преимущества
@@ -44,6 +61,47 @@ QuantFalcon спроектирован как кроссплатформенно
 3. **Интерфейс отделён от бизнес-ядра.** TSX только собирает интерфейс. Кэш котировок, списки наблюдения, формулы, индикаторы, исторические данные и правила отказа при ошибке находятся в ядре Rust, поэтому эти правила не нужно переписывать при смене настольного хоста.
 4. **Платформенные различия локализованы.** Windows использует системное хранилище учётных данных, отпечаток машины и звуковые API. Другие платформы используют соответствующий резервный путь или путь отказа при ошибке. Недостающие возможности не заполняются имитационными котировками или имитационными сделками.
 5. **Текущий объём проверки.** Windows — полностью проверенная цель с инструкциями по установке. macOS и Linux собираются из того же исходного кода и тех же хостов NSH. NSH также предоставляет среды разработки для Web, iOS и Android; текущая документация и тесты этого проекта по-прежнему ориентированы на настольные системы.
+
+## Build and Packaging
+
+Упаковка выполняется через `make`; полный список целей показывает `make help`.
+
+```sh
+make doctor          # check nsh, Rust, Zig, cargo-zigbuild, Python
+make check           # nsh check
+make test            # nsh test
+make package         # package for the current host
+make dist            # all packages this host can build, into dist/
+```
+
+| Target | Output |
+| --- | --- |
+| `make package-macos` | `dist/QuantFalcon.app` and `dist/QuantFalcon-<version>-macos-<arch>.zip` (macOS host, ad-hoc signed) |
+| `make package-macos-dmg` | `dist/QuantFalcon-<version>-macos-<arch>.dmg` |
+| `make package-windows` | `dist/QuantFalcon-<version>-windows-x86_64.zip` and `.exe` (Zig cross build) |
+| `make package-linux` | `dist/QuantFalcon-<version>-linux-x86_64.tar.gz` (native on Linux, Zig cross build elsewhere) |
+| `make package-linux-deb` | the same runner as `.deb` besides the `.tar.gz` |
+
+Как устроена кроссплатформенная упаковка:
+
+- `nsh package` produces the per-platform app directory and archives from
+  `nsh.json` (name, id, version, icon `src/assets/brand/quantfalcon.png`).
+- `scripts/zig-cargo` is a `CARGO` wrapper for `nsh package`: it redirects
+  nsh's release-runner builds for other targets through `cargo-zigbuild`
+  and places the binaries where nsh expects them.
+- **Windows** is cross-built with `cargo-zigbuild --target
+  x86_64-pc-windows-gnu` (`make package-windows`). The app icon (generated
+  from `quantfalcon.png`), version info and application manifest are
+  compiled by `zig rc` from `packaging/windows/quantfalcon.rc` and linked
+  into `QuantFalcon.exe` (`make windows-res`).
+- **Linux** is cross-built with `cargo-zigbuild --target
+  x86_64-unknown-linux-gnu.2.39` against an Ubuntu GTK 4 sysroot fetched by
+  `make linux-sysroot` into `.nsh/linux-sysroot` (see
+  `scripts/linux-sysroot.py`). On a Linux host, `make package-linux` builds
+  natively instead.
+- **macOS** is built on a macOS host by nsh itself.
+
+Требования: `nsh` 0.10.1, набор инструментов Rust, `cargo-zigbuild`, `zig` и `python3`; для `make icons` дополнительно нужен Pillow. `make doctor` сообщает, каких компонентов не хватает.
 
 ---
 

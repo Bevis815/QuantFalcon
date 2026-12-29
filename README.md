@@ -17,7 +17,7 @@
   <img src="src/assets/brand/quantfalcon.png" alt="QuantFalcon" width="128" />
 </p>
 
-跨平台桌面行情交易终端。同一套 TSX 界面与 Rust 业务核心，由 NSH 原生宿主运行。技术栈：NSH 0.10.1 + TSX + Rust nshm。
+跨平台桌面行情交易终端。界面使用 TSX，业务核心使用 Rust，整体运行在 NSH 原生桌面框架上。
 
 ```sh
 nsh check
@@ -26,6 +26,22 @@ nsh run --target windows
 nsh run --target macos
 nsh run --target linux
 ```
+
+## 技术栈
+
+本项目使用的框架是 **NSH 0.10.1**，不是 Electron、Tauri，也不是浏览器套壳。
+
+| 层次 | 技术 | 作用 |
+| --- | --- | --- |
+| 桌面框架 | NSH 0.10.1 | 原生窗口、菜单、托盘、停靠、表格和打包 |
+| 界面 | TSX | 函数组件，运行在 QuickJS 引擎中 |
+| 业务核心 | Rust nshm `quantfalcon-native` | 行情、公式、SQLite、网络和失败关闭规则 |
+| 运行时 | QuickJS | 无 DOM、无 Node、无独立 React DOM |
+
+- 没有 `package.json` / npm 前端工程。
+- 界面通过 `nsh`、`nsh/base`、`nsh/desktop` 调用框架能力。
+- 原生能力通过 `import { Core } from "quantfalcon-native"` 进入 Rust 核心。
+- Windows 宿主是 Win32，macOS 宿主是 AppKit，Linux 宿主是 GTK。
 
 ## 功能
 

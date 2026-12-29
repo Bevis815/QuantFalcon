@@ -6,15 +6,17 @@
 > - [ai-docs/CODING_STANDARDS.md](ai-docs/CODING_STANDARDS.md) — TypeScript / Rust 编码规范、测试规范、常见任务手册、常见陷阱
 >
 > `CLAUDE.md` 只转引本文件，内容以本文件为准。
+>
+> Cursor 会自动读取本文件。结构化项目规则在 `.cursor/rules/`：红线始终应用，TSX / Rust 按文件附加，验证与模块定位按需引入。规则与本文冲突时以本文为准。
 
 ## 1. 项目速览
 
-- **产品**：QuantFalcon —— Windows 10+ 桌面行情交易终端（期货、期权、股票、外盘行情，K 线 / 分时 / Tick，资讯，公式，画线，价格预警，条件筛选）。输入以指针和键盘为主，密度按交易终端设计（见 `DESIGN.md`）。
-- **技术栈**：NSH 0.10.1 桌面框架 + TSX（QuickJS 引擎，无 DOM / Node）+ Rust 原生模块 `quantfalcon-native`（NSH nshm，Rust 2024 edition）。
+- **产品**：QuantFalcon —— 跨平台桌面行情交易终端（期货、期权、股票、外盘行情，K 线 / 分时 / Tick，资讯，公式，画线，价格预警，条件筛选）。当前完整验证目标仍以 Windows 10+ 为主；同一套源码面向 NSH 的 macOS / Linux 桌面宿主。输入以指针和键盘为主，密度按交易终端设计（见 `DESIGN.md`）。
+- **技术栈**：NSH 0.10.1 桌面框架 + TSX（QuickJS 引擎，无 DOM / Node）+ Rust 原生模块 `quantfalcon-native`（NSH nshm，Rust 2024 edition）。不是 Electron、Tauri 或浏览器套壳。
 - **入口**：`App.tsx`（TSX，`mount(() => <Root />)`）；原生层在 `ext/quantfalcon-native/`，经 `nsh.json` 的 `dependencies` 以 path 依赖引入。
 - **数据**：真实行情来自本机 QuantFalcon 安装目录配置的行情服务器（8206 行情 / 8211 TAS / 8213 资讯）与本地 CodeTable、`.dat`、SQLite。**真实交易保持关闭**；未接入、未解码、未知的数据一律留空或报错，绝不伪造。
-- **许可**：公开源码但**不是开源软件**（自定义限制性条款，见 `LICENSE`）；**不接受第三方贡献**（`CONTRIBUTING.md`）。不要修改 `LICENSE`、`CONTRIBUTING.md`、`SECURITY.md`、`THIRD_PARTY_NOTICES.md`，除非任务明确要求。
-- **语言**：项目文档以中文为主；代码注释以英文为主；用户可见文案以中文为源语言，经 i18n 机制译为英文。
+- **许可**：本项目受版权保护的原创材料按 **GNU GPL-3.0-only** 授权，见 `LICENSE`。第三方组件仍受其原始许可证约束。贡献规则见 `CONTRIBUTING.md`。不要擅自改写 `LICENSE` 正文。
+- **语言**：项目文档以中文为主，README 另有十种语言版本；代码注释以英文为主；用户可见文案以中文为源语言，经 i18n 机制译为英文。
 
 ## 2. 常用命令
 
@@ -45,9 +47,9 @@
 2. **真实交易保持关闭**：`trading.rs` 默认 `Paper`，`login_live` 返回 `CoreError::LiveTradingDisabled`，`place_order` 失败关闭；前端用 `src/trade-entries.ts` 的 `TRADE_ENTRIES = false` 隐藏交易入口（账户菜单、交易面板等）。不要擅自打开它或实现真实下单、资金划转。
 3. **不碰私有登录与凭据**：`private/`（根目录）与 `ext/quantfalcon-native/private/` 仅本地存在、被 gitignore；公开构建缺少它们，登录走 `quote/public/*` 的失败关闭桩。禁止创建/恢复 `private/` 文件、伪造账号密码、把任何密钥/口令/令牌写进代码、测试、日志、文档或提交；不要修改 `build.rs` 对 `quantfalcon_private_login` / `quantfalcon_local_data` / `quantfalcon_local_settings` 的判定，也不要新增依赖私有组件的分支。
 4. **不手改生成物**：`.nsh/**` 全部是生成/缓存（包括 `.nsh/types/quantfalcon-native.d.ts` 与 `.nsh/types/nsh/*.d.ts`）；`Cargo.lock` 只由 cargo 更新；`THIRD_PARTY_NOTICES.md` 不随代码改动。
-5. **不新增依赖除非任务确实需要**：Rust 依赖仅 `nsh-core`、`nsh-base`、`rusqlite`（bundled）、`encoding_rs`、`serde_json`、`ureq`，以及仅 Windows 的 `windows-sys`。新增依赖要同步 `Cargo.toml` / `Cargo.lock`，并留意第三方声明。
+5. **不新增依赖除非任务确实需要**：当前 Rust 依赖见 `ext/quantfalcon-native/Cargo.toml`，包括 `nsh-core`、`nsh-base`、`rusqlite`（bundled）、`encoding_rs`、`serde_json`、`ureq`、`adk-rust`、`tokio` 等，以及仅 Windows 的 `windows-sys`。新增依赖要同步 `Cargo.toml` / `Cargo.lock`，并更新第三方声明。
 6. **`unsafe` 仅限 Windows FFI**：现有 `unsafe` 全部位于 `#[cfg(windows)]` 的 windows-sys 调用（凭据管理器、系统时间、声卡、网卡、DPI/IME 等）与密码内存零化。所有平台相关代码必须保证在 macOS/Linux 上仍能 `cargo check` / `cargo test`（提供非 Windows 回退）。
-7. **尊重 gitignore 的本地文件**：`/docs/`、`/reference/`、`/testdata/`、`/private/`、`/ext/quantfalcon-native/private/`、`*.secret`、`*.sqlite*`、`*.pcap*`、`_audit_out/`、`P2_LOCAL_R1*.md`、`QUANTFALCON_功能核查与后续计划书.md` 等都是本地文件：不要加入版本库，也不要让代码或测试依赖它们（测试夹具应内联构造，或用 `local_fixture!` 条件加载）。AI 文档因此放在 `ai-docs/`，**不要挪进 `/docs/`**。
+7. **尊重 gitignore 的本地文件**：`/docs/` 下除 `docs/legal/` 以外的材料、`/reference/`、`/testdata/`、`/private/`、`/ext/quantfalcon-native/private/`、`*.secret`、`*.sqlite*`、`*.pcap*`、`_audit_out/`、`P2_LOCAL_R1*.md`、`QUANTFALCON_功能核查与后续计划书.md` 等都是本地文件：不要加入版本库，也不要让代码或测试依赖它们（测试夹具应内联构造，或用 `local_fixture!` 条件加载）。AI 文档因此放在 `ai-docs/`，**不要挪进 `/docs/`**。`docs/legal/` 是公开的许可证说明，可以保留在版本库中。
 8. **用户可见文案保持双语**：中文是源语言。新增或修改界面文案时，同步把英文条目加入 `src/i18n/en.ts`（市场/品种类词条可放 `src/i18n/en-market.ts`）。界面文字一律走 `src/ui/localized` 的 `Text` / `Canvas` 或显式 `tr()`，不要直接使用 `nsh` 原生 `Text` 渲染中文。
 9. **最小改动，范围克制**：只改任务需要的文件；不做顺手重构、不扩需求、不全局换肤、不删既有防御性分支（大量 `#[allow(dead_code)]`、fail-closed 分支与“未知”占位是有意保留的）。
 
