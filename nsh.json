@@ -9,6 +9,7 @@
   "window": {
     "title": "QuantFalcon"
   },
+  "singleInstance": true,
   "dependencies": {
     "quantfalcon-native": {
       "path": "ext/quantfalcon-native"

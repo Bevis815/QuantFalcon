@@ -60,6 +60,7 @@ import {
 import { Button } from "./src/ui/button";
 import { TopMenu, type TopMenuEntry } from "./src/ui/top-menu";
 import { StartupScreen } from "./src/pages/startup-screen";
+import { applyTray, clearTray, setMainWindow, shell } from "./src/desktop-host";
 
 /** How often the screen takes over the quotes the feed collected. */
 const REFRESH_MS = 500;
@@ -502,6 +503,11 @@ export function Root(props: { showStartup?: boolean }) {
   const mainOpen = signal(!showStartup);
   const splashOpen = signal(showStartup);
 
+  effect(() => {
+    applyTray();
+    return clearTray;
+  });
+
   if (showStartup) {
     void loadMenuState().catch(() => {});
   }
@@ -532,6 +538,9 @@ export function Root(props: { showStartup?: boolean }) {
           id="main"
           title="QuantFalcon      期货行业分类"
           defaultSize={{ width: 1280, height: 900 }}
+          closeOnPress={false}
+          onClosePress={() => shell.hideMainWindow()}
+          ref={(node) => setMainWindow(node)}
           onOpenChange={(event) => {
             if (event.open && splashOpen()) {
               splashOpen.set(false);

@@ -21,6 +21,7 @@ nsh run --target windows
 - Main window, menus, live quotes, candlesticks, timeshare, Tick, options, and news.
 - Local historical data, watchlists, drawings, indicators, formulas, and price alerts.
 - Simplified Chinese and English.
+- System tray on macOS, Windows and Linux: closing the window keeps QuantFalcon running in the tray; the tray icon, the Dock/taskbar icon, or a second launch restores it.
 - Live trading stays disabled. Prices and fills are not filled with simulated data.
 
 ## Build and Packaging
