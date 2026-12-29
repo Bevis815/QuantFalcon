@@ -19,16 +19,6 @@ nsh run --target windows
 - 支持简体中文和英语。
 - 真实交易保持关闭。价格与成交不会使用模拟数据填充。
 
-## 本地登录组件
-
-登录帧的构建代码、相关编码逻辑和内置登录凭据保存在 `ext/quantfalcon-native/private/`，该目录已被 Git 忽略。本地存在这些文件时，构建会使用原有登录逻辑。
-
-从仓库获取的新副本不包含这些文件，项目仍可编译，但实时数据登录不可用。需要实时数据时，请单独恢复本地私有目录。
-
-## 本地数据配置
-
-本地数据目录、服务地址和兼容性设置可保存在 `ext/quantfalcon-native/private/local_values.txt`，该文件已被 Git 忽略。没有此文件时，构建使用 QuantFalcon 默认设置。可通过 `QUANTFALCON_HOME`、`QUANTFALCON_DATA_DIR`、`QUANTFALCON_SYS_DIR` 和 `QUANTFALCON_CODETABLE_DIR` 环境变量指定默认构建读取的数据位置。
-
 ---
 
 ## Copyright Notice

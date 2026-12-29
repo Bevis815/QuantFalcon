@@ -742,7 +742,6 @@ The following local materials are excluded by the project's `.gitignore`. They a
 | Component | Version | License | Source |
 |---|---|---|---|
 | pypinyin | 0.56.0 | MIT | Local audit directory `_audit_out/parity/_pylib/`; retained license below |
-| Local private login components and private data | UNKNOWN | UNKNOWN | `private/`, `ext/quantfalcon-native/private/` |
 | Local reference and analysis materials | UNKNOWN | UNKNOWN | `reference/`, `docs/` |
 | Local test data and audit tools | UNKNOWN | UNKNOWN | `testdata/`, `tools/`, `_audit_out/` |
 
