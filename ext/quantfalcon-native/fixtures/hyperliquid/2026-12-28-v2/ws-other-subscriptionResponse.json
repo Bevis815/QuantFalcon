@@ -1,0 +1,86 @@
+[
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "pac"
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "sac"
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "l2",
+        "c": "xyz:XYZ100",
+        "s": null,
+        "m": null
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "l2Book",
+        "coin": "xyz:XYZ100",
+        "nSigFigs": null,
+        "mantissa": null,
+        "fast": false
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "bbo",
+        "coin": "xyz:XYZ100"
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "trades",
+        "coin": "xyz:XYZ100"
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "candle",
+        "interval": "1m",
+        "coin": "xyz:XYZ100"
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "activeAssetCtx",
+        "coin": "xyz:XYZ100"
+      }
+    }
+  }
+]

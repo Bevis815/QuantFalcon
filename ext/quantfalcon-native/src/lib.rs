@@ -650,6 +650,26 @@ pub struct Core;
 
 #[module]
 impl Core {
+    /// Hyperliquid public perpetual market data and local preferences.
+    pub async fn hyperliquid(action: String, payload: String) -> Result<String, error::CoreError> {
+        let dir = data_dir().or_else(storage::runtime_dir);
+        blocking(move || market::hyperliquid::request(dir, &action, &payload))
+            .await
+            .map_err(|_| error::CoreError::storage("Hyperliquid task failed"))?
+            .map_err(|e| error::CoreError::invalid("hyperliquid", e))
+    }
+
+    /// Read-only Hyperliquid agent tools. Calling a tool does not start a connection.
+    pub async fn hyperliquid_tool(name: String, args: String) -> Result<String, error::CoreError> {
+        let arguments: serde_json::Value = serde_json::from_str(&args)
+            .map_err(|e| error::CoreError::invalid("hyperliquid", e.to_string()))?;
+        let payload = serde_json::json!({"name":name,"arguments":arguments}).to_string();
+        blocking(move || market::hyperliquid::request(None, "tool", &payload))
+            .await
+            .map_err(|_| error::CoreError::storage("Hyperliquid tool task failed"))?
+            .map_err(|e| error::CoreError::invalid("hyperliquid", e))
+    }
+
     /// Current shell status. Prices and fills are never invented here.
     pub fn status() -> RuntimeStatus {
         let session = trading::session();

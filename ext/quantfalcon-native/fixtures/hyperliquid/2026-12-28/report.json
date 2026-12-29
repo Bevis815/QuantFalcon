@@ -1,0 +1,1251 @@
+{
+  "capturedAt": "2026-12-28T08:14:21.483Z",
+  "host": "api.hyperliquid.xyz",
+  "rest": {
+    "metaAndAssetCtxs": {
+      "request": {
+        "type": "metaAndAssetCtxs",
+        "dex": ""
+      },
+      "status": 200,
+      "bytes": 72660,
+      "count": 2
+    },
+    "meta": {
+      "request": {
+        "type": "meta",
+        "dex": ""
+      },
+      "status": 200,
+      "bytes": 17725,
+      "count": null
+    },
+    "l2Book": {
+      "request": {
+        "type": "l2Book",
+        "coin": "BTC"
+      },
+      "status": 200,
+      "bytes": 1592,
+      "count": null
+    },
+    "candleSnapshot-1m": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "1m",
+          "startTime": 1798445361483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 815,
+      "count": 6,
+      "recapturedAt": "2026-12-28T08:26:11.467Z"
+    },
+    "candleSnapshot-3m": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "3m",
+          "startTime": 1798444761483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 821,
+      "count": 6
+    },
+    "candleSnapshot-5m": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "5m",
+          "startTime": 1798444161483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 828,
+      "count": 6
+    },
+    "candleSnapshot-15m": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "15m",
+          "startTime": 1798441161483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 840,
+      "count": 6
+    },
+    "candleSnapshot-30m": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "30m",
+          "startTime": 1798436661483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 838,
+      "count": 6
+    },
+    "candleSnapshot-1h": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "1h",
+          "startTime": 1798427661483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 837,
+      "count": 6
+    },
+    "candleSnapshot-2h": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "2h",
+          "startTime": 1798409661483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 838,
+      "count": 6
+    },
+    "candleSnapshot-4h": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "4h",
+          "startTime": 1798373661483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 842,
+      "count": 6
+    },
+    "candleSnapshot-8h": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "8h",
+          "startTime": 1798301661483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 844,
+      "count": 6
+    },
+    "candleSnapshot-12h": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "12h",
+          "startTime": 1798229661483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 856,
+      "count": 6
+    },
+    "candleSnapshot-1d": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "1d",
+          "startTime": 1798013661483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 852,
+      "count": 6
+    },
+    "candleSnapshot-3d": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "3d",
+          "startTime": 1797149661483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 863,
+      "count": 6
+    },
+    "candleSnapshot-1w": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "1w",
+          "startTime": 1795421661483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 871,
+      "count": 6
+    },
+    "recentTrades": {
+      "request": {
+        "type": "recentTrades",
+        "coin": "BTC"
+      },
+      "status": 200,
+      "bytes": 2747,
+      "count": 10
+    },
+    "fundingHistory": {
+      "request": {
+        "type": "fundingHistory",
+        "coin": "BTC",
+        "startTime": 1798186461483,
+        "endTime": 1798445661483
+      },
+      "status": 200,
+      "bytes": 6393,
+      "count": 72
+    },
+    "predictedFundings": {
+      "request": {
+        "type": "predictedFundings"
+      },
+      "status": 200,
+      "bytes": 64150,
+      "count": 235
+    },
+    "candleSnapshot-monthly": {
+      "request": {
+        "type": "candleSnapshot",
+        "req": {
+          "coin": "BTC",
+          "interval": "1M",
+          "startTime": 1785053661483,
+          "endTime": 1798445661483
+        }
+      },
+      "status": 200,
+      "bytes": 876,
+      "count": 6
+    }
+  },
+  "websocket": {
+    "subscriptionResponse": {
+      "count": 6,
+      "samples": [
+        {
+          "outerType": "object",
+          "keys": [
+            "method",
+            "subscription"
+          ]
+        },
+        {
+          "outerType": "object",
+          "keys": [
+            "method",
+            "subscription"
+          ]
+        },
+        {
+          "outerType": "object",
+          "keys": [
+            "method",
+            "subscription"
+          ]
+        }
+      ]
+    },
+    "pac": {
+      "count": 5,
+      "samples": [
+        {
+          "outerType": "string",
+          "keys": null,
+          "compressedLength": 27156,
+          "decompressedBytes": 105061,
+          "decoded": [
+            {
+              "dex": "",
+              "rows": 235,
+              "first": [
+                {
+                  "funding": "0.0000037789",
+                  "openInterest": "50597.95034",
+                  "prevDayPx": "49642.0",
+                  "dayNtlVlm": "2844644903.6811676025",
+                  "oraclePx": "47999.2",
+                  "markPx": "47977.0",
+                  "midPx": "47976.5",
+                  "dayBaseVlm": "57752.8375800001"
+                },
+                {
+                  "funding": "-0.0000063252",
+                  "openInterest": "652110.2916000002",
+                  "prevDayPx": "1592.4",
+                  "dayNtlVlm": "718967684.3865394592",
+                  "oraclePx": "1530.29",
+                  "markPx": "1529.36",
+                  "midPx": "1529.35",
+                  "dayBaseVlm": "455519.2374"
+                }
+              ]
+            },
+            {
+              "dex": "abcd",
+              "rows": 1,
+              "first": [
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "6980.0",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "6980.0",
+                  "markPx": "6980.0",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                }
+              ]
+            },
+            {
+              "dex": "cash",
+              "rows": 17,
+              "first": [
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "7457.8",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "7551.328",
+                  "markPx": "7457.8",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                },
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "400.21",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "407.557",
+                  "markPx": "400.21",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                }
+              ]
+            },
+            {
+              "dex": "flx",
+              "rows": 16,
+              "first": [
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "395.5",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "400.53",
+                  "markPx": "395.5",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                },
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "208.99",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "210.49",
+                  "markPx": "208.99",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                }
+              ]
+            },
+            {
+              "dex": "hyna",
+              "rows": 25,
+              "first": [
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "76888.0",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "77142.1",
+                  "markPx": "76888.0",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                },
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "2400.9",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "2396.5",
+                  "markPx": "2400.9",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                }
+              ]
+            },
+            {
+              "dex": "io",
+              "rows": 38,
+              "first": [
+                {
+                  "funding": "0.0000520419",
+                  "openInterest": "7322.4",
+                  "prevDayPx": "1587.2",
+                  "dayNtlVlm": "1789961.0996000001",
+                  "oraclePx": "1507.5",
+                  "markPx": "1512.4",
+                  "midPx": "1511.45",
+                  "dayBaseVlm": "1144.219"
+                },
+                {
+                  "funding": "-0.0000189979",
+                  "openInterest": "12087.792",
+                  "prevDayPx": "2779.0",
+                  "dayNtlVlm": "3408017.5847999989",
+                  "oraclePx": "2698.3",
+                  "markPx": "2697.6",
+                  "midPx": "2695.55",
+                  "dayBaseVlm": "1237.989"
+                }
+              ]
+            },
+            {
+              "dex": "km",
+              "rows": 23,
+              "first": [
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "750.97",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "749.64",
+                  "markPx": "750.97",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                },
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "116.54",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "109.67",
+                  "markPx": "116.54",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                }
+              ]
+            },
+            {
+              "dex": "mkts",
+              "rows": 24,
+              "first": [
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "770.37",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "766.42",
+                  "markPx": "770.37",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                },
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "116.54",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "116.54",
+                  "markPx": "116.54",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                }
+              ]
+            },
+            {
+              "dex": "para",
+              "rows": 41,
+              "first": [
+                {
+                  "funding": "-0.0000339296",
+                  "openInterest": "376.768",
+                  "prevDayPx": "782.37",
+                  "dayNtlVlm": "5054.66",
+                  "oraclePx": "766.027",
+                  "markPx": "765.66",
+                  "midPx": "765.655",
+                  "dayBaseVlm": "6.5"
+                },
+                {
+                  "funding": "0.0000075",
+                  "openInterest": "1814.68",
+                  "prevDayPx": "143.6",
+                  "dayNtlVlm": "54586.0201",
+                  "oraclePx": "139.4672",
+                  "markPx": "139.5029",
+                  "midPx": "139.53",
+                  "dayBaseVlm": "380.93"
+                }
+              ]
+            },
+            {
+              "dex": "vntl",
+              "rows": 15,
+              "first": [
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "2109.5",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "2417.0",
+                  "markPx": "2109.5",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                },
+                {
+                  "funding": "0.0",
+                  "openInterest": "0.0",
+                  "prevDayPx": "1336.2",
+                  "dayNtlVlm": "0.0",
+                  "oraclePx": "1341.8",
+                  "markPx": "1336.2",
+                  "midPx": null,
+                  "dayBaseVlm": "0.0"
+                }
+              ]
+            },
+            {
+              "dex": "xyz",
+              "rows": 171,
+              "first": [
+                {
+                  "funding": "-0.0000397107",
+                  "openInterest": "26654.6328",
+                  "prevDayPx": "27902.0",
+                  "dayNtlVlm": "201574326.0595004559",
+                  "oraclePx": "27688.0",
+                  "markPx": "27662.0",
+                  "midPx": "27663.5",
+                  "dayBaseVlm": "7236.808"
+                },
+                {
+                  "funding": "0.00000625",
+                  "openInterest": "140496.064",
+                  "prevDayPx": "392.29",
+                  "dayNtlVlm": "4858125.2736300007",
+                  "oraclePx": "384.69",
+                  "markPx": "384.69",
+                  "midPx": "384.655",
+                  "dayBaseVlm": "12420.08"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "outerType": "string",
+          "keys": null,
+          "compressedLength": 6576,
+          "decompressedBytes": 20889,
+          "decoded": [
+            {
+              "dex": "",
+              "rows": 235,
+              "first": [
+                {
+                  "funding": "0.0000037841",
+                  "openInterest": "50597.46758",
+                  "dayNtlVlm": "2844862396.4907674789",
+                  "oraclePx": "47997.5",
+                  "markPx": "47975.2",
+                  "dayBaseVlm": "57757.3703800001"
+                },
+                {
+                  "funding": "-0.0000063473",
+                  "openInterest": "652110.1326000002",
+                  "dayNtlVlm": "718967821.186419487",
+                  "markPx": "1529.37",
+                  "dayBaseVlm": "455519.3268"
+                }
+              ]
+            },
+            {
+              "dex": "abcd",
+              "rows": 1,
+              "first": [
+                {}
+              ]
+            },
+            {
+              "dex": "cash",
+              "rows": 17,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "flx",
+              "rows": 16,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "hyna",
+              "rows": 25,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "io",
+              "rows": 38,
+              "first": [
+                {
+                  "funding": "0.0000519541"
+                },
+                {
+                  "funding": "-0.000019065",
+                  "oraclePx": "2697.7",
+                  "markPx": "2697.5"
+                }
+              ]
+            },
+            {
+              "dex": "km",
+              "rows": 23,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "mkts",
+              "rows": 24,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "para",
+              "rows": 41,
+              "first": [
+                {
+                  "funding": "-0.0000338156",
+                  "oraclePx": "766.005"
+                },
+                {
+                  "oraclePx": "139.4495",
+                  "markPx": "139.4862",
+                  "midPx": "139.52"
+                }
+              ]
+            },
+            {
+              "dex": "vntl",
+              "rows": 15,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "xyz",
+              "rows": 171,
+              "first": [
+                {
+                  "funding": "-0.0000397055",
+                  "openInterest": "26654.8328",
+                  "dayNtlVlm": "201577088.8595004678",
+                  "oraclePx": "27689.0",
+                  "markPx": "27663.0",
+                  "midPx": "27662.5",
+                  "dayBaseVlm": "7236.908"
+                },
+                {
+                  "funding": "0.00000625",
+                  "midPx": "384.685"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "outerType": "string",
+          "keys": null,
+          "compressedLength": 5756,
+          "decompressedBytes": 17967,
+          "decoded": [
+            {
+              "dex": "",
+              "rows": 235,
+              "first": [
+                {
+                  "funding": "0.0000038513",
+                  "openInterest": "50597.46432",
+                  "dayNtlVlm": "2844872274.5451073647",
+                  "oraclePx": "47995.0",
+                  "markPx": "47975.0",
+                  "dayBaseVlm": "57757.5762500001"
+                },
+                {
+                  "funding": "-0.0000063645",
+                  "dayNtlVlm": "718969023.7705994844",
+                  "oraclePx": "1530.28",
+                  "markPx": "1529.34",
+                  "dayBaseVlm": "455520.1127"
+                }
+              ]
+            },
+            {
+              "dex": "abcd",
+              "rows": 1,
+              "first": [
+                {}
+              ]
+            },
+            {
+              "dex": "cash",
+              "rows": 17,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "flx",
+              "rows": 16,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "hyna",
+              "rows": 25,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "io",
+              "rows": 38,
+              "first": [
+                {
+                  "funding": "0.0000518674"
+                },
+                {
+                  "funding": "-0.0000190438",
+                  "oraclePx": "2697.3",
+                  "markPx": "2697.3",
+                  "midPx": "2696.0"
+                }
+              ]
+            },
+            {
+              "dex": "km",
+              "rows": 23,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "mkts",
+              "rows": 24,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "para",
+              "rows": 41,
+              "first": [
+                {
+                  "funding": "-0.0000337067",
+                  "oraclePx": "766.023"
+                },
+                {
+                  "oraclePx": "139.4646",
+                  "markPx": "139.502",
+                  "midPx": "139.545"
+                }
+              ]
+            },
+            {
+              "dex": "vntl",
+              "rows": 15,
+              "first": [
+                {},
+                {}
+              ]
+            },
+            {
+              "dex": "xyz",
+              "rows": 171,
+              "first": [
+                {
+                  "funding": "-0.0000397004",
+                  "openInterest": "26655.2328",
+                  "dayNtlVlm": "201582614.4595004618",
+                  "midPx": "27663.5",
+                  "dayBaseVlm": "7237.108"
+                },
+                {
+                  "funding": "0.00000625",
+                  "midPx": "384.655"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "l2:s": {
+      "count": 1,
+      "samples": [
+        {
+          "outerType": "object",
+          "keys": [
+            "s"
+          ],
+          "decoded": {
+            "coin": "BTC",
+            "time": 1798445670126,
+            "levels": [
+              20,
+              20
+            ]
+          }
+        }
+      ]
+    },
+    "trades": {
+      "count": 27,
+      "samples": [
+        {
+          "outerType": "object",
+          "keys": null
+        },
+        {
+          "outerType": "object",
+          "keys": null
+        },
+        {
+          "outerType": "object",
+          "keys": null
+        }
+      ]
+    },
+    "bbo": {
+      "count": 81,
+      "samples": [
+        {
+          "outerType": "object",
+          "keys": [
+            "coin",
+            "time",
+            "bbo"
+          ]
+        },
+        {
+          "outerType": "object",
+          "keys": [
+            "coin",
+            "time",
+            "bbo"
+          ]
+        },
+        {
+          "outerType": "object",
+          "keys": [
+            "coin",
+            "time",
+            "bbo"
+          ]
+        }
+      ]
+    },
+    "l2:c": {
+      "count": 36,
+      "samples": [
+        {
+          "outerType": "object",
+          "keys": [
+            "c"
+          ],
+          "compressedLength": 292,
+          "decompressedBytes": 621,
+          "decoded": {
+            "c": "BTC",
+            "t": 1798445670633,
+            "l": [
+              [
+                {
+                  "p": "47976.0",
+                  "s": "2.86153"
+                },
+                {
+                  "p": "47975.0",
+                  "s": "0.006"
+                },
+                {
+                  "p": "47974.0",
+                  "s": "0.71777"
+                },
+                {
+                  "p": "47973.0",
+                  "s": "0.00663"
+                },
+                {
+                  "p": "47972.0",
+                  "s": "2.86272"
+                },
+                {
+                  "p": "47971.0",
+                  "s": "0.65934"
+                },
+                {
+                  "p": "47967.0",
+                  "s": "7.69671"
+                },
+                {
+                  "p": "47966.0",
+                  "s": "1.38035"
+                },
+                {
+                  "p": "47965.0",
+                  "s": "2.93857"
+                },
+                {
+                  "p": "47964.0",
+                  "s": "11.25077"
+                },
+                {
+                  "p": "47963.0",
+                  "s": "2.06495"
+                },
+                {
+                  "p": "47962.0",
+                  "s": "8.51368"
+                },
+                {
+                  "p": "47961.0",
+                  "s": "5.87802"
+                }
+              ],
+              [
+                {
+                  "p": "47981.0",
+                  "s": "3.24364"
+                },
+                {
+                  "p": "47983.0",
+                  "s": "0.74154"
+                },
+                {
+                  "p": "47984.0",
+                  "s": "4.01979"
+                },
+                {
+                  "p": "47985.0",
+                  "s": "3.39829"
+                },
+                {
+                  "p": "47987.0",
+                  "s": "6.49089"
+                },
+                {
+                  "p": "47989.0",
+                  "s": "27.05347"
+                }
+              ]
+            ],
+            "r": [
+              [],
+              []
+            ]
+          }
+        },
+        {
+          "outerType": "object",
+          "keys": [
+            "c"
+          ],
+          "compressedLength": 264,
+          "decompressedBytes": 531,
+          "decoded": {
+            "c": "BTC",
+            "t": 1798445671154,
+            "l": [
+              [
+                {
+                  "p": "47976.0",
+                  "s": "2.04567"
+                },
+                {
+                  "p": "47975.0",
+                  "s": "0.012"
+                },
+                {
+                  "p": "47974.0",
+                  "s": "0.82799"
+                },
+                {
+                  "p": "47973.0",
+                  "s": "0.11685"
+                },
+                {
+                  "p": "47972.0",
+                  "s": "2.61872"
+                },
+                {
+                  "p": "47971.0",
+                  "s": "0.91534"
+                },
+                {
+                  "p": "47966.0",
+                  "s": "1.37435"
+                },
+                {
+                  "p": "47965.0",
+                  "s": "2.93257"
+                },
+                {
+                  "p": "47964.0",
+                  "s": "11.24477"
+                },
+                {
+                  "p": "47963.0",
+                  "s": "2.05895"
+                },
+                {
+                  "p": "47962.0",
+                  "s": "8.50768"
+                },
+                {
+                  "p": "47961.0",
+                  "s": "5.87202"
+                }
+              ],
+              [
+                {
+                  "p": "47977.0",
+                  "s": "4.03172"
+                },
+                {
+                  "p": "47982.0",
+                  "s": "7.64127"
+                },
+                {
+                  "p": "47990.0",
+                  "s": "27.45283"
+                },
+                {
+                  "p": "47994.0",
+                  "s": "0.45074"
+                }
+              ]
+            ],
+            "r": [
+              [],
+              []
+            ]
+          }
+        },
+        {
+          "outerType": "object",
+          "keys": [
+            "c"
+          ],
+          "compressedLength": 208,
+          "decompressedBytes": 351,
+          "decoded": {
+            "c": "BTC",
+            "t": 1798445671716,
+            "l": [
+              [
+                {
+                  "p": "47976.0",
+                  "s": "6.00537"
+                },
+                {
+                  "p": "47975.0",
+                  "s": "0.1579"
+                },
+                {
+                  "p": "47974.0",
+                  "s": "0.68208"
+                },
+                {
+                  "p": "47972.0",
+                  "s": "2.86872"
+                },
+                {
+                  "p": "47971.0",
+                  "s": "0.66534"
+                },
+                {
+                  "p": "47963.0",
+                  "s": "4.26057"
+                }
+              ],
+              [
+                {
+                  "p": "47982.0",
+                  "s": "6.89127"
+                },
+                {
+                  "p": "47983.0",
+                  "s": "0.99154"
+                },
+                {
+                  "p": "47984.0",
+                  "s": "3.60122"
+                },
+                {
+                  "p": "47990.0",
+                  "s": "27.34865"
+                }
+              ]
+            ],
+            "r": [
+              [],
+              []
+            ]
+          }
+        }
+      ]
+    },
+    "candle": {
+      "count": 40,
+      "samples": [
+        {
+          "outerType": "object",
+          "keys": [
+            "t",
+            "T",
+            "s",
+            "i",
+            "o",
+            "c",
+            "h",
+            "l",
+            "v",
+            "n"
+          ]
+        },
+        {
+          "outerType": "object",
+          "keys": [
+            "t",
+            "T",
+            "s",
+            "i",
+            "o",
+            "c",
+            "h",
+            "l",
+            "v",
+            "n"
+          ]
+        },
+        {
+          "outerType": "object",
+          "keys": [
+            "t",
+            "T",
+            "s",
+            "i",
+            "o",
+            "c",
+            "h",
+            "l",
+            "v",
+            "n"
+          ]
+        }
+      ]
+    }
+  },
+  "market": {
+    "universe": 235,
+    "contexts": 235,
+    "delisted": 58,
+    "fields": {
+      "dayBaseVlm": {
+        "missing": 0,
+        "null": 0
+      },
+      "dayNtlVlm": {
+        "missing": 0,
+        "null": 0
+      },
+      "funding": {
+        "missing": 0,
+        "null": 0
+      },
+      "impactPxs": {
+        "missing": 0,
+        "null": 58
+      },
+      "markPx": {
+        "missing": 0,
+        "null": 0
+      },
+      "midPx": {
+        "missing": 0,
+        "null": 58
+      },
+      "openInterest": {
+        "missing": 0,
+        "null": 0
+      },
+      "oraclePx": {
+        "missing": 0,
+        "null": 0
+      },
+      "premium": {
+        "missing": 0,
+        "null": 58
+      },
+      "prevDayPx": {
+        "missing": 0,
+        "null": 0
+      }
+    }
+  }
+}

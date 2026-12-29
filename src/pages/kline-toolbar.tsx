@@ -68,6 +68,8 @@ import {
 } from "../store";
 import { openDialog, toolbarButtons } from "../menus/state";
 import { DrawToolbarIcons } from "./kline-drawbar";
+import { activeHyperToolbar, type HyperChartAction } from "./hyperliquid-toolbar";
+import { setNotice } from "./trade-store";
 import { ToolbarGlyph, ToolbarIcon } from "../ui/toolbar-icon";
 import {
   klineChartPage,
@@ -177,9 +179,30 @@ export function KlineToolbar(props: {
   onChart: () => void;
   menus: JSX.Element;
 }) {
-  const timeshare = () => klineChartPage() === "分时图" || klineHistoryPeriod() === "分时";
-  const periodOn = (period: string) => !timeshare() && klineHistoryPeriod() === period;
+  const hyper = activeHyperToolbar;
+  const hyperPeriods: Record<string, string> = {
+    "分时": "timeshare", "1分钟": "1m", "3分钟": "3m", "5分钟": "5m", "10分钟": "10m",
+    "15分钟": "15m", "30分钟": "30m", "60分钟": "1h", "2小时": "2h", "3小时": "3h",
+    "4小时": "4h", "日线": "1d", "周线": "1w", "月线": "1M",
+  };
+  const timeshare = () => hyper() ? hyper()!.interval() === "timeshare" : klineChartPage() === "分时图" || klineHistoryPeriod() === "分时";
+  const periodOn = (period: string) => !timeshare() && (hyper() ? hyper()!.interval() === hyperPeriods[period] : klineHistoryPeriod() === period);
+  const chartAction = (action: HyperChartAction, fallback: () => void) => {
+    const h = hyper();
+    if (!h) fallback();
+    else if (h.interval() === "timeshare") setNotice("请先切换到K线周期再使用此工具。");
+    else h.chart(action);
+  };
   const openPeriod = (period: string) => {
+    const h = hyper();
+    if (h) {
+      const next = hyperPeriods[period];
+      if (next) h.setInterval(next);
+      else setNotice(`Hyperliquid 暂不支持${period}周期。`);
+      customOpen.set(false);
+      secondOpen.set(false);
+      return;
+    }
     setHistoryPeriod(period);
     klineChartPage.set(period === "分时" ? "分时图" : "K线图");
     customOpen.set(false);
@@ -188,6 +211,11 @@ export function KlineToolbar(props: {
     void loadLocalHistory();
   };
   const step = (delta: number) => {
+    const h = hyper();
+    if (h) {
+      h.step(delta);
+      return;
+    }
     props.onChart();
     stepContract(delta);
   };
@@ -195,13 +223,13 @@ export function KlineToolbar(props: {
   return (
     <>
       {shown("back") ? (
-        <ToolbarIcon src={backIcon} tip="返回" accessibilityLabel="行情" onPress={props.onQuotes} />
+        <ToolbarIcon src={backIcon} tip="返回" accessibilityLabel="行情" onPress={() => { const h = hyper(); if (h) h.back(); else props.onQuotes(); }} />
       ) : null}
       {shown("warn") ? (
         <ToolbarIcon
           src={warnIcon}
           tip="价格预警列表"
-          onPress={() => openDialog("alertList")}
+          onPress={() => { const h = hyper(); if (h) h.alerts(); else openDialog("alertList"); }}
         />
       ) : null}
       {shown("radar") ? (
@@ -236,15 +264,15 @@ export function KlineToolbar(props: {
         <ToolbarIcon src={pcustomIcon} tip="自定义周期" selected={customOpen()} onPress={() => customOpen.set(!customOpen())} />
       ) : null}
       {shown("zoomin") ? (
-        <ToolbarIcon src={zoomInIcon} tip="水平放大" accessibilityLabel="放大" onPress={() => zoomChart("in")} />
+        <ToolbarIcon src={zoomInIcon} tip="水平放大" accessibilityLabel="放大" onPress={() => chartAction("zoomin", () => zoomChart("in"))} />
       ) : null}
-      {shown("zoomout") ? <ToolbarIcon src={zoomOutIcon} tip="水平压缩" onPress={() => zoomChart("out")} /> : null}
-      {shown("left") ? <ToolbarIcon src={leftIcon} tip="左翻" onPress={() => panChart("left")} /> : null}
-      {shown("right") ? <ToolbarIcon src={rightIcon} tip="右翻" onPress={() => panChart("right")} /> : null}
+      {shown("zoomout") ? <ToolbarIcon src={zoomOutIcon} tip="水平压缩" onPress={() => chartAction("zoomout", () => zoomChart("out"))} /> : null}
+      {shown("left") ? <ToolbarIcon src={leftIcon} tip="左翻" onPress={() => chartAction("left", () => panChart("left"))} /> : null}
+      {shown("right") ? <ToolbarIcon src={rightIcon} tip="右翻" onPress={() => chartAction("right", () => panChart("right"))} /> : null}
       {shown("up") ? <ToolbarIcon src={upIcon} tip="上翻" onPress={() => step(-1)} /> : null}
       {shown("down") ? <ToolbarIcon src={downIcon} tip="下翻" onPress={() => step(1)} /> : null}
       {shown("range") ? (
-        <ToolbarIcon src={rangeIcon} tip="区间统计/放大" selected={klineRangeMode()} onPress={() => toggleRangeSelect()} />
+        <ToolbarIcon src={rangeIcon} tip="区间统计/放大" selected={hyper() ? hyper()!.range() : klineRangeMode()} onPress={() => chartAction("range", () => toggleRangeSelect())} />
       ) : null}
       <DrawToolbarIcons />
       <Menu
@@ -268,7 +296,7 @@ export function KlineToolbar(props: {
           class="h-6 flex-row items-center bg-[#f0f0f0] pr-4 hover:bg-[#d6e6f2] active:bg-[#bcd8ec]"
           accessibilityLabel="画线工具箱"
           onSelect={() => {
-            props.onChart();
+            if (!hyper()) props.onChart();
             klineChartToolsOpen.set(true);
           }}
         >
@@ -305,11 +333,11 @@ export function KlineToolbar(props: {
         ))}
       </Menu>
       {customOpen()
-        ? customPeriods.map((period) => (
+        ? (hyper() ? ["2小时", "3小时", "4小时"] : customPeriods).map((period) => (
             <ToolbarGlyph
               label={period}
               tip={period}
-              selected={klineHistoryPeriod() === period}
+              selected={hyper() ? periodOn(period) : klineHistoryPeriod() === period}
               onPress={() => openPeriod(period)}
             />
           ))

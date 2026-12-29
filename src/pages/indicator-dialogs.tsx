@@ -27,6 +27,8 @@ import { MA_ALGORITHMS } from "./kline-paint";
 import { indicatorParams, maAlgorithm } from "../menus/state";
 import { klineHistoryPeriod } from "../store";
 import { setNotice } from "./trade-store";
+import { activeHyperToolbar } from "./hyperliquid-toolbar";
+import { hyperMainStudies, hyperStudyTarget, hyperSubStudies } from "./hyperliquid-indicators";
 
 const OWN_CATEGORY = "自编";
 const categories = () => [
@@ -122,6 +124,7 @@ export function openCommonIndex(category: string) {
 
 /** Studies on the chart on screen. */
 function chartStudies(): string[] {
+  if (activeHyperToolbar()) return [...hyperMainStudies(), ...hyperSubStudies()];
   if (klineHistoryPeriod() === "Tick") return [tickMainStudy(), tickSubStudy()].filter((name) => name !== "CLOSE");
   return [...klineMainOverlays(), ...klineSubPanes()];
 }
@@ -1008,7 +1011,7 @@ let overlayChanged = false;
 
 function OverlayDialog() {
   const treeCategories = categories();
-  const overlays = () => ["K线", ...klineMainOverlays().map((name) => (name === "均线" ? "MA组合" : name))];
+  const overlays = () => ["K线", ...(activeHyperToolbar() ? hyperMainStudies() : klineMainOverlays()).map((name) => (name === "均线" ? "MA组合" : name))];
   const pickedEntry = () => {
     const name = overlayPick();
     return name ? libraryEntry(name) : undefined;
@@ -1039,7 +1042,12 @@ function OverlayDialog() {
     const entry = pickedEntry();
     if (!entry) return;
     keepParams();
-    const pane = entry.property === 1 ? "main" : Math.max(0, klineSubPanes().length - 1);
+    const target = hyperStudyTarget();
+    const pane = entry.property === 1
+      ? "main"
+      : activeHyperToolbar()
+        ? (typeof target === "number" ? target : 1)
+        : Math.max(0, klineSubPanes().length - 1);
     void applyChartStudy(entry.name, pane);
   };
   const removeChosen = () => {

@@ -1,0 +1,130 @@
+[
+  {
+    "channel": "activeSpotAssetCtx",
+    "data": {
+      "coin": "@142",
+      "ctx": {
+        "prevDayPx": "49746.0",
+        "dayNtlVlm": "29179682.7177600004",
+        "markPx": "48238.0",
+        "midPx": "48238.5",
+        "circulatingSupply": "20999999.9965192899",
+        "coin": "@142",
+        "totalSupply": "20999999.9965193123",
+        "dayBaseVlm": "593.45339"
+      }
+    }
+  },
+  {
+    "channel": "activeSpotAssetCtx",
+    "data": {
+      "coin": "@142",
+      "ctx": {
+        "prevDayPx": "49746.0",
+        "dayNtlVlm": "29179682.7177600004",
+        "markPx": "48239.0",
+        "midPx": "48240.5",
+        "circulatingSupply": "20999999.9965192899",
+        "coin": "@142",
+        "totalSupply": "20999999.9965193123",
+        "dayBaseVlm": "593.45339"
+      }
+    }
+  },
+  {
+    "channel": "activeSpotAssetCtx",
+    "data": {
+      "coin": "@142",
+      "ctx": {
+        "prevDayPx": "49746.0",
+        "dayNtlVlm": "29179682.7177600004",
+        "markPx": "48239.0",
+        "midPx": "48239.5",
+        "circulatingSupply": "20999999.9965192899",
+        "coin": "@142",
+        "totalSupply": "20999999.9965193123",
+        "dayBaseVlm": "593.45339"
+      }
+    }
+  },
+  {
+    "channel": "activeSpotAssetCtx",
+    "data": {
+      "coin": "@142",
+      "ctx": {
+        "prevDayPx": "49746.0",
+        "dayNtlVlm": "29179682.7177600004",
+        "markPx": "48240.0",
+        "midPx": "48242.0",
+        "circulatingSupply": "20999999.9965192899",
+        "coin": "@142",
+        "totalSupply": "20999999.9965193123",
+        "dayBaseVlm": "593.45339"
+      }
+    }
+  },
+  {
+    "channel": "activeSpotAssetCtx",
+    "data": {
+      "coin": "@142",
+      "ctx": {
+        "prevDayPx": "49746.0",
+        "dayNtlVlm": "29179682.7177600004",
+        "markPx": "48244.0",
+        "midPx": "48247.0",
+        "circulatingSupply": "20999999.9965192899",
+        "coin": "@142",
+        "totalSupply": "20999999.9965193123",
+        "dayBaseVlm": "593.45339"
+      }
+    }
+  },
+  {
+    "channel": "activeSpotAssetCtx",
+    "data": {
+      "coin": "@142",
+      "ctx": {
+        "prevDayPx": "49746.0",
+        "dayNtlVlm": "29179682.7177600004",
+        "markPx": "48249.0",
+        "midPx": "48249.5",
+        "circulatingSupply": "20999999.9965192899",
+        "coin": "@142",
+        "totalSupply": "20999999.9965193123",
+        "dayBaseVlm": "593.45339"
+      }
+    }
+  },
+  {
+    "channel": "activeSpotAssetCtx",
+    "data": {
+      "coin": "@142",
+      "ctx": {
+        "prevDayPx": "49746.0",
+        "dayNtlVlm": "29179682.7177600004",
+        "markPx": "48253.0",
+        "midPx": "48254.0",
+        "circulatingSupply": "20999999.9965192899",
+        "coin": "@142",
+        "totalSupply": "20999999.9965193123",
+        "dayBaseVlm": "593.45339"
+      }
+    }
+  },
+  {
+    "channel": "activeSpotAssetCtx",
+    "data": {
+      "coin": "@142",
+      "ctx": {
+        "prevDayPx": "49746.0",
+        "dayNtlVlm": "29179682.7177600004",
+        "markPx": "48256.0",
+        "midPx": "48256.5",
+        "circulatingSupply": "20999999.9965192899",
+        "coin": "@142",
+        "totalSupply": "20999999.9965193123",
+        "dayBaseVlm": "593.45339"
+      }
+    }
+  }
+]

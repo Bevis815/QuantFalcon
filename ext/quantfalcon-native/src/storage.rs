@@ -61,7 +61,7 @@ fn configured_dir() -> Option<PathBuf> {
     nsh_core::data_dir()
 }
 
-fn db_path(dir: &Path) -> PathBuf {
+pub(crate) fn db_path(dir: &Path) -> PathBuf {
     dir.join(DB_NAME)
 }
 

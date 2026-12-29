@@ -15,7 +15,7 @@ import {
 } from "../store";
 import { klineChartPage, PERIOD_CODE_PERIODS } from "./kline-chart-state";
 import { formulaCommonIndexes, libraryEntry, replaceChartStudy } from "./kline-studies";
-import { showBottomTab } from "./quote-workbench";
+import { currentQuoteTitle, showBottomTab, showHyperliquidContract } from "./quote-workbench";
 
 export const WIZARD_MAX_RESULTS = 20;
 export const WIZARD_VISIBLE_ROWS = 11;
@@ -42,6 +42,7 @@ export type WizardItem = {
   period?: string;
   study?: string;
   page?: string;
+  hyperliquid?: string;
 };
 
 export const WIZARD_COMMANDS: { code: string; name: string; tab: string }[] = [
@@ -107,17 +108,113 @@ function buildCandidates(query: string): WizardItem[] {
   ];
 }
 
+type HyperContract = { symbol: string; name: string; marketType?: string };
+const hyperCatalog = signal<HyperContract[]>([]);
+let hyperLoading = false;
+
+function onHyperliquid(): boolean {
+  return currentWorkspace() === "quotes" && currentQuoteTitle() === "Hyperliquid";
+}
+
+async function loadHyperCatalog() {
+  if (hyperLoading) return;
+  hyperLoading = true;
+  try {
+    for (let attempt = 0; attempt < 20 && wizardOpen(); attempt++) {
+      const result = JSON.parse(await Core.hyperliquid("catalog", JSON.stringify({ discover: true })));
+      const rows: HyperContract[] = Array.isArray(result?.rows) ? result.rows : [];
+      const previous = hyperCatalog();
+      if (previous.length !== rows.length || previous.some((row, i) => row.symbol !== rows[i].symbol || row.name !== rows[i].name)) {
+        const selectedIndex = wizardPick();
+        const selected = selectedIndex > 0 ? wizardCandidates()[selectedIndex] : undefined;
+        hyperCatalog.set(rows);
+        cachedQuery = "";
+        if (selected) {
+          const next = wizardCandidates().findIndex((item) =>
+            item.code === selected.code && item.market === selected.market &&
+            item.symbol === selected.symbol && item.hyperliquid === selected.hyperliquid &&
+            item.name === selected.name);
+          wizardPick.set(next >= 0 ? next : 0);
+          keepPickVisible(next >= 0 ? next : 0);
+        }
+      }
+      if (result?.initialized && !result?.marketsPending) break;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  } catch {
+    // Existing markets remain searchable if Hyperliquid is unavailable.
+  } finally {
+    hyperLoading = false;
+  }
+}
+
+function hyperCandidates(query: string): WizardItem[] {
+  if (!query) return [];
+  const marketQuery = query === "hl" || (query.length >= 3 && "hyperliquid".startsWith(query));
+  return hyperCatalog()
+    .flatMap((contract) => {
+      const code = contract.symbol.toLowerCase();
+      const name = contract.name.toLowerCase();
+      const pos = code.indexOf(query);
+      let tier = -1;
+      if (code === query) tier = 0;
+      else if (pos === 0) tier = 1;
+      else if (pos > 0) tier = 2;
+      else if (name.includes(query)) tier = 3;
+      else if (marketQuery) tier = 4;
+      if (tier < 0) return [];
+      const item: WizardItem = {
+        code: contract.symbol,
+        name: contract.marketType === "spot" ? `${contract.name} 现货`
+          : contract.marketType === "hip3" ? `${contract.name} HIP-3`
+          : contract.name && contract.name !== contract.symbol ? contract.name : `${contract.symbol} 永续`,
+        market: "Hyperliquid",
+        symbol: "",
+        isMain: false,
+        hyperliquid: contract.symbol,
+      };
+      return [{ item, tier }];
+    })
+    .sort((a, b) => a.tier - b.tier || a.item.code.length - b.item.code.length || a.item.code.localeCompare(b.item.code))
+    .slice(0, WIZARD_MAX_RESULTS)
+    .map((match) => match.item);
+}
+
+function mergeHyperCandidates(base: WizardItem[], query: string, preferHyper: boolean): WizardItem[] {
+  const hyper = hyperCandidates(query);
+  if (!hyper.length) return base;
+  if (preferHyper) return [...hyper, ...base];
+
+  // Keep Hyperliquid matches visible even when existing markets fill the result list.
+  const exact = hyper.filter((item) => item.code.toLowerCase() === query);
+  const rest = hyper.slice(exact.length);
+  let at = 0;
+  while (at < base.length) {
+    const item = base[at];
+    if (item.tab && (item.code === query || item.name === query)) at++;
+    else if (item.period) at++;
+    else if (item.code.toLowerCase() === query) at++;
+    else break;
+  }
+  const shown = [...exact, ...rest.slice(0, Math.max(0, 3 - exact.length))];
+  return [...base.slice(0, at), ...shown, ...base.slice(at), ...hyper.slice(shown.length)];
+}
+
 /** Matches for the typed query, cached per query and page. */
 export function wizardCandidates(): WizardItem[] {
   const query = wizardQuery().trim().toLowerCase();
-  const key = `${currentWorkspace()}|${query}`;
+  const preferHyper = onHyperliquid();
+  hyperCatalog();
+  const key = `${currentWorkspace()}|${preferHyper}|${query}`;
   if (key === cachedQuery) return cachedList;
   cachedQuery = key;
+  let base: WizardItem[] = [];
   try {
-    cachedList = buildCandidates(query);
+    base = buildCandidates(query);
   } catch {
-    cachedList = [];
+    base = [];
   }
+  cachedList = mergeHyperCandidates(base, query, preferHyper);
   return cachedList;
 }
 
@@ -151,9 +248,11 @@ function setWizardQuery(text: string) {
 export function wizardType(ch: string) {
   if (locked() || inputFocused) return;
   const next = (wizardOpen() ? wizardQuery() : "") + ch.toLowerCase();
-  if (!wizardOpen()) session++;
+  const opening = !wizardOpen();
+  if (opening) session++;
   wizardOpen.set(true);
   setWizardQuery(next);
+  if (opening) void loadHyperCatalog();
 }
 
 /** The letters typed before the input had the focus went past the input method. While it takes Chinese they are
@@ -230,6 +329,10 @@ export function wizardAccept() {
   const item = list[wizardPick()] ?? list[0];
   wizardClose();
   if (!item) return;
+  if (item.hyperliquid) {
+    showHyperliquidContract(item.hyperliquid, hyperCatalog().find((c) => c.symbol === item.hyperliquid)?.name ?? item.hyperliquid);
+    return;
+  }
   if (item.tab) {
     showBottomTab(item.tab);
     return;
@@ -378,7 +481,7 @@ export function KeyboardWizard() {
       {wizardOpen() ? (
         <View
           class="border border-[#646464] bg-[#ededed]"
-          style={{ width: 273 }}
+          style={{ width: 300 }}
           accessibilityLabel="键盘精灵"
           ref={(view: ViewRef | null) => { popupView = view; }}
           onTouchStartCapture={() => { insidePointer = true; insidePresses++; }}

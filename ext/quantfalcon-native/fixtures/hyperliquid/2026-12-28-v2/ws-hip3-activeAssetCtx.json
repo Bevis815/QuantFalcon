@@ -1,0 +1,170 @@
+[
+  {
+    "channel": "activeAssetCtx",
+    "data": {
+      "coin": "xyz:XYZ100",
+      "ctx": {
+        "funding": "-0.0000385324",
+        "openInterest": "26596.502",
+        "prevDayPx": "27905.0",
+        "dayNtlVlm": "231167775.3546999693",
+        "premium": "-0.0008826602",
+        "oraclePx": "27757.0",
+        "markPx": "27733.0",
+        "midPx": "27732.5",
+        "impactPxs": [
+          "27732.0",
+          "27733.0"
+        ],
+        "dayBaseVlm": "8306.8072"
+      }
+    }
+  },
+  {
+    "channel": "activeAssetCtx",
+    "data": {
+      "coin": "xyz:XYZ100",
+      "ctx": {
+        "funding": "-0.0000385324",
+        "openInterest": "26596.502",
+        "prevDayPx": "27905.0",
+        "dayNtlVlm": "231167775.3546999693",
+        "premium": "-0.0008826602",
+        "oraclePx": "27757.0",
+        "markPx": "27733.0",
+        "midPx": "27732.5",
+        "impactPxs": [
+          "27732.0",
+          "27733.0"
+        ],
+        "dayBaseVlm": "8306.8072"
+      }
+    }
+  },
+  {
+    "channel": "activeAssetCtx",
+    "data": {
+      "coin": "xyz:XYZ100",
+      "ctx": {
+        "funding": "-0.0000385171",
+        "openInterest": "26596.502",
+        "prevDayPx": "27905.0",
+        "dayNtlVlm": "231167775.3546999693",
+        "premium": "-0.0008826602",
+        "oraclePx": "27757.0",
+        "markPx": "27732.0",
+        "midPx": "27732.5",
+        "impactPxs": [
+          "27732.0",
+          "27733.0"
+        ],
+        "dayBaseVlm": "8306.8072"
+      }
+    }
+  },
+  {
+    "channel": "activeAssetCtx",
+    "data": {
+      "coin": "xyz:XYZ100",
+      "ctx": {
+        "funding": "-0.0000385171",
+        "openInterest": "26596.502",
+        "prevDayPx": "27905.0",
+        "dayNtlVlm": "231167775.3546999693",
+        "premium": "-0.0008826602",
+        "oraclePx": "27757.0",
+        "markPx": "27732.0",
+        "midPx": "27732.5",
+        "impactPxs": [
+          "27732.0",
+          "27733.0"
+        ],
+        "dayBaseVlm": "8306.8072"
+      }
+    }
+  },
+  {
+    "channel": "activeAssetCtx",
+    "data": {
+      "coin": "xyz:XYZ100",
+      "ctx": {
+        "funding": "-0.0000385171",
+        "openInterest": "26596.502",
+        "prevDayPx": "27905.0",
+        "dayNtlVlm": "231167775.3546999693",
+        "premium": "-0.0008678892",
+        "oraclePx": "27757.0",
+        "markPx": "27732.0",
+        "midPx": "27732.5",
+        "impactPxs": [
+          "27732.0",
+          "27733.82"
+        ],
+        "dayBaseVlm": "8306.8072"
+      }
+    }
+  },
+  {
+    "channel": "activeAssetCtx",
+    "data": {
+      "coin": "xyz:XYZ100",
+      "ctx": {
+        "funding": "-0.0000385171",
+        "openInterest": "26596.502",
+        "prevDayPx": "27905.0",
+        "dayNtlVlm": "231167775.3546999693",
+        "premium": "-0.0008678892",
+        "oraclePx": "27757.0",
+        "markPx": "27732.0",
+        "midPx": "27732.5",
+        "impactPxs": [
+          "27732.0",
+          "27733.82"
+        ],
+        "dayBaseVlm": "8306.8072"
+      }
+    }
+  },
+  {
+    "channel": "activeAssetCtx",
+    "data": {
+      "coin": "xyz:XYZ100",
+      "ctx": {
+        "funding": "-0.0000385171",
+        "openInterest": "26596.502",
+        "prevDayPx": "27905.0",
+        "dayNtlVlm": "231167775.3546999693",
+        "premium": "-0.000867709",
+        "oraclePx": "27757.0",
+        "markPx": "27732.0",
+        "midPx": "27732.5",
+        "impactPxs": [
+          "27732.0",
+          "27733.83"
+        ],
+        "dayBaseVlm": "8306.8072"
+      }
+    }
+  },
+  {
+    "channel": "activeAssetCtx",
+    "data": {
+      "coin": "xyz:XYZ100",
+      "ctx": {
+        "funding": "-0.0000384684",
+        "openInterest": "26596.5764",
+        "prevDayPx": "27905.0",
+        "dayNtlVlm": "231187329.6981999576",
+        "premium": "-0.0008079043",
+        "oraclePx": "27757.0",
+        "markPx": "27732.0",
+        "midPx": "27734.5",
+        "impactPxs": [
+          "27734.0",
+          "27735.15"
+        ],
+        "dayBaseVlm": "8307.5127"
+      }
+    }
+  }
+]

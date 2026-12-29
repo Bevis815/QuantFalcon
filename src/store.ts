@@ -246,7 +246,13 @@ export const conditionSideDraft = () => conditionSide();
 export const conditionCompareDraft = () => conditionCompare();
 
 export function setWorkspace(next: Workspace) {
+  const before = drawingSymbol();
+  const wasHyper = hyperDrawingTarget() !== null && workspace() === "quotes";
   workspace.set(next);
+  const isHyper = hyperDrawingTarget() !== null && next === "quotes";
+  if (wasHyper || isHyper) {
+    syncDrawingTarget(before);
+  }
 }
 
 export function setSection(next: string) {
@@ -1171,21 +1177,50 @@ export function panChart(direction: "left" | "right") {
   }
 }
 
+const hyperDrawingTarget = signal<string | null>(null);
+let drawingLoadSequence = 0;
+
 function drawingSymbol() {
-  return klineSymbol();
+  const target = hyperDrawingTarget();
+  return target !== null && workspace() === "quotes" ? target : klineSymbol();
+}
+
+export function setHyperDrawingTarget(target: string | null) {
+  const before = drawingSymbol();
+  hyperDrawingTarget.set(target);
+  syncDrawingTarget(before);
+}
+
+function syncDrawingTarget(before: string) {
+  const next = drawingSymbol();
+  if (before === next) return;
+  batch(() => {
+    drawings.set([]);
+    selectedDrawingId.set(null);
+    drawingPreview.set(null);
+    cancelDrawing();
+    drawTool.set("选择");
+    rangeMode.set(false);
+    rangeStart.set(null);
+  });
+  void reloadDrawings();
 }
 
 async function reloadDrawings() {
   const symbol = drawingSymbol();
+  const sequence = ++drawingLoadSequence;
   if (!symbol) {
     drawings.set([]);
     return;
   }
   try {
-    drawings.set(await Core.listDrawings(symbol));
+    const loaded = await Core.listDrawings(symbol);
+    if (sequence === drawingLoadSequence && symbol === drawingSymbol()) drawings.set(loaded);
   } catch (error) {
-    drawings.set([]);
-    historyNote.set(String(error));
+    if (sequence === drawingLoadSequence && symbol === drawingSymbol()) {
+      drawings.set([]);
+      historyNote.set(String(error));
+    }
   }
 }
 

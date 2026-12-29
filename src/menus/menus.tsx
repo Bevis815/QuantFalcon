@@ -237,6 +237,7 @@ export const boardItems: TopMenuEntry[] = [
   { label: "期货行业分类", items: industries },
   { label: "期权合约", onSelect: () => showQuoteBoard("期权") },
   { label: "外盘期货", items: abroad },
+  { label: "Hyperliquid", onSelect: () => showQuoteBoard("Hyperliquid") },
   { label: "商品指数", items: () => [{ label: "QuantFalcon_CCI 中国商品指数 CCI", onSelect: () => openContract(localSetting("VALUE_2")) }] },
   { label: "场外OTC", items: () => [board("外币汇率 FX", "场外OTC", "外汇"), board("伦敦金 LDJ", "场外OTC", "伦敦金"), board("上海黄金交易所", "场外OTC", "上海黄金交易所")] },
   { label: "海外股票市场", items: () => [board("全球股票指数 INDEX", "股票", "全球股票指数"), board("香港股票 GG", "股票", "香港股票"), board("美国股票", "股票", "美国股票")] },

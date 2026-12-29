@@ -29,6 +29,7 @@ import {
   klineDrawPropsId,
 } from "./kline-chart-state";
 import { setNotice } from "./trade-store";
+import { activeHyperToolbar } from "./hyperliquid-toolbar";
 
 const TOOL_OF: Record<string, DrawTool | "action" | "symbol"> = {
   趋势线: "趋势线",
@@ -113,7 +114,9 @@ function pickCell(name: string) {
     return;
   }
   if (!mapped || mapped === "action") return;
-  if (klineHistoryPeriod() === "分时" || klineHistoryPeriod() === "Tick") {
+  const hyper = activeHyperToolbar();
+  const period = hyper ? (hyper.interval() === "timeshare" ? "分时" : hyper.interval()) : klineHistoryPeriod();
+  if (period === "分时" || period === "Tick") {
     setNotice("请先切换到K线周期再画线。");
     return;
   }
@@ -443,7 +446,7 @@ function DrawPropsBody(props: { drawing: ReturnType<typeof klineDrawings>[number
     return true;
   };
   return (
-    <LightFrame title={`画线属性 - ${klineHistoryPeriod()}`} width={380} height={280} left={320} top={120} onClose={close}>
+    <LightFrame title={`画线属性 - ${activeHyperToolbar()?.interval() ?? klineHistoryPeriod()}`} width={380} height={280} left={320} top={120} onClose={close}>
       <View class="flex-1 px-3 pb-3">
         <View class="flex-row">
           {(["颜色", "参数"] as const).map((name) => (
@@ -496,13 +499,15 @@ export function DrawManagerDialog() {
   if (!klineDrawManagerOpen()) return null;
   const rows = () => klineDrawings();
   const contractName = () => {
+    const hyper = activeHyperToolbar();
+    if (hyper) return `${hyper.symbol()} (Hyperliquid)`;
     try {
       return Core.lookupContract(klineSymbol()).name || klineSymbol();
     } catch {
       return klineSymbol();
     }
   };
-  const title = () => `画线管理 [${contractName()} - ${klineHistoryPeriod()}]`;
+  const title = () => `画线管理 [${contractName()} - ${activeHyperToolbar()?.interval() ?? klineHistoryPeriod()}]`;
   const anchorText = (drawing: ReturnType<typeof klineDrawings>[number]) => {
     if (drawing.kind === "hline") return `${drawing.price}`;
     return `${drawing.timeUnix} / ${drawing.price}`;
@@ -529,8 +534,8 @@ export function DrawManagerDialog() {
               onPress={() => selectDrawing(drawing.id)}
             >
               <Text class="px-1 py-0.5 text-xs text-black" style={{ width: 50 }}>{String(index + 1)}</Text>
-              <Text class="px-1 py-0.5 text-xs text-black" style={{ width: 90 }}>{klineSymbol().toUpperCase()}</Text>
-              <Text class="px-1 py-0.5 text-xs text-black" style={{ width: 70 }}>{klineHistoryPeriod()}</Text>
+              <Text class="px-1 py-0.5 text-xs text-black" style={{ width: 90 }}>{activeHyperToolbar()?.symbol() ?? klineSymbol().toUpperCase()}</Text>
+              <Text class="px-1 py-0.5 text-xs text-black" style={{ width: 70 }}>{activeHyperToolbar()?.interval() ?? klineHistoryPeriod()}</Text>
               <Text class="px-1 py-0.5 text-xs text-black" style={{ width: 110 }}>{(drawing.label || drawing.kind).split(" ")[0]}</Text>
               <Text class="px-1 py-0.5 text-xs text-black" style={{ width: 260 }}>{anchorText(drawing)}</Text>
             </View>

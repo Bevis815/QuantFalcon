@@ -15,6 +15,8 @@ import { optionSeries, optionVixSymbol, preferredSeries, syntheticSymbol } from 
 import { Input } from "../ui/input";
 import { options, quoteColumnLayouts } from "../menus/state";
 import { QuantFalconMarketPanel } from "./quantfalcon-market-panel";
+import { HyperliquidWorkbench } from "./hyperliquid-workbench";
+import { requestHyperliquidContract } from "./hyperliquid-navigation";
 import { quoteDate, quoteNumbers, quoteText, quoteTradeUnit, type QuoteCell } from "./quote-display";
 import {
   OPTION_METRICS,
@@ -350,6 +352,8 @@ function blankUnusedCells(cells: Record<string, QuoteCell>, row: { openInterest:
 let boardScrollKey = "";
 
 const quoteCategory = signal("首页");
+const hyperliquidOpen = signal(false);
+const hyperliquidDetailOpen = signal(false);
 const quotePage = signal("行业板块");
 /** The own list 首页 comes back to. */
 let ownList = "主力合约";
@@ -378,6 +382,7 @@ function optionBoardOpen() {
 }
 
 export function currentQuoteTitle() {
+  if (hyperliquidOpen()) return "Hyperliquid";
   if (optionBoardOpen()) {
     return optionChainPage(quotePage()) ? "期权链" : quotePage() || "期权";
   }
@@ -440,13 +445,17 @@ function TabRow(props: { children: JSX.Element }) {
 function VerticalTab(props: { label: string; selected: boolean; onPress: () => void }) {
   return (
     <View
-      class={`items-center py-1.5 transition-colors duration-100 hover:bg-[#30343b] active:bg-[#454b55] ${props.selected ? "bg-background" : "bg-sidebar"}`}
+      class={`h-9 shrink-0 flex-row items-center border-l-2 transition-colors duration-100 hover:bg-[#2b2e33] active:bg-[#383d45] ${props.selected ? "border-[#d8d800] bg-[#2a2a2a]" : "border-transparent bg-transparent"}`}
+      style={{ cursor: "pointer" }}
       accessibilityLabel={props.label}
       onPress={props.onPress}
     >
-      {(language() === "zh-CN" ? props.label.split("") : [tr(props.label)]).map((char) => (
-        <Text style={{ fontSize: 12, lineHeight: 14 }} class={props.selected ? "text-accent-foreground" : "text-sidebar-foreground"}>{char}</Text>
-      ))}
+      <Text
+        style={{ fontSize: 13, lineHeight: 18, numberOfLines: 1, fontWeight: props.selected ? "600" : "400" }}
+        class={`px-3 ${props.selected ? "text-accent-foreground" : "text-[#b8b8b8]"}`}
+      >
+        {props.label}
+      </Text>
     </View>
   );
 }
@@ -667,7 +676,7 @@ function localWarnings(): PriceWarnDto[] {
 type BoardView = { category: string; page: string; group: string; tab: string; bottom: string };
 
 export function quoteView(): BoardView {
-  return { category: quoteCategory(), page: quotePage(), group: stockGroup(), tab: industryTab(), bottom: bottomTab() };
+  return { category: hyperliquidOpen() ? "Hyperliquid" : quoteCategory(), page: quotePage(), group: stockGroup(), tab: industryTab(), bottom: bottomTab() };
 }
 
 export function restoreQuoteView(view: BoardView) {
@@ -677,6 +686,7 @@ export function restoreQuoteView(view: BoardView) {
 
 /** Shows one of the lists below the board: 自选, 主力合约, 期权主力合约… */
 export function showBottomTab(tab: string) {
+  hyperliquidOpen.set(false);
   if (tab === "期权主力合约") {
     optionMetric.set("涨幅");
     optionSortKey.set("全部");
@@ -740,8 +750,20 @@ function applyOptions(cells: Record<string, QuoteCell>, row: { symbol: string; l
   return cells;
 }
 
+export function showHyperliquidContract(symbol: string, name: string) {
+  requestHyperliquidContract(symbol, name);
+  hyperliquidDetailOpen.set(true);
+  showQuoteBoard("Hyperliquid");
+}
+
 /** Switches the 行情 workspace to a category, page, tab and stock group (used by the shell 板块 menu). */
 export function showQuoteBoard(category: string, page?: string, tab?: string, group?: string) {
+  if (category === "Hyperliquid") {
+    hyperliquidOpen.set(true);
+    setWorkspace("quotes");
+    return;
+  }
+  hyperliquidOpen.set(false);
   // 首页 only holds the own lists; the board it once showed is the one of 期货.
   if (category === "首页") category = "期货";
   quoteCategory.set(category);
@@ -1282,17 +1304,26 @@ export function QuoteWorkbench() {
 
   return (
     <View class="min-h-0 flex-1 flex-row bg-background">
-      {options.get().sideBar ? (
-      <View class={`${language() === "zh-CN" ? "w-6" : "w-14"} shrink-0 border-r border-border bg-sidebar`}>
-        {sideTabs.map((tab) => (
-          <VerticalTab
-            label={tab.label}
-            selected={tab.label === quoteCategory()}
-            onPress={() => (tab.label === "首页" ? showBottomTab(ownList) : showQuoteBoard(tab.label))}
-          />
-        ))}
-      </View>
+      {options.get().sideBar && !(hyperliquidOpen() && hyperliquidDetailOpen()) ? (
+      <Scroll class="w-[108px] shrink-0 border-r border-border bg-[#141414]" scrollbar={false}>
+        <View class="gap-1 py-2">
+          {sideTabs.map((tab) => (
+            <View class="shrink-0">
+              {tab.label === "外盘" ? <View class="mx-3 my-1.5 h-px bg-border" /> : null}
+              <VerticalTab
+                label={tab.label}
+                selected={!hyperliquidOpen() && tab.label === quoteCategory()}
+                onPress={() => (tab.label === "首页" ? showBottomTab(ownList) : showQuoteBoard(tab.label))}
+              />
+            </View>
+          ))}
+          <View class="mx-3 my-1.5 h-px shrink-0 bg-border" />
+          <VerticalTab label="Hyperliquid" selected={hyperliquidOpen()} onPress={() => showQuoteBoard("Hyperliquid")} />
+        </View>
+      </Scroll>
       ) : null}
+      <If when={hyperliquidOpen()}><HyperliquidWorkbench onDetailChange={(open) => hyperliquidDetailOpen.set(open)} /></If>
+      <If when={!hyperliquidOpen()}>
       <View class="min-h-0 min-w-0 flex-1">
         <View class="min-h-0 flex-1 overflow-hidden" onLayout={(event) => {
           const size = event.bounds.size;
@@ -1655,6 +1686,7 @@ export function QuoteWorkbench() {
           </TabRow>
         ) : null}
       </View>
+      </If>
     </View>
   );
 }

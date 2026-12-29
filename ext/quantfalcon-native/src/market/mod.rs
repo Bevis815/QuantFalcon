@@ -25,6 +25,8 @@ pub mod minute_segment;
 pub mod minute_parser;
 pub mod minute_repository;
 pub mod trading_session;
+pub mod events;
+pub mod hyperliquid;
 
 #[cfg(test)]
 use crate::error::CoreError;

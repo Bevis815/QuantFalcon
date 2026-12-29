@@ -1,0 +1,65 @@
+[
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "pac"
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "l2",
+        "c": "BTC",
+        "s": null,
+        "m": null
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "bbo",
+        "coin": "BTC"
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "trades",
+        "coin": "BTC"
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "candle",
+        "interval": "1m",
+        "coin": "BTC"
+      }
+    }
+  },
+  {
+    "channel": "subscriptionResponse",
+    "data": {
+      "method": "subscribe",
+      "subscription": {
+        "type": "candle",
+        "interval": "1d",
+        "coin": "BTC"
+      }
+    }
+  }
+]

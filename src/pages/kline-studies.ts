@@ -13,6 +13,10 @@ import { klineChartStyle, klineMainOverlays, klineSubPanes, setKlineSubPane, tog
 import { setChartOverlay, setChartStudy, type ChartOverlay, type ChartStudy } from "../store";
 import { indicatorParams } from "../menus/state";
 import { setNotice } from "./trade-store";
+import { activeHyperToolbar } from "./hyperliquid-toolbar";
+import {
+  hyperMainStudies, hyperStudyRevision, hyperStudyTarget, removeHyperStudy, setHyperStudy,
+} from "./hyperliquid-indicators";
 
 const MAIN_BUILTIN: Record<string, ChartOverlay | "K线"> = {
   K线图: "K线",
@@ -277,7 +281,23 @@ function applyTickStudy(name: string, pane: "main" | number) {
   (pane === "main" ? tickMainStudy : tickSubStudy).set(study);
 }
 
+function applyHyperStudy(name: string, pane: "main" | number, replace: boolean) {
+  if (!canLoadStudy(name)) return;
+  const style = chartStyleOf(name);
+  if (style) {
+    klineChartStyle.set(style);
+    if (name === "只显示K线") hyperMainStudies.set([]);
+    return;
+  }
+  const target = pane === "main" ? "main" : pane <= 0 ? 0 : 1;
+  const entry = libraryEntry(name);
+  const builtin = Boolean(MAIN_BUILTIN[name] || SUB_BUILTIN[name]);
+  setHyperStudy(builtin ? name : entry?.name ?? name, target, replace);
+  hyperStudyRevision.set(hyperStudyRevision() + 1);
+}
+
 export async function replaceChartStudy(name: string, pane: "main" | number) {
+  if (activeHyperToolbar()) return applyHyperStudy(name, pane, true);
   if (klineHistoryPeriod() === "Tick") return applyTickStudy(name, pane);
   if (!canLoadStudy(name)) return;
   if (pane === "main" && !chartStyleOf(name)) {
@@ -287,7 +307,8 @@ export async function replaceChartStudy(name: string, pane: "main" | number) {
   await applyChartStudy(name, pane);
 }
 
-export async function applyChartStudy(name: string, pane: "main" | number = klineStudyTarget()) {
+export async function applyChartStudy(name: string, pane: "main" | number = activeHyperToolbar() ? hyperStudyTarget() : klineStudyTarget()) {
+  if (activeHyperToolbar()) return applyHyperStudy(name, pane, false);
   if (klineHistoryPeriod() === "Tick") return applyTickStudy(name, pane);
   const style = chartStyleOf(name);
   if (style) {
@@ -345,6 +366,10 @@ export async function applyChartStudy(name: string, pane: "main" | number = klin
 }
 
 export function removeChartStudy(name: string, pane: "main" | number) {
+  if (activeHyperToolbar()) {
+    removeHyperStudy(name, pane);
+    return;
+  }
   if (pane === "main") {
     const overlay = name === "MA" || name === "MA组合" ? "均线" : name;
     klineMainOverlays.set(klineMainOverlays().filter((item) => item !== overlay && item !== name));
@@ -362,6 +387,10 @@ export function removeChartStudy(name: string, pane: "main" | number) {
 
 export async function applyFormulaParams(name: string, params: FormulaParamDto[]) {
   indicatorParams.set({ ...formulaParamOverrides(), [name]: params });
+  if (activeHyperToolbar()) {
+    hyperStudyRevision.set(hyperStudyRevision() + 1);
+    return;
+  }
   // The chart works out MA组合 by itself, and the Tick chart runs again with the new parameters.
   if (klineHistoryPeriod() === "Tick" || (name === "MA组合" && klineMainOverlays().includes("均线"))) return;
   const onMain = klineMainOverlays().includes(name);
