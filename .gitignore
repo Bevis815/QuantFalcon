@@ -31,3 +31,6 @@ __pycache__/
 /QUANTFALCON_功能核查与后续计划书.md
 /testdata/
 /tools/historical_dat_validate.py
+
+# Makefile packaging output
+/dist
