@@ -190,6 +190,9 @@ fn generate_local_values() {
                     if dir.join("sys").is_dir() && dir.join("WHData").is_dir() {{
                         return dir.to_string_lossy().into_owned();
                     }}
+                    if let Some(unpacked) = crate::data_pack::materialize(dir) {{
+                        return unpacked;
+                    }}
                 }}
             }}
             FALLBACK_HOME.to_owned()

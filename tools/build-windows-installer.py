@@ -2,14 +2,19 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Builds dist/QuantFalcon-setup.exe: a self-contained Windows installer.
 
-The installer ships the QuantFalcon app together with the local QuantFalcon
-data directory (configuration, saved login files, code tables, history, ...),
-placed at <install dir>/data. The native core resolves its data home from that
-folder, so a fresh machine gets live login and local history without setup.
+The installer ships the QuantFalcon app together with an encrypted payload
+(data.qfdat) of the local QuantFalcon data directory (configuration, saved
+login files, code tables, history, ...) beside the executable. On first start
+the native core unpacks it into a per-user folder, so a fresh machine gets
+live login and local history without setup and the install directory holds no
+plain data files.
 
 Usage:
     python tools/build-windows-installer.py [--data-source PATH]
         [--out-dir .nsh/installer-build] [--dist-dir dist] [--iscc PATH]
+
+The data source defaults to ext/quantfalcon-native/private/data in the repository (gitignored); pass
+--data-source or set QUANTFALCON_DATA_SOURCE to use another directory.
 """
 
 import argparse
@@ -20,25 +25,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-APP = "QuantFalcon"
-DEFAULT_DATA_SOURCE = r"D:\wh6通用版"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from installer_payload import PAYLOAD_NAME, build_payload
 
-ROOT_FILES = (
-    "wenhua.ini",
-    "NewsServer.ini",
-    "Option.ini",
-    "TASServer.ini",
-    "DeltaMethod.ini",
-    "config.ini",
-    "PassWord.ini",
-    "LoginType.ini",
-    "newsclass.ini",
-    "newslink.json",
-    "ADNewsClass.json",
-    "GlobalCom.dll",
-    "mytrader_whsp.exe",
-)
-DATA_DIRS = ("page", "sys", "WHData", "Data")
+APP = "QuantFalcon"
+LOCAL_DATA_SOURCE = Path("ext") / "quantfalcon-native" / "private" / "data"
+FALLBACK_DATA_SOURCE = Path(r"D:\wh6通用版")
 
 
 def find_iscc(hint: str) -> Path:
@@ -77,44 +69,30 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def stage_data(data_source: Path, app_dir: Path) -> Path:
-    data_dir = app_dir / "data"
-    if data_dir.exists():
-        shutil.rmtree(data_dir)
-    data_dir.mkdir(parents=True)
-
-    for name in ROOT_FILES:
-        src = data_source / name
-        if not src.is_file():
-            raise SystemExit(f"Missing required data file: {src}")
-        shutil.copy2(src, data_dir / name)
-
-    for src in data_source.glob("*.dat"):
-        if src.is_file():
-            shutil.copy2(src, data_dir / src.name)
-
-    sync_source = data_source / "syncfile"
-    if sync_source.is_dir():
-        sync_dir = data_dir / "syncfile"
-        sync_dir.mkdir()
-        for src in sync_source.glob("*Weight.dat"):
-            if src.is_file():
-                shutil.copy2(src, sync_dir / src.name)
-
-    for name in DATA_DIRS:
-        src = data_source / name
-        if not src.is_dir():
-            raise SystemExit(f"Missing required data directory: {src}")
-        shutil.copytree(src, data_dir / name)
-    return data_dir
+def resolve_data_source(raw: str, root: Path) -> Path:
+    hint = raw or os.environ.get("QUANTFALCON_DATA_SOURCE", "")
+    if hint:
+        path = Path(hint).expanduser()
+        if not path.is_dir():
+            raise SystemExit(f"QuantFalcon data directory not found: {path}")
+        return path.resolve()
+    local = root / LOCAL_DATA_SOURCE
+    if local.is_dir():
+        return local.resolve()
+    if FALLBACK_DATA_SOURCE.is_dir():
+        return FALLBACK_DATA_SOURCE.resolve()
+    raise SystemExit(
+        f"QuantFalcon data directory not found: expected {local}. "
+        "Copy the QuantFalcon data files there, or pass --data-source / set QUANTFALCON_DATA_SOURCE."
+    )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
         "--data-source",
-        default=os.environ.get("QUANTFALCON_DATA_SOURCE") or DEFAULT_DATA_SOURCE,
-        help=f"local QuantFalcon data directory (default: {DEFAULT_DATA_SOURCE})",
+        default="",
+        help="local QuantFalcon data directory (default: ext/quantfalcon-native/private/data, then D:\\wh6通用版; or $QUANTFALCON_DATA_SOURCE)",
     )
     parser.add_argument("--out-dir", default=r".nsh\installer-build", help="nsh package / staging directory")
     parser.add_argument("--dist-dir", default="dist", help="directory that receives QuantFalcon-setup.exe")
@@ -124,13 +102,7 @@ def main() -> int:
     root = Path(__file__).resolve().parent.parent
     os.chdir(root)
 
-    data_source = Path(args.data_source)
-    if not data_source.is_dir():
-        raise SystemExit(
-            f"QuantFalcon data directory not found: {data_source} "
-            "(set --data-source or QUANTFALCON_DATA_SOURCE)."
-        )
-    data_source = data_source.resolve()
+    data_source = resolve_data_source(args.data_source, root)
     iscc = find_iscc(args.iscc)
     nsh = find_nsh()
 
@@ -150,8 +122,12 @@ def main() -> int:
     if not iss_path.is_file():
         raise SystemExit(f"Installer script not generated: {iss_path}")
 
-    print(f"[2/4] Stage data from {data_source} -> {app_dir / 'data'}", flush=True)
-    stage_data(data_source, app_dir)
+    print(f"[2/4] Encrypt data payload from {data_source} -> {app_dir / PAYLOAD_NAME}", flush=True)
+    plain_data = app_dir / "data"
+    if plain_data.exists():
+        shutil.rmtree(plain_data)
+    file_count, plain_bytes = build_payload(data_source, app_dir / PAYLOAD_NAME)
+    print(f"      {file_count} files, {plain_bytes / (1024 * 1024):.1f} MB plain", flush=True)
 
     print(f"[3/4] Compile installer with {iscc}", flush=True)
     result = subprocess.run([str(iscc), "/Q", str(iss_path)])

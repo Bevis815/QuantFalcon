@@ -30,6 +30,7 @@ mod screener;
 mod tick_book;
 mod configuration;
 mod contract;
+mod data_pack;
 mod error;
 mod expire;
 mod formula;

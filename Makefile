@@ -77,8 +77,8 @@ help:
 	  '  make package-macos         macOS .app, ad-hoc signed zip (macOS host)' \
 	  '  make package-macos-dmg     macOS .dmg (macOS host)' \
 	  '  make package-windows       Windows x86_64 .exe/.zip (zig cross build, any host)' \
-	  '  make installer-windows     Windows setup exe with bundled local data (needs Inno Setup 6)' \
-	  '  make installer-macos       macOS dmg with bundled local data (macOS host, QUANTFALCON_DATA_SOURCE)' \
+	  '  make installer-windows     Windows setup exe with bundled data (ext/quantfalcon-native/private/data, Inno Setup 6)' \
+	  '  make installer-macos       macOS dmg with bundled data (ext/quantfalcon-native/private/data, macOS host)' \
 	  '  make package-linux         Linux x86_64 .tar.gz (zig cross build off Linux)' \
 	  '  make package-linux-deb     Linux .deb besides .tar.gz (same runner as above)' \
 	  '  make cross-windows         Alias of package-windows (Zig cross build)' \
