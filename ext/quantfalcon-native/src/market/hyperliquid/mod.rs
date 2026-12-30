@@ -453,6 +453,8 @@ fn view_action(e: &Engine, q: &Value, t: i64) -> Res<Value> {
                     s.enqueue_due(Job::DexInfo(key.dex.clone()), false, markets::METADATA_TTL);
                     // Collateral token names come from spot token metadata.
                     s.enable_market("spot");
+                } else if key.market_type == "perp" {
+                    s.enable_market("spot");
                 } else if key.market_type == "spot" {
                     let token = s
                         .markets

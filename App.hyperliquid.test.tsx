@@ -15,6 +15,8 @@ test("Hyperliquid shows public perpetual quotes, details and local watchlist", a
   if (app.count("进入主界面") > 0) await app.press("进入主界面");
   await app.waitFor("主力合约");
   await app.press("label:Hyperliquid");
+  await app.waitFor("label:Hyperliquid 永续合约", { timeout: 30000 });
+  await app.press("label:Hyperliquid 永续合约");
   await app.waitFor("label:查看 Hyperliquid BTC", { timeout: 30000 });
   await app.waitFor("实时行情", { timeout: 30000 });
 
@@ -88,9 +90,14 @@ test("Hyperliquid shows public perpetual quotes, details and local watchlist", a
   expect(app.count("label:Hyperliquid合约详情 >> label:价格预警")).toBe(0);
   expect(app.count("label:Hyperliquid合约详情 >> label:返回列表")).toBe(0);
   await app.press("label:Hyperliquid合约详情 >> label:合约资料");
+  await app.waitFor("合约基本信息", { timeout: 30000 });
   await app.waitFor("最大杠杆", { timeout: 30000 });
   await app.waitFor("数量精度", { timeout: 30000 });
-  await app.waitFor("预言机价", { timeout: 30000 });
+  await app.waitFor("预言机价格", { timeout: 30000 });
+  await app.waitFor("最新成交价", { timeout: 30000 });
+  await app.waitFor("标记价格", { timeout: 30000 });
+  await app.waitFor("保证金等级", { timeout: 30000 });
+  await app.waitFor("保存名称", { timeout: 10000 });
   await shot(app, "perp-info");
 
   await app.press("label:Hyperliquid合约详情 >> label:K线图");
@@ -98,6 +105,22 @@ test("Hyperliquid shows public perpetual quotes, details and local watchlist", a
   await app.waitFor("加入自选");
   await app.press("label:行情");
   await app.waitFor("Hyperliquid 自选列表为空");
+
+  await app.press("label:Hyperliquid");
+  await app.press("label:Hyperliquid 永续合约");
+  await app.waitFor("label:查看 Hyperliquid BTC", { timeout: 30000 });
+  await app.type("label:搜索Hyperliquid合约", "AVAX");
+  await app.waitUntil(() => app.count("label:Hyperliquid代码 AVAX") > 0, { timeout: 30000 });
+  await app.rightClick("label:Hyperliquid代码 AVAX");
+  await app.chooseMenuItem("查看K线图");
+  await app.waitFor("AVAX · Hyperliquid 永续合约");
+  await app.press("label:Hyperliquid合约详情 >> label:合约资料");
+  await app.waitFor("AVAX", { timeout: 30000 });
+  await app.waitFor("最大杠杆", { timeout: 30000 });
+  await app.waitFor("保证金档位", { timeout: 30000 });
+  await shot(app, "avax-info");
+  await app.press("label:行情");
+  await app.clear("label:搜索Hyperliquid合约");
 
   await app.press("label:Hyperliquid HIP-3 合约");
   await app.waitFor("label:Hyperliquid筛选 DEX", { timeout: 30000 });
@@ -127,5 +150,6 @@ test("Hyperliquid shows public perpetual quotes, details and local watchlist", a
   await app.press("label:外盘");
   expect(app.count("label:Hyperliquid行情")).toBe(0);
   await app.press("label:Hyperliquid");
+  await app.press("label:Hyperliquid 永续合约");
   await app.waitFor("label:查看 Hyperliquid BTC", { timeout: 30000 });
-}, 180000);
+}, 240000);

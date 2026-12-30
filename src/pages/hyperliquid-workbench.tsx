@@ -778,16 +778,19 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                   ))}
                 </View>
               ) : lowerTab() === "合约资料" ? (
-                <View class="gap-1 p-2">
+                <View class="gap-2 p-2">
                   <HyperMarketInfo detail={detail} />
-                  <View class="w-96 max-w-full flex-row items-center gap-2">
-                    <Input value={displayName()} placeholder="自定义显示名称" accessibilityLabel="Hyperliquid显示名称" onChange={(v) => displayName.set(v)} />
-                    <Button label="保存名称" size="sm" onPress={() => {
-                      const names = { ...(data()?.displayNames ?? {}) };
-                      if (displayName().trim()) names[selected()] = displayName().trim();
-                      else delete names[selected()];
-                      void act("setting", { key: "displayNames", value: names });
-                    }} />
+                  <View class="gap-1">
+                    <Text class="text-xs text-[#d8d800]">自定义显示名称</Text>
+                    <View class="w-96 max-w-full flex-row items-center gap-2">
+                      <Input value={displayName()} placeholder="自定义显示名称" accessibilityLabel="Hyperliquid显示名称" onChange={(v) => displayName.set(v)} />
+                      <Button label="保存名称" size="sm" onPress={() => {
+                        const names = { ...(data()?.displayNames ?? {}) };
+                        if (displayName().trim()) names[selected()] = displayName().trim();
+                        else delete names[selected()];
+                        void act("setting", { key: "displayNames", value: names });
+                      }} />
+                    </View>
                   </View>
                 </View>
               ) : null}

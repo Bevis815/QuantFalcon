@@ -764,6 +764,44 @@ pub fn detail(s: &State, cfg: &Config, coin: &str, interval: &str, t: i64) -> Re
         "marginTable":margin,"collateralToken":market_meta["collateralToken"],
         "loading":loading
     });
+    if ins.key.market_type != "spot" {
+        let ctx = s.contexts.get(coin);
+        let mark = ctx.and_then(|c| c.get("markPx"));
+        let oracle = ctx.and_then(|c| c.get("oraclePx"));
+        result["impactPxs"] = ctx
+            .map(|c| c.json()["impactPxs"].clone())
+            .unwrap_or(Value::Null);
+        result["markOracleDiff"] = ds(sub(mark, oracle));
+        result["markOracleDiffPct"] = ds(change_pct(mark, oracle));
+        result["exchangeMidPx"] = result["quote"]["midPx"].clone();
+        result["bookMidPx"] = s
+            .books
+            .get(coin)
+            .filter(|b| matches!(b.state.as_str(), "Snapshot" | "Synced" | "RestSnapshot"))
+            .and_then(|b| {
+                let bid = b.bids.first()?.price;
+                let ask = b.asks.first()?.price;
+                Some(ds(add(bid, ask).and_then(|sum| sum.checked_div(Decimal::from(2)))))
+            })
+            .unwrap_or(Value::Null);
+        let received = ctx.map(|c| c.received).unwrap_or(0);
+        let source = ctx.map(|c| c.source.as_str()).unwrap_or("");
+        result["infoUpdatedAtMs"] = if received > 0 {
+            json!(received)
+        } else {
+            Value::Null
+        };
+        result["infoQuality"] = quality(s, t, received, ctx.and_then(|c| c.exchange_time), source);
+        if ins.key.market_type == "perp" {
+            result["collateralName"] = json!(
+                market_meta["collateralToken"]
+                    .as_u64()
+                    .and_then(|n| u32::try_from(n).ok())
+                    .and_then(|n| s.markets.tokens.get(&n))
+                    .map(|token| token.name.clone())
+            );
+        }
+    }
     if ins.key.market_type != "perp" {
         if let Some(b) = s.books.get(coin) {
             let mut full = b.json(20);

@@ -893,3 +893,170 @@ fn live_mainnet_stream_and_reconnect() {
     e.flush().unwrap();
     assert!(!e.db().candles("BTC", "5m", i64::MAX, 10).unwrap().is_empty());
 }
+
+fn universe_index(name: &str) -> usize {
+    fixture("rest-metaAndAssetCtxs")[0]["universe"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|u| u["name"] == name)
+        .unwrap()
+}
+
+#[test]
+fn contract_info_meta_and_contexts_align_for_btc_and_avax() {
+    let meta = fixture("rest-meta");
+    let parsed = parse_meta(&meta, CAPTURED).unwrap();
+    let btc = parsed.iter().find(|i| i.key.symbol == "BTC").unwrap();
+    let avax = parsed.iter().find(|i| i.key.symbol == "AVAX").unwrap();
+    assert_eq!(btc.sz_decimals, 5);
+    assert_eq!(btc.max_leverage, Some(40));
+    assert_eq!(btc.margin_table_id, Some(56));
+    assert_eq!(avax.sz_decimals, 2);
+    assert_eq!(avax.max_leverage, Some(10));
+    assert_eq!(avax.margin_table_id, Some(52));
+    assert_eq!(meta["collateralToken"], 0);
+
+    let payload = fixture("rest-metaAndAssetCtxs");
+    let s = market();
+    let cfg = Config::load();
+    for coin in ["BTC", "AVAX"] {
+        let i = universe_index(coin);
+        let ctx = &payload[1][i];
+        assert_eq!(s.contexts[coin].raw["markPx"], ctx["markPx"]);
+        assert_eq!(s.contexts[coin].raw["oraclePx"], ctx["oraclePx"]);
+        assert_eq!(s.contexts[coin].raw["funding"], ctx["funding"]);
+        let detail = view::detail(&s, &cfg, coin, "15m", CAPTURED).unwrap();
+        assert_eq!(detail["quote"]["markPx"], ds(get(ctx, "markPx")));
+        assert_eq!(detail["quote"]["oraclePx"], ds(get(ctx, "oraclePx")));
+        assert_eq!(detail["quote"]["midPx"], ds(get(ctx, "midPx")));
+        assert_eq!(detail["quote"]["fundingRaw"], ctx["funding"]);
+        assert_eq!(detail["quote"]["openInterest"], ds(get(ctx, "openInterest")));
+        assert_eq!(detail["quote"]["dayNtlVlm"], ds(get(ctx, "dayNtlVlm")));
+        assert_eq!(detail["quote"]["prevDayPx"], ds(get(ctx, "prevDayPx")));
+        assert_eq!(detail["impactPxs"], s.contexts[coin].json()["impactPxs"]);
+        assert_eq!(detail["exchangeMidPx"], ds(get(ctx, "midPx")));
+        assert!(detail["quote"]["lastTrade"].is_null());
+        assert_eq!(detail["quote"]["priceBasis"], "markPx");
+        assert_eq!(detail["quote"]["last"], ds(get(ctx, "markPx")));
+        let table_id = payload[0]["universe"][i]["marginTableId"].as_u64().unwrap();
+        let table = payload[0]["marginTables"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row[0].as_u64() == Some(table_id))
+            .unwrap()[1]
+            .clone();
+        assert_eq!(detail["marginTable"], table);
+        assert_eq!(detail["collateralToken"], 0);
+    }
+    let avax_detail = view::detail(&s, &cfg, "AVAX", "15m", CAPTURED).unwrap();
+    assert_eq!(avax_detail["instrument"]["maxLeverage"], 10);
+    assert_eq!(
+        avax_detail["marginTable"]["marginTiers"][0]["maxLeverage"],
+        10
+    );
+    assert_eq!(
+        avax_detail["marginTable"]["marginTiers"][1]["lowerBound"],
+        "20000000.0"
+    );
+    let btc_detail = view::detail(&s, &cfg, "BTC", "15m", CAPTURED).unwrap();
+    assert_eq!(btc_detail["instrument"]["maxLeverage"], 40);
+    assert_eq!(
+        btc_detail["marginTable"]["marginTiers"][0]["maxLeverage"],
+        40
+    );
+}
+
+#[test]
+fn contract_info_keeps_last_trade_distinct_from_mark() {
+    let mut s = market();
+    let cfg = Config::load();
+    let rest = fixture("rest-recentTrades");
+    s.add_trades("BTC", &rest, "recentTrades", false).unwrap();
+    let last = s.trades["BTC"].last().unwrap().price;
+    let detail = view::detail(&s, &cfg, "BTC", "15m", CAPTURED).unwrap();
+    assert_eq!(detail["quote"]["lastTrade"], ds(Some(last)));
+    assert_eq!(detail["quote"]["markPx"], ds(s.contexts["BTC"].get("markPx")));
+    assert_eq!(detail["quote"]["last"], detail["quote"]["markPx"]);
+    assert_eq!(detail["quote"]["priceBasis"], "markPx");
+    assert!(detail["quote"]["lastTradeTime"].is_number());
+}
+
+#[test]
+fn contract_info_missing_fields_stay_null() {
+    let mut s = market();
+    let cfg = Config::load();
+    s.contexts.get_mut("BTC").unwrap().merge(
+        &json!({"markPx":null,"oraclePx":null,"midPx":null,"funding":null,"openInterest":null,"impactPxs":null}),
+        CAPTURED + 1,
+        "test",
+        false,
+    ).unwrap();
+    let detail = view::detail(&s, &cfg, "BTC", "15m", CAPTURED + 1).unwrap();
+    for key in ["markPx", "oraclePx", "midPx", "openInterest", "oiNotional", "change", "changePct"] {
+        assert!(detail["quote"][key].is_null(), "{key}");
+    }
+    assert!(detail["quote"]["fundingRaw"].is_null());
+    assert!(detail["impactPxs"].is_null());
+    assert!(detail["markOracleDiff"].is_null());
+    assert!(detail["quote"]["lastTrade"].is_null());
+}
+
+#[test]
+fn contract_info_active_asset_ctx_updates_main_perp_funding() {
+    let mut s = market();
+    let cfg = Config::load();
+    let before = s.contexts["BTC"].get("funding");
+    s.handle_ws(
+        &json!({
+            "channel":"activeAssetCtx",
+            "data":{"coin":"BTC","ctx":{
+                "funding":"0.0002","openInterest":s.contexts["BTC"].raw["openInterest"],
+                "markPx":s.contexts["BTC"].raw["markPx"],"oraclePx":s.contexts["BTC"].raw["oraclePx"],
+                "midPx":s.contexts["BTC"].raw["midPx"],"prevDayPx":s.contexts["BTC"].raw["prevDayPx"],
+                "dayNtlVlm":s.contexts["BTC"].raw["dayNtlVlm"],"premium":s.contexts["BTC"].raw["premium"]
+            }}
+        }),
+        CAPTURED + 5,
+        false,
+    )
+    .unwrap();
+    assert_ne!(s.contexts["BTC"].get("funding"), before);
+    assert_eq!(s.contexts["BTC"].raw["funding"], "0.0002");
+    let detail = view::detail(&s, &cfg, "BTC", "15m", CAPTURED + 5).unwrap();
+    assert_eq!(detail["quote"]["fundingRaw"], "0.0002");
+    assert_eq!(detail["infoUpdatedAtMs"], CAPTURED + 5);
+}
+
+#[test]
+fn contract_info_detail_subscribes_trades_and_active_asset_ctx() {
+    let e = memory_engine();
+    open(&e, "info", "BTC", "15m");
+    {
+        let s = e.lock();
+        assert!(s.subs.has("trades", "BTC", None));
+        assert!(s.subs.has("activeAssetCtx", "BTC", None));
+        assert!(s.subs.has("l2", "BTC", None));
+    }
+    open(&e, "info", "AVAX", "15m");
+    let s = e.lock();
+    assert!(s.subs.has("trades", "AVAX", None));
+    assert!(s.subs.has("activeAssetCtx", "AVAX", None));
+    assert!(!s.subs.has("activeAssetCtx", "BTC", None));
+    assert!(!s.subs.has("trades", "BTC", None));
+}
+
+#[test]
+fn contract_info_display_name_setting_is_preserved() {
+    let e = memory_engine();
+    dispatch(
+        &e,
+        "setting",
+        &json!({"key":"displayNames","value":{"BTC":"自定义BTC"}}),
+    )
+    .unwrap();
+    let v = open(&e, "info", "BTC", "15m");
+    assert_eq!(v["detail"]["quote"]["name"], "自定义BTC");
+    assert_eq!(v["displayNames"]["BTC"], "自定义BTC");
+}

@@ -522,7 +522,8 @@ impl State {
             }
             "activeAssetCtx" | "activeSpotAssetCtx" => {
                 let coin = text(d, "coin")?;
-                if self.markets.instruments.contains_key(coin) {
+                if self.known(coin).is_ok() {
+                    // Main perps and HIP-3/spot share this stream. normalize is a no-op for main perps.
                     let v = super::markets::normalize(&d["ctx"], self.is_spot(coin))?;
                     let mut c = self.contexts.get(coin).cloned().unwrap_or_default();
                     c.merge(&v, t, channel, false)?;
@@ -779,6 +780,9 @@ impl State {
                 list.push(json!({"type":"trades","coin":coin}));
                 if self.markets.instruments.contains_key(coin) {
                     list.push(json!({"type":"bbo","coin":coin}));
+                }
+                if !self.is_spot(coin) {
+                    list.push(json!({"type":"activeAssetCtx","coin":coin}));
                 }
                 let wire = wire_interval(interval);
                 list.push(json!({"type":"candle","coin":coin,"interval":wire}));
