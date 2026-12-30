@@ -478,6 +478,15 @@ pub struct FormulaLineDto {
     pub segments: Vec<f64>,
 }
 
+/// A formula's lines and the bars they were worked out on.
+#[derive(Debug, Clone, PartialEq, JsObject)]
+pub struct FormulaRunDto {
+    /// Time of each bar. `values` and bar numbers in `segments` count along these.
+    pub times: Vec<i64>,
+    /// One line per statement, in the order of the source.
+    pub lines: Vec<FormulaLineDto>,
+}
+
 /// Common indicators for one formula category.
 #[derive(Debug, Clone, PartialEq, JsObject)]
 pub struct FormulaCommonIndexDto {
@@ -2659,26 +2668,26 @@ impl Core {
         symbol: String,
         period: String,
         source: String,
-    ) -> Result<Vec<FormulaLineDto>, error::CoreError> {
+    ) -> Result<FormulaRunDto, error::CoreError> {
         let dir = data_dir();
         blocking(move || {
             storage::bind_runtime_dir(dir);
             let parsed = kline::parse_period(&period)?;
             let bars = kline::cached_history(&symbol, parsed)?;
             let lines = formula::execute_on_bars_period(&source, &bars, parsed, &symbol)?;
-            Ok(lines.into_iter().map(formula_line_dto).collect())
+            Ok(formula_run_dto(&bars, lines, false))
         })
         .await
         .map_err(|_| error::CoreError::storage("formula task failed"))?
     }
 
-    /// Runs a formula after binding parameter values.
+    /// Runs a formula after binding parameter values. Lines the chart has no use for come without values.
     pub async fn run_formula_params(
         symbol: String,
         period: String,
         source: String,
         params: Vec<FormulaParamDto>,
-    ) -> Result<Vec<FormulaLineDto>, error::CoreError> {
+    ) -> Result<FormulaRunDto, error::CoreError> {
         let dir = data_dir();
         blocking(move || {
             storage::bind_runtime_dir(dir);
@@ -2689,7 +2698,7 @@ impl Core {
                 .map(|param| (param.name, param.default))
                 .collect();
             let lines = formula::execute_on_bars_params(&source, &bars, parsed, &symbol, &bound)?;
-            Ok(lines.into_iter().map(formula_line_dto).collect())
+            Ok(formula_run_dto(&bars, lines, true))
         })
         .await
         .map_err(|_| error::CoreError::storage("formula task failed"))?
@@ -2719,7 +2728,7 @@ impl Core {
             let bound: Vec<(String, f64)> = params.into_iter().map(|param| (param.name, param.default)).collect();
             let books = tick_book::books_for(&symbol, &bars);
             let lines = formula::execute_on_ticks(&source, &bars, &symbol, &bound, books)?;
-            Ok(lines.into_iter().map(formula_line_dto).collect())
+            Ok(formula_run_dto(&bars, lines, true).lines)
         })
         .await
         .map_err(|_| error::CoreError::storage("formula task failed"))?
@@ -4756,6 +4765,31 @@ fn formula_detail_dto(entry: formula_library::FormulaEntry) -> FormulaLibraryDet
         encrypted: entry.encrypted,
         property: entry.property,
     }
+}
+
+/// `drawn_only` empties the lines that neither draw, sound nor show a value. They keep their
+/// place, since the default colour of a line follows from it.
+fn formula_run_dto(bars: &[kline::Bar], lines: Vec<formula::FormulaLine>, drawn_only: bool) -> FormulaRunDto {
+    let lines = lines
+        .into_iter()
+        .map(|mut line| {
+            if line.texts.iter().all(Option::is_none) {
+                line.texts = Vec::new();
+            }
+            let used = line.output
+                || !line.texts.is_empty()
+                || !line.segments.is_empty()
+                || !line.colors.is_empty()
+                || line.style.starts_with("SOUND:");
+            if drawn_only && !used {
+                line.values = Vec::new();
+                line.stick_from = Vec::new();
+                line.stick_to = Vec::new();
+            }
+            formula_line_dto(line)
+        })
+        .collect();
+    FormulaRunDto { times: bars.iter().map(|bar| bar.time_unix).collect(), lines }
 }
 
 fn formula_line_dto(line: formula::FormulaLine) -> FormulaLineDto {

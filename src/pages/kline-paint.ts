@@ -583,8 +583,15 @@ export function paintFormulas(
         paintText(cx, line.style === "CROSSDOT" ? "×" : "·", xOf(index), yOf(value), color, "center");
       });
     }
-    for (const segment of view.segments) {
-      strokeSegment(cx, color, width, xOf(segment.x1), yOf(segment.y1), xOf(segment.x2), yOf(segment.y2));
+    if (view.segments.length > 0) {
+      cx.strokeStyle = color;
+      cx.lineWidth = width;
+      cx.beginPath();
+      for (const segment of view.segments) {
+        cx.moveTo(xOf(segment.x1), yOf(segment.y1));
+        cx.lineTo(xOf(segment.x2), yOf(segment.y2));
+      }
+      cx.stroke();
     }
     view.texts.forEach((text, index) => {
       const value = values[index];

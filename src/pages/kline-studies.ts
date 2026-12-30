@@ -7,6 +7,7 @@ import {
   type FormulaLibraryEntryDto,
   type FormulaLineDto,
   type FormulaParamDto,
+  type FormulaRunDto,
   type LiveTickDto,
 } from "quantfalcon-native";
 import { klineAllBars, klineHistoryPeriod, klineSymbol } from "../store";
@@ -46,7 +47,7 @@ let cachedCommon: FormulaCommonIndexDto[] | null = null;
 let cachedGroups: string[] | null = null;
 /** Counts changes of the library, so open lists of its groups and formulas follow them. */
 const libraryRevision = signal(0);
-export const klineFormulaByName = signal<Record<string, FormulaLineDto[]>>({});
+export const klineFormulaByName = signal<Record<string, FormulaRunDto>>({});
 export const klineStudyTarget = signal<"main" | number>("main");
 export const klineStudyTargetPinned = signal(false);
 export const formulaParamOverrides = (): Record<string, FormulaParamDto[]> => indicatorParams.get();
@@ -153,9 +154,8 @@ export function boundParams(detail: FormulaLibraryDetailDto): FormulaParamDto[] 
 const soundedBars = new Map<string, number>();
 
 /** `条件,SOUND('A')`: plays once when the condition starts to hold on the newest bar. A chart just opened stays silent. */
-function playFormulaSounds(chart: string, name: string, lines: FormulaLineDto[]) {
-  const bars = klineAllBars();
-  const newest = bars[bars.length - 1]?.timeUnix ?? 0;
+function playFormulaSounds(chart: string, name: string, { times, lines }: FormulaRunDto) {
+  const newest = times[times.length - 1] ?? 0;
   lines.forEach((line, index) => {
     if (!line.style.startsWith("SOUND:")) return;
     const key = `${chart}|${name}|${index}`;
@@ -188,16 +188,19 @@ async function cacheFormula(name: string): Promise<boolean> {
   }
   const detail = Core.formulaLibraryEntry(entry.category, entry.file);
   const period = klineHistoryPeriod();
-  const lines = await Core.runFormulaParams(symbol, period, detail.code, boundParams(detail));
+  const run = await Core.runFormulaParams(symbol, period, detail.code, boundParams(detail));
   // The chart moved on while the formula ran; its own reload brings the right lines.
   if (symbol !== klineSymbol() || period !== klineHistoryPeriod()) return false;
-  playFormulaSounds(`${symbol}|${period}`, entry.name, lines);
-  klineFormulaByName.set({ ...klineFormulaByName(), [entry.name]: lines });
+  playFormulaSounds(`${symbol}|${period}`, entry.name, run);
+  klineFormulaByName.set({ ...klineFormulaByName(), [entry.name]: run });
   return true;
 }
 
 let reloading = false;
 let reloadAgain = false;
+/** When the last run ended and how long it took. */
+let reloadedAt = 0;
+let reloadCost = 0;
 
 /** Runs the applied formulas over the bars on screen. A call during a run starts one more run after it. */
 export async function reloadAppliedFormulas() {
@@ -209,11 +212,47 @@ export async function reloadAppliedFormulas() {
   try {
     do {
       reloadAgain = false;
+      const began = Date.now();
       await runAppliedFormulas();
+      reloadedAt = Date.now();
+      reloadCost = reloadedAt - began;
     } while (reloadAgain);
   } finally {
     reloading = false;
   }
+}
+
+let followed: unknown[] = [];
+
+/**
+ * Body of an effect that keeps the applied formulas up to the chart. Other bars, formulas or
+ * parameters run them at once. While only the newest bar moves they run once a second, and less
+ * often when a run takes long, so that quotes do not keep the chart busy.
+ */
+export function followChartFormulas(): (() => void) | void {
+  const bars = klineAllBars();
+  const now = [
+    klineSymbol(), klineHistoryPeriod(), bars.length, bars[0]?.timeUnix,
+    klineMainOverlays(), klineSubPanes(), formulaParamOverrides(), libraryRevision(),
+  ];
+  const moved = now.some((value, index) => value !== followed[index]);
+  followed = now;
+  if (!klineSymbol() || !klineHistoryPeriod() || bars.length === 0) return;
+  if (moved) {
+    untracked(() => void reloadAppliedFormulas());
+    return;
+  }
+  // A run under way counts as not due: asking now would start the next one right behind it.
+  const due = () => (reloading ? 1000 : Math.max(0, reloadedAt + Math.max(1000, reloadCost * 3) - Date.now()));
+  let timer: ReturnType<typeof setTimeout>;
+  const arm = () => {
+    timer = setTimeout(() => {
+      if (due() > 0) arm();
+      else void reloadAppliedFormulas();
+    }, due());
+  };
+  arm();
+  return () => clearTimeout(timer);
 }
 
 async function runAppliedFormulas() {
@@ -423,11 +462,18 @@ export async function applyFormulaParams(name: string, params: FormulaParamDto[]
   else await cacheFormula(name);
 }
 
-export function overlayFormulaLines(): FormulaLineDto[] {
+const NO_RUN: FormulaRunDto = { times: [], lines: [] };
+
+/** The runs of the formulas on the main pane, in the order they were added. */
+export function overlayFormulaRuns(): FormulaRunDto[] {
   const cache = klineFormulaByName();
   return klineMainOverlays().flatMap((name) => cache[name] ?? []);
 }
 
+export function paneFormulaRun(name: string): FormulaRunDto {
+  return klineFormulaByName()[name] ?? NO_RUN;
+}
+
 export function paneFormulaLines(name: string): FormulaLineDto[] {
-  return klineFormulaByName()[name] ?? [];
+  return paneFormulaRun(name).lines;
 }

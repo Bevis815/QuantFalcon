@@ -7,7 +7,7 @@ import {
   type ContractLookupDto,
   type DepthLevelDto,
   type DrawingDto,
-  type FormulaLineDto,
+  type FormulaRunDto,
   type HistoryBarDto,
   type LiveTickDto,
   type HistoricalTimeshareDto,
@@ -176,7 +176,7 @@ const marketIdCount = signal(Core.marketIds().length);
 const breedUnitCount = signal(Core.breedUnits().length);
 const formulaSource = signal("MA5 := MA(CLOSE, 5);");
 const formulaNote = signal("公式只在已读取的本地K线上计算。");
-const formulaLines = signal<FormulaLineDto[]>([]);
+const formulaRun = signal<FormulaRunDto>({ times: [], lines: [] });
 const toolsNote = signal("导入导出只处理本地自选 JSON。资讯正文仍未接入，分类表可从 newsclass.ini 读取。");
 const newsClassRows = signal<string[]>([]);
 const settlementNote = signal("尚未选择结算单。");
@@ -238,7 +238,7 @@ export const marketIdsLoaded = () => marketIdCount();
 export const breedUnitsLoaded = () => breedUnitCount();
 export const formulaDraft = () => formulaSource();
 export const formulaStatus = () => formulaNote();
-export const formulaResults = () => formulaLines();
+export const formulaResults = () => formulaRun();
 export const toolsStatus = () => toolsNote();
 export const localConditionRows = () => conditionRows();
 export const conditionPriceDraft = () => conditionPrice();
@@ -2065,17 +2065,17 @@ export async function runLocalFormula() {
   const symbol = klineSymbol() || activeSymbol();
   if (!symbol) {
     formulaNote.set("自选为空，公式没有本地K线可算。");
-    formulaLines.set([]);
+    formulaRun.set({ times: [], lines: [] });
     return;
   }
   try {
     await Core.loadHistory(symbol, historyPeriod());
-    const lines = await Core.runFormula(symbol, historyPeriod(), formulaSource());
-    formulaLines.set(lines);
-    const summary = lines.map((line) => `${line.name}=${line.last}`).join("，");
+    const run = await Core.runFormula(symbol, historyPeriod(), formulaSource());
+    formulaRun.set(run);
+    const summary = run.lines.map((line) => `${line.name}=${line.last}`).join("，");
     formulaNote.set(`${symbol} ${historyPeriod()} 本地公式结果：${summary}`);
   } catch (error) {
-    formulaLines.set([]);
+    formulaRun.set({ times: [], lines: [] });
     formulaNote.set(String(error));
   }
 }

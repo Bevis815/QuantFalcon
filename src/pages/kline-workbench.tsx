@@ -58,7 +58,7 @@ import {
 } from "./kline-drawbar";
 import { latestSwingLevels, swingLabels } from "./kline-swing";
 import {
-  maPeriods, commonFormulasOf, klineStudyTarget, klineStudyTargetPinned, libraryEntry, overlayFormulaLines, paneFormulaLines, pinStudyTarget, reloadAppliedFormulas, replaceChartStudy, userStudies } from "./kline-studies";
+  maPeriods, commonFormulasOf, klineStudyTarget, klineStudyTargetPinned, followChartFormulas, libraryEntry, overlayFormulaRuns, paneFormulaLines, paneFormulaRun, pinStudyTarget, replaceChartStudy, userStudies } from "./kline-studies";
 import {
   axisText,
   CHART,
@@ -93,6 +93,7 @@ import {
   type FormulaView,
   type PaneFrame,
 } from "./kline-paint";
+import { formulaViews, formulaWindow } from "./formula-window";
 import { TimeshareChart } from "./timeshare-chart";
 import {
   chartTitleText,
@@ -1205,16 +1206,6 @@ function markText(item: { kind: string; text: string; label: string }) {
   return item.text || item.label;
 }
 
-function formulaWindowTexts(line: FormulaLineDto, bars: HistoryBarDto[]) {
-  const all = klineAllBars();
-  const end = Math.min(Math.max(klineWindowEnd(), bars.length), all.length);
-  const start = Math.max(0, end - bars.length);
-  const source = line.texts ?? [];
-  if (source.length === all.length) return source.slice(start, end);
-  if (source.length > bars.length) return source.slice(source.length - bars.length);
-  return source;
-}
-
 function axisMarks(bars: HistoryBarDto[]) {
   if (bars.length === 0) return [];
   const marks: { label: string; index: number }[] = [];
@@ -1353,10 +1344,10 @@ function builtinTitle(lines: BuiltinLine[]): TitlePart[] {
 
 function formulaTitle(name: string): TitlePart[] {
   const bars = klineChartBars();
-  const hover = hoverVisibleIndex(bars.length);
-  const lines = paneFormulaLines(name);
+  const { times, lines } = paneFormulaRun(name);
+  const row = formulaWindow(times, bars.slice(hoverVisibleIndex(bars.length)).slice(0, 1)).rows[0] ?? -1;
   return formulaTitleLines(lines).map((line) => {
-    const value = formulaWindowValues(line, bars)[hover];
+    const value = line.values[row];
     return {
       text: `${line.name} ${value != null && Number.isFinite(value) ? value.toFixed(studyDecimals()) : "----"}`,
       color: formulaLineColor(line, lines.indexOf(line)),
@@ -1605,6 +1596,17 @@ function horizontalLineNodes(bars: HistoryBarDto[]) {
     ));
 }
 
+/** The main pane's formulas on the bars on screen. */
+const overlayViews = computed(() => {
+  const bars = klineChartBars();
+  let order = 0;
+  return overlayFormulaRuns().flatMap((run) => {
+    const views = formulaViews(run, bars, order);
+    order += run.lines.length;
+    return views;
+  });
+});
+
 /** Shared by everything on the main pane; recomputed once per window. */
 const chartDomain = computed((): [number, number] => {
   // Drawings do not stretch the axis: one far from the bars would flatten the candles.
@@ -1617,10 +1619,13 @@ const chartDomain = computed((): [number, number] => {
     if (levels.support != null) lo = Math.min(lo, levels.support);
   }
   if (klineIncludeOverlayInScale()) {
-    for (const point of overlayLineData(klineChartBars())) {
-      if (!Number.isFinite(point.value)) continue;
-      lo = Math.min(lo, point.value);
-      hi = Math.max(hi, point.value);
+    for (const view of overlayViews()) {
+      if (view.line.nodraw) continue;
+      for (const value of view.values) {
+        if (!Number.isFinite(value)) continue;
+        lo = Math.min(lo, value);
+        hi = Math.max(hi, value);
+      }
     }
   }
   const pad = (hi - lo) * 0.05 * klineVerticalScale() || 1;
@@ -1680,20 +1685,6 @@ function gridColumns(bars: HistoryBarDto[], frame: PaneFrame) {
   return visibleAxisMarks(bars, frame.right).map((mark) => frame.left + bandCenterX(mark.index, bars.length, frame.width));
 }
 
-function formulaViews(lines: FormulaLineDto[], bars: HistoryBarDto[]): FormulaView[] {
-  const start = formulaWindowStart(bars);
-  return lines.map((line, index) => ({
-    line,
-    color: formulaLineColor(line, index),
-    values: formulaWindowValues(line, bars),
-    from: formulaWindowSeries(line.stickFrom, bars),
-    to: formulaWindowSeries(line.stickTo, bars),
-    colors: (line.colors ?? []).slice(start, start + bars.length),
-    texts: formulaWindowTexts(line, bars),
-    segments: formulaWindowSegments(line, bars),
-  }));
-}
-
 function candleOverrides(views: FormulaView[], count: number): (CandlePaint | null)[] | undefined {
   const lines = views.filter((view) => view.line.style === "DRAWCOLORKLINE");
   if (lines.length === 0) return undefined;
@@ -1714,7 +1705,7 @@ function paintMainPane(cx: CanvasRenderingContext2D, size: CanvasSize) {
   const domain = chartDomain();
   const [start, end] = visibleRange(bars);
   const names = mainIndicatorNames();
-  const views = klineHideMainIndicators() ? [] : formulaViews(overlayFormulaLines(), bars);
+  const views = klineHideMainIndicators() ? [] : overlayViews();
   const rowOf = (price: number) => priceToY(price, frame.height, domain[0], domain[1]);
   paintGridColumns(cx, frame, gridColumns(bars, frame));
   if (klineShowYGrid()) paintGridRows(cx, frame, mainTicks().map(rowOf));
@@ -1733,7 +1724,7 @@ function paintMainPane(cx: CanvasRenderingContext2D, size: CanvasSize) {
       for (const line of BOLL_LINES) paintSeries(cx, frame, points.map(line.pick), bars.length, domain, line.color);
     }
     paintFormulas(cx, frame, views, bars, domain, false);
-    paintFormulas(cx, frame, formulaViews(formulaResults().slice(0, 1), bars), bars, domain, false);
+    paintFormulas(cx, frame, formulaViews({ ...formulaResults(), lines: formulaResults().lines.slice(0, 1) }, bars), bars, domain, false);
     paintDrawings(cx, frame);
     paintSwingLabels(cx, frame, bars);
   });
@@ -1791,7 +1782,7 @@ function paintSubPane(cx: CanvasRenderingContext2D, size: CanvasSize, pane: stri
       }
       for (const line of PANE_LINES[pane]) paintSeries(cx, frame, points.map(line.pick), bars.length, domain, line.color);
     } else {
-      paintFormulas(cx, frame, formulaViews(paneFormulaLines(pane), bars), bars, domain, true);
+      paintFormulas(cx, frame, formulaViews(paneFormulaRun(pane), bars), bars, domain, true);
     }
   });
   paintPaneBorder(cx, frame, frame.left, klineStudyTarget() === index);
@@ -2116,73 +2107,10 @@ function formulaWindowStart(bars: HistoryBarDto[]) {
   return Math.max(0, end - bars.length);
 }
 
-function formulaWindowSegments(line: FormulaLineDto, bars: HistoryBarDto[]) {
-  const start = formulaWindowStart(bars);
-  const raw = line.segments ?? [];
-  const out: { x1: number; y1: number; x2: number; y2: number }[] = [];
-  for (let index = 0; index + 3 < raw.length; index += 4) {
-    let x1 = raw[index];
-    let y1 = raw[index + 1];
-    let x2 = raw[index + 2];
-    let y2 = raw[index + 3];
-    if (![x1, y1, x2, y2].every((value) => Number.isFinite(value))) continue;
-    if (x2 < x1) {
-      [x1, x2] = [x2, x1];
-      [y1, y2] = [y2, y1];
-    }
-    const left = start;
-    const right = start + bars.length - 1;
-    if (x2 < left || x1 > right || bars.length === 0) continue;
-    if (x1 < left && x2 !== x1) {
-      y1 = y1 + ((y2 - y1) * (left - x1)) / (x2 - x1);
-      x1 = left;
-    }
-    if (x2 > right && x2 !== x1) {
-      y2 = y1 + ((y2 - y1) * (right - x1)) / (x2 - x1);
-      x2 = right;
-    }
-    out.push({ x1: x1 - start, y1, x2: x2 - start, y2 });
-  }
-  return out;
-}
-
-function formulaWindowSeries(values: number[] | undefined, bars: HistoryBarDto[]) {
-  const source = values ?? [];
-  const all = klineAllBars();
-  const end = Math.min(Math.max(klineWindowEnd(), bars.length), all.length);
-  const start = Math.max(0, end - bars.length);
-  if (source.length === all.length) return source.slice(start, end);
-  if (source.length > bars.length) return source.slice(source.length - bars.length);
-  return source;
-}
-
 function formulaTitleLines(lines: FormulaLineDto[]) {
   const outputs = lines.filter((line) => line.output && line.name && line.name !== "输出");
   const status = outputs.filter((line) => line.nodraw);
   return status.length > 0 ? status : outputs;
-}
-
-function formulaWindowValues(line: FormulaLineDto, bars: HistoryBarDto[]) {
-  const all = klineAllBars();
-  const end = Math.min(Math.max(klineWindowEnd(), bars.length), all.length);
-  const start = Math.max(0, end - bars.length);
-  const source =
-    line.values.length === all.length
-      ? line.values.slice(start, end)
-      : line.values.length > bars.length
-        ? line.values.slice(line.values.length - bars.length)
-        : line.values;
-  return source;
-}
-
-function formulaLinePoints(line: FormulaLineDto, bars: HistoryBarDto[]) {
-  return formulaWindowValues(line, bars).flatMap((value, index) =>
-    index < bars.length && Number.isFinite(value) ? [{ index, value }] : [],
-  );
-}
-
-function overlayLineData(bars: HistoryBarDto[]) {
-  return overlayFormulaLines().flatMap((line) => (line.nodraw ? [] : formulaLinePoints(line, bars)));
 }
 
 function paneStudyDomain(pane: string, points: IndicatorPointDto[]): [number, number] {
@@ -2202,18 +2130,15 @@ function paneStudyDomain(pane: string, points: IndicatorPointDto[]): [number, nu
 }
 
 function paneFormulaDomain(name: string, bars: HistoryBarDto[]): [number, number] {
-  const drawn = paneFormulaLines(name);
-  const lines = drawn.filter((line) => !line.nodraw);
-  const values = lines.flatMap((line) => formulaLinePoints(line, bars).map((point) => point.value));
-  for (const line of lines) {
-    if (line.style !== "STICKLINE" && line.style !== "FILLRGN") continue;
-    values.push(
-      ...formulaWindowSeries(line.stickFrom, bars).filter((value) => Number.isFinite(value)),
-      ...formulaWindowSeries(line.stickTo, bars).filter((value) => Number.isFinite(value)),
-    );
+  const drawn = formulaViews(paneFormulaRun(name), bars);
+  const shown = drawn.filter((view) => !view.line.nodraw);
+  const lines = shown.map((view) => view.line);
+  const values = shown.flatMap((view) => view.values);
+  for (const view of shown) {
+    if (view.line.style === "STICKLINE" || view.line.style === "FILLRGN") values.push(...view.from, ...view.to);
   }
-  for (const line of drawn) {
-    for (const segment of formulaWindowSegments(line, bars)) values.push(segment.y1, segment.y2);
+  for (const view of drawn) {
+    for (const segment of view.segments) values.push(segment.y1, segment.y2);
   }
   if (lines.some((line) => formulaStick(line.style) || line.style === "CJLVOL")) values.push(0);
   if (lines.some((line) => line.style === "CJLVOL")) {
@@ -2325,13 +2250,7 @@ export function KlineWorkbench() {
     const symbol = klineSymbol();
     if (symbol) startLiveQuotes(chartLiveSymbols(symbol));
   });
-  effect(() => {
-    const symbol = klineSymbol();
-    const period = klineHistoryPeriod();
-    const count = klineAllBars().length;
-    if (!symbol || !period || count === 0) return;
-    void reloadAppliedFormulas();
-  });
+  effect(followChartFormulas);
   void restoreTimeshareDayCount().catch((error) => setNotice(String(error)));
   keymap.bind(klineKeyBindings(), { when: "notEditing", overFocused: true });
   return (

@@ -3064,40 +3064,80 @@ fn dma_series(series: &[Option<f64>], alpha: &[Option<f64>]) -> Vec<Option<f64>>
 }
 
 fn window_condition(name: &str, cond: &[Option<f64>], period: usize) -> Vec<Option<f64>> {
-    let mut out = vec![None; cond.len()];
-    for index in 0..cond.len() {
-        let start = if period == 0 {
-            0
-        } else if index + 1 < period {
-            continue;
-        } else {
-            index + 1 - period
-        };
-        let window = &cond[start..=index];
-        let truths: Vec<bool> = window
-            .iter()
-            .map(|value| value.map(|number| number != 0.0).unwrap_or(false))
-            .collect();
-        out[index] = Some(match name {
-            "COUNT" => truths.iter().filter(|ok| **ok).count() as f64,
-            "EXIST" => {
-                if truths.iter().any(|ok| *ok) {
-                    1.0
-                } else {
-                    0.0
-                }
-            }
-            "EVERY" => {
-                if truths.iter().all(|ok| *ok) {
-                    1.0
-                } else {
-                    0.0
-                }
-            }
-            _ => 0.0,
-        });
+    condition_windows(name, cond, |_| Some(period))
+}
+
+/// `COUNT`, `EXIST` and `EVERY` over the window each bar asks for. A period of 0 starts at the first bar.
+fn condition_windows(
+    name: &str,
+    cond: &[Option<f64>],
+    period_at: impl Fn(usize) -> Option<usize>,
+) -> Vec<Option<f64>> {
+    // `held[i]` counts the bars before `i` on which the condition holds.
+    let mut held = Vec::with_capacity(cond.len() + 1);
+    let mut total = 0usize;
+    held.push(total);
+    for value in cond {
+        total += usize::from(flag_on(*value));
+        held.push(total);
     }
-    out
+    (0..cond.len())
+        .map(|index| {
+            let period = period_at(index)?;
+            let start = if period == 0 { 0 } else { (index + 1).checked_sub(period)? };
+            let truths = held[index + 1] - held[start];
+            let on = |pass: bool| if pass { 1.0 } else { 0.0 };
+            Some(match name {
+                "COUNT" => truths as f64,
+                "EXIST" => on(truths > 0),
+                "EVERY" => on(truths == index + 1 - start),
+                _ => 0.0,
+            })
+        })
+        .collect()
+}
+
+/// Highest or lowest value of any window in constant time, so that a window that grows with
+/// the chart does not make a formula quadratic in the number of bars.
+struct WindowExtremes {
+    /// `levels[k][i]` covers the `2^k` bars from `i`.
+    levels: Vec<Vec<f64>>,
+    /// `gaps[i]` counts the missing values before `i`.
+    gaps: Vec<usize>,
+    pick: fn(f64, f64) -> f64,
+}
+
+impl WindowExtremes {
+    fn new(series: &[Option<f64>], highest: bool) -> Self {
+        let (pick, none): (fn(f64, f64) -> f64, f64) =
+            if highest { (f64::max, f64::NEG_INFINITY) } else { (f64::min, f64::INFINITY) };
+        let mut gaps = Vec::with_capacity(series.len() + 1);
+        let mut missing = 0usize;
+        gaps.push(missing);
+        for value in series {
+            missing += usize::from(value.is_none());
+            gaps.push(missing);
+        }
+        let mut levels = vec![series.iter().map(|value| pick(none, value.unwrap_or(none))).collect::<Vec<f64>>()];
+        let mut half = 1;
+        while half * 2 <= series.len() {
+            let below = &levels[levels.len() - 1];
+            let next = (0..=series.len() - half * 2).map(|index| pick(below[index], below[index + half])).collect();
+            levels.push(next);
+            half *= 2;
+        }
+        Self { levels, gaps, pick }
+    }
+
+    /// The extreme of `start..end`. `None` when the window is empty or a value in it is missing.
+    fn of(&self, start: usize, end: usize) -> Option<f64> {
+        if start >= end || self.gaps[end] != self.gaps[start] {
+            return None;
+        }
+        let level = (end - start).ilog2() as usize;
+        let values = &self.levels[level];
+        Some((self.pick)(values[start], values[end - (1 << level)]))
+    }
 }
 
 fn count_condition(name: &str, cond: &[Option<f64>]) -> Vec<Option<f64>> {
@@ -3278,6 +3318,8 @@ fn window_call_expr(
     if let Some(period) = constant_period(&periods, allow_zero) {
         return window_call(name, series, period);
     }
+    let extremes = matches!(name, "HHV" | "LLV").then(|| WindowExtremes::new(series, name == "HHV"));
+    let from_first = matches!(name, "HHV" | "LLV" | "SUM").then(|| since_first(name, series));
     let mut out = vec![None; series.len()];
     for index in 0..series.len() {
         let Some(period) = period_usize(periods.get(index).copied().flatten(), allow_zero) else {
@@ -3290,12 +3332,16 @@ fn window_call_expr(
             continue;
         }
         if period == 0 {
-            if matches!(name, "HHV" | "LLV" | "SUM") {
-                out[index] = since_first(name, &series[..=index]);
+            if let Some(values) = &from_first {
+                out[index] = values[index];
             }
             continue;
         }
         if index + 1 < period {
+            continue;
+        }
+        if let Some(extremes) = &extremes {
+            out[index] = extremes.of(index + 1 - period, index + 1);
             continue;
         }
         let window = &series[index + 1 - period..=index];
@@ -3306,8 +3352,6 @@ fn window_call_expr(
         out[index] = Some(match name {
             "MA" => numbers.iter().sum::<f64>() / period as f64,
             "SUM" => numbers.iter().sum(),
-            "HHV" => numbers.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-            "LLV" => numbers.iter().copied().fold(f64::INFINITY, f64::min),
             _ => {
                 let single = window_call(name, series, period)?;
                 return Ok(single);
@@ -3318,82 +3362,44 @@ fn window_call_expr(
 }
 
 fn window_condition_var(name: &str, cond: &[Option<f64>], periods: &[Option<f64>]) -> Vec<Option<f64>> {
-    let mut out = vec![None; cond.len()];
-    for index in 0..cond.len() {
-        let Some(period) = period_usize(periods.get(index).copied().flatten(), true) else {
-            continue;
-        };
-        let start = if period == 0 {
-            0
-        } else if index + 1 < period {
-            continue;
-        } else {
-            index + 1 - period
-        };
-        let window = &cond[start..=index];
-        let truths = window.iter().filter(|value| value.is_some_and(|number| number != 0.0)).count();
-        out[index] = Some(match name {
-            "COUNT" => truths as f64,
-            "EXIST" => {
-                if truths > 0 {
-                    1.0
-                } else {
-                    0.0
-                }
-            }
-            "EVERY" => {
-                if truths == window.len() {
-                    1.0
-                } else {
-                    0.0
-                }
-            }
-            _ => 0.0,
-        });
-    }
-    out
+    condition_windows(name, cond, |index| period_usize(periods.get(index).copied().flatten(), true))
 }
 
 fn prior_extreme_var(name: &str, series: &[Option<f64>], periods: &[Option<f64>]) -> Vec<Option<f64>> {
-    let mut out = vec![None; series.len()];
-    for index in 1..series.len() {
-        let Some(period) = period_usize(periods.get(index).copied().flatten(), true) else {
-            continue;
-        };
-        let start = if period == 0 { 0 } else { index.saturating_sub(period) };
-        let window = &series[start..index];
-        if window.is_empty() || window.iter().any(|value| value.is_none()) {
-            continue;
-        }
-        out[index] = Some(if name == "HV" {
-            window.iter().map(|value| value.unwrap()).fold(f64::NEG_INFINITY, f64::max)
-        } else {
-            window.iter().map(|value| value.unwrap()).fold(f64::INFINITY, f64::min)
-        });
-    }
-    out
+    prior_windows(name, series, |index| period_usize(periods.get(index).copied().flatten(), true))
 }
 
-fn since_first(name: &str, window: &[Option<f64>]) -> Option<f64> {
-    // HHV/LLV/SUM with N=0 start at the first valid value.
+/// `HV` and `LV`: the extreme of the bars before each bar. A period of 0 starts at the first bar.
+fn prior_windows(
+    name: &str,
+    series: &[Option<f64>],
+    period_at: impl Fn(usize) -> Option<usize>,
+) -> Vec<Option<f64>> {
+    let extremes = WindowExtremes::new(series, name == "HV");
+    (0..series.len())
+        .map(|index| {
+            let period = period_at(index)?;
+            extremes.of(if period == 0 { 0 } else { index.saturating_sub(period) }, index)
+        })
+        .collect()
+}
+
+/// `HHV`, `LLV` and `SUM` with N=0: each bar from the first valid value on.
+fn since_first(name: &str, series: &[Option<f64>]) -> Vec<Option<f64>> {
     let mut acc: Option<f64> = None;
-    for value in window {
-        let Some(number) = *value else {
-            continue;
-        };
-        acc = Some(match (name, acc) {
-            (_, None) => number,
-            ("HHV", Some(prev)) => prev.max(number),
-            ("LLV", Some(prev)) => prev.min(number),
-            ("SUM", Some(prev)) => prev + number,
-            _ => number,
-        });
-    }
-    if window.last().copied().flatten().is_some() {
-        acc
-    } else {
-        None
-    }
+    series
+        .iter()
+        .map(|value| {
+            let number = (*value)?;
+            acc = Some(match (name, acc) {
+                ("HHV", Some(prev)) => prev.max(number),
+                ("LLV", Some(prev)) => prev.min(number),
+                ("SUM", Some(prev)) => prev + number,
+                _ => number,
+            });
+            acc
+        })
+        .collect()
 }
 
 fn window_call(name: &str, series: &[Option<f64>], period: usize) -> Result<Vec<Option<f64>>, CoreError> {
@@ -3402,17 +3408,19 @@ fn window_call(name: &str, series: &[Option<f64>], period: usize) -> Result<Vec<
     }
     if period == 0 {
         if matches!(name, "HHV" | "LLV" | "SUM") {
-            let mut out = vec![None; series.len()];
-            for index in 0..series.len() {
-                out[index] = since_first(name, &series[..=index]);
-            }
-            return Ok(out);
+            return Ok(since_first(name, series));
         }
         return Ok(vec![None; series.len()]);
     }
     let mut out = vec![None; series.len()];
     match name {
-        "MA" | "SUM" | "HHV" | "LLV" | "STD" | "STDP" | "AVEDEV" | "VAR" | "VARP" | "DEVSQ"
+        "HHV" | "LLV" => {
+            let extremes = WindowExtremes::new(series, name == "HHV");
+            for index in period - 1..series.len() {
+                out[index] = extremes.of(index + 1 - period, index + 1);
+            }
+        }
+        "MA" | "SUM" | "STD" | "STDP" | "AVEDEV" | "VAR" | "VARP" | "DEVSQ"
         | "HHVBARS" | "LLVBARS" => {
             if matches!(name, "STD" | "VAR") && period < 2 {
                 return Err(CoreError::invalid("formula", format!("{name} 需要 N >= 2")));
@@ -3429,8 +3437,6 @@ fn window_call(name: &str, series: &[Option<f64>], period: usize) -> Result<Vec<
                 out[index] = Some(match name {
                     "MA" => numbers.iter().sum::<f64>() / period as f64,
                     "SUM" => numbers.iter().sum(),
-                    "HHV" => numbers.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-                    "LLV" => numbers.iter().copied().fold(f64::INFINITY, f64::min),
                     "STD" => {
                         let mean = numbers.iter().sum::<f64>() / period as f64;
                         let var = numbers
@@ -3558,24 +3564,7 @@ fn window_call(name: &str, series: &[Option<f64>], period: usize) -> Result<Vec<
 }
 
 fn prior_extreme(name: &str, series: &[Option<f64>], period: usize) -> Vec<Option<f64>> {
-    let mut out = vec![None; series.len()];
-    for index in 1..series.len() {
-        let start = if period == 0 {
-            0
-        } else {
-            index.saturating_sub(period)
-        };
-        let window = &series[start..index];
-        if window.is_empty() || window.iter().any(|value| value.is_none()) {
-            continue;
-        }
-        out[index] = Some(if name == "HV" {
-            window.iter().map(|value| value.unwrap()).fold(f64::NEG_INFINITY, f64::max)
-        } else {
-            window.iter().map(|value| value.unwrap()).fold(f64::INFINITY, f64::min)
-        });
-    }
-    out
+    prior_windows(name, series, |_| Some(period))
 }
 
 fn harmean(series: &[Option<f64>], period: usize) -> Vec<Option<f64>> {
@@ -4575,5 +4564,113 @@ mod tests {
             })
             .collect();
         assert!(unexpected.is_empty(), "unexpected formula failures: {unexpected:?}");
+    }
+
+    /// A bar's window worked out by reading every value in it.
+    fn slow_window(name: &str, series: &[Option<f64>], index: usize, period: usize) -> Option<f64> {
+        let prior = matches!(name, "HV" | "LV");
+        let end = if prior { index } else { index + 1 };
+        let start = match period {
+            0 => 0,
+            _ if prior => index.saturating_sub(period),
+            _ => end.checked_sub(period)?,
+        };
+        let window = &series[start..end];
+        let truths = window.iter().filter(|value| value.is_some_and(|number| number != 0.0)).count();
+        match name {
+            "COUNT" => return Some(truths as f64),
+            "EXIST" => return Some(f64::from(u8::from(truths > 0))),
+            "EVERY" => return Some(f64::from(u8::from(truths == window.len()))),
+            _ => {}
+        }
+        // With a period of 0, HHV, LLV and SUM pass over missing values as long as the bar has one.
+        if period == 0 && !prior {
+            series[index]?;
+        } else if window.is_empty() || window.iter().any(Option::is_none) {
+            return None;
+        }
+        let numbers = window.iter().flatten().copied();
+        Some(match name {
+            "HHV" | "HV" => numbers.fold(f64::NEG_INFINITY, f64::max),
+            "LLV" | "LV" => numbers.fold(f64::INFINITY, f64::min),
+            _ => numbers.sum(),
+        })
+    }
+
+    #[test]
+    fn windows_match_reading_every_value() {
+        let series: Vec<Option<f64>> = (0..97u64)
+            .map(|index| {
+                let value = (index * 7919 + 13) % 23;
+                (index > 2 && value != 5).then_some(value as f64 - 8.0)
+            })
+            .collect();
+        let growing: Vec<Option<f64>> =
+            (0..97usize).map(|index| (index % 11 != 4).then_some((index * 5 % 13) as f64)).collect();
+        let run = |name: &str, periods: &[Option<f64>], fixed: Option<usize>| match (name, fixed) {
+            ("COUNT" | "EXIST" | "EVERY", Some(period)) => window_condition(name, &series, period),
+            ("COUNT" | "EXIST" | "EVERY", None) => window_condition_var(name, &series, periods),
+            ("HV" | "LV", Some(period)) => prior_extreme(name, &series, period),
+            ("HV" | "LV", None) => prior_extreme_var(name, &series, periods),
+            (_, Some(period)) => window_call(name, &series, period).unwrap(),
+            (_, None) => unreachable!(),
+        };
+        for name in ["COUNT", "EXIST", "EVERY", "HV", "LV", "HHV", "LLV", "SUM"] {
+            for period in [0usize, 1, 2, 3, 8, 40, 96, 97] {
+                let slow: Vec<_> = (0..97).map(|index| slow_window(name, &series, index, period)).collect();
+                assert_eq!(run(name, &[], Some(period)), slow, "{name} {period}");
+            }
+            if matches!(name, "HHV" | "LLV" | "SUM") {
+                continue;
+            }
+            let slow: Vec<_> =
+                (0..97).map(|index| slow_window(name, &series, index, growing[index]? as usize)).collect();
+            assert_eq!(run(name, &growing, None), slow, "{name} with a period per bar");
+        }
+    }
+
+    #[test]
+    fn extremes_follow_a_period_per_bar() {
+        let bars = sample_run_bars(60);
+        let lines = execute_on_bars("N:=BARSLAST(C<REF(C,1));A:HHV(H,N);B:LLV(L,N);", &bars).unwrap();
+        let of = |name: &str| lines.iter().find(|line| line.name == name).unwrap().values.clone();
+        let (periods, highs, lows) = (of("N"), of("A"), of("B"));
+        let high: Vec<_> = bars.iter().map(|bar| Some(bar.high)).collect();
+        let low: Vec<_> = bars.iter().map(|bar| Some(bar.low)).collect();
+        for index in 0..bars.len() {
+            let period = periods[index].map(|value| value as usize);
+            assert_eq!(highs[index], period.and_then(|n| slow_window("HHV", &high, index, n)), "HHV {index}");
+            assert_eq!(lows[index], period.and_then(|n| slow_window("LLV", &low, index, n)), "LLV {index}");
+        }
+    }
+
+    #[test]
+    fn a_chart_run_carries_its_times_and_only_what_is_drawn() {
+        let bars = sample_run_bars(30);
+        let lines = execute_on_bars("STEP:=C-REF(C,1);DRAWTEXT(STEP>0,L,'UP');UP:STEP;", &bars).unwrap();
+        let run = crate::formula_run_dto(&bars, lines, true);
+        assert_eq!(run.times, bars.iter().map(|bar| bar.time_unix).collect::<Vec<_>>());
+        // The intermediate keeps its place, on which default colours depend.
+        assert_eq!((run.lines[0].name.as_str(), run.lines[0].values.len()), ("STEP", 0));
+        assert_eq!((run.lines[1].values.len(), run.lines[1].texts.len()), (30, 30));
+        assert_eq!((run.lines[2].values.len(), run.lines[2].texts.len()), (30, 0));
+    }
+
+    fn sample_run_bars(count: i64) -> Vec<Bar> {
+        (0..count)
+            .map(|index| {
+                let close = 100.0 + ((index * 37) % 17) as f64;
+                Bar {
+                    time_unix: 1_790_000_000 + index * 300,
+                    open: close - 1.0,
+                    high: close + ((index * 5) % 7) as f64,
+                    low: close - 2.0 - ((index * 3) % 5) as f64,
+                    close,
+                    volume: 10.0,
+                    open_interest: 100.0,
+                    settlement: 0.0,
+                }
+            })
+            .collect()
     }
 }
