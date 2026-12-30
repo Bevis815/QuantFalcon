@@ -142,10 +142,15 @@ pub fn parse_version(text: &str) -> i32 {
     }
 }
 
+/// Client id sent at request `+0x6f`. The original PC client writes it to
+/// `sys/ClientId.ini`; without that file (a fresh install) the server rejects
+/// the default auto-login account with "账号密码错或非PC版账号".
+pub const DEFAULT_CLIENT_ID: u32 = 996;
+
 pub fn read_client_id(install_dir: &Path) -> u32 {
     let path = install_dir.join("sys").join("ClientId.ini");
     let Ok(text) = std::fs::read(&path) else {
-        return 0;
+        return DEFAULT_CLIENT_ID;
     };
     let decoded = encoding_rs::GBK.decode(&text).0;
     let mut in_client = false;
@@ -160,11 +165,11 @@ pub fn read_client_id(install_dir: &Path) -> u32 {
         }
         if let Some((key, value)) = line.split_once('=') {
             if key.trim().eq_ignore_ascii_case("id") {
-                return value.trim().parse::<u32>().unwrap_or(0);
+                return value.trim().parse::<u32>().ok().filter(|id| *id > 0).unwrap_or(DEFAULT_CLIENT_ID);
             }
         }
     }
-    0
+    DEFAULT_CLIENT_ID
 }
 
 /// Collects the machine block. Network adapter fields use the socket's local IP.
@@ -210,7 +215,15 @@ pub(crate) fn local_clock() -> (u16, u8, u8, u8, u8) {
     }
     #[cfg(not(windows))]
     {
-        (1970, 1, 1, 0, 0)
+        use chrono::{Datelike, Timelike};
+        let now = chrono::Local::now();
+        (
+            now.year().clamp(0, i32::from(u16::MAX)) as u16,
+            now.month() as u8,
+            now.day() as u8,
+            now.hour() as u8,
+            now.minute() as u8,
+        )
     }
 }
 
@@ -573,6 +586,37 @@ mod tests {
 
     #[cfg(quantfalcon_private_login)]
     include!("../../private/credentials_test1.rs");
+
+    #[test]
+    fn client_id_falls_back_when_file_missing_or_invalid() {
+        let base = std::env::temp_dir().join(format!(
+            "qf-client-id-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        assert_eq!(read_client_id(&base), DEFAULT_CLIENT_ID);
+        std::fs::create_dir_all(base.join("sys")).unwrap();
+        let path = base.join("sys").join("ClientId.ini");
+        std::fs::write(&path, b"[client]\r\nId=0\r\n").unwrap();
+        assert_eq!(read_client_id(&base), DEFAULT_CLIENT_ID);
+        std::fs::write(&path, b"[client]\r\nId=12345\r\n").unwrap();
+        assert_eq!(read_client_id(&base), 12345);
+        std::fs::write(&path, b"[other]\r\nId=77\r\n").unwrap();
+        assert_eq!(read_client_id(&base), DEFAULT_CLIENT_ID);
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn local_clock_returns_current_date() {
+        let (year, month, day, hour, minute) = local_clock();
+        assert!(year >= 2024, "unexpected clock year {year}");
+        assert!((1..=12).contains(&month));
+        assert!((1..=31).contains(&day));
+        assert!(hour < 24 && minute < 60);
+    }
 
     #[test]
     fn version_parse_matches_func_1410b7c90() {

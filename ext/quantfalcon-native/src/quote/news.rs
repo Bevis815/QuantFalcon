@@ -34,33 +34,48 @@ pub fn news_endpoints() -> Vec<(String, SocketAddr)> {
     ini_endpoints("NewsServer.ini")
 }
 
+/// Built-in default node when an install directory has no server list file.
+pub(super) fn default_endpoint(file: &str) -> Option<(String, SocketAddr)> {
+    let host = IpAddr::V4(std::net::Ipv4Addr::new(119, 97, 166, 37));
+    let (name, port) = match file {
+        "NewsServer.ini" => ("默认资讯节点", 8213),
+        "Option.ini" => ("默认期权节点", 8200),
+        _ => return None,
+    };
+    Some((name.to_owned(), SocketAddr::new(host, port)))
+}
+
 /// Named `CEI_Addr*` nodes of a server list in the QuantFalcon directory.
 pub(super) fn ini_endpoints(file: &str) -> Vec<(String, SocketAddr)> {
     let mut out: Vec<(String, SocketAddr)> = Vec::new();
     let path = super::live::default_install_dir().join(file);
-    let Ok(bytes) = std::fs::read(path) else {
-        return out;
-    };
-    let text = encoding_rs::GBK.decode(&bytes).0;
-    for line in text.lines() {
-        let line = line.trim();
-        let Some(rest) = line.strip_prefix("CEI_Addr") else {
-            continue;
-        };
-        let Some((_, value)) = rest.split_once('=') else {
-            continue;
-        };
-        let parts: Vec<&str> = value.split_whitespace().collect();
-        if parts.len() < 3 {
-            continue;
-        }
-        let ip = parts[parts.len() - 2].parse::<IpAddr>();
-        let port = parts[parts.len() - 1].parse::<u16>();
-        if let (Ok(ip), Ok(port)) = (ip, port) {
-            let addr = SocketAddr::new(ip, port);
-            if !out.iter().any(|(_, existing)| *existing == addr) {
-                out.push((parts[..parts.len() - 2].join(" "), addr));
+    if let Ok(bytes) = std::fs::read(path) {
+        let text = encoding_rs::GBK.decode(&bytes).0;
+        for line in text.lines() {
+            let line = line.trim();
+            let Some(rest) = line.strip_prefix("CEI_Addr") else {
+                continue;
+            };
+            let Some((_, value)) = rest.split_once('=') else {
+                continue;
+            };
+            let parts: Vec<&str> = value.split_whitespace().collect();
+            if parts.len() < 3 {
+                continue;
             }
+            let ip = parts[parts.len() - 2].parse::<IpAddr>();
+            let port = parts[parts.len() - 1].parse::<u16>();
+            if let (Ok(ip), Ok(port)) = (ip, port) {
+                let addr = SocketAddr::new(ip, port);
+                if !out.iter().any(|(_, existing)| *existing == addr) {
+                    out.push((parts[..parts.len() - 2].join(" "), addr));
+                }
+            }
+        }
+    }
+    if out.is_empty() {
+        if let Some(fallback) = default_endpoint(file) {
+            out.push(fallback);
         }
     }
     out
@@ -1330,6 +1345,18 @@ mod tests {
         let third = split_frame(&mut buf).unwrap();
         assert_eq!(third, vec![0x3a, 0x57, 0, 0]);
         assert!(split_frame(&mut buf).is_none());
+    }
+
+    #[test]
+    fn missing_server_lists_fall_back_to_default_nodes() {
+        let news = default_endpoint("NewsServer.ini").unwrap();
+        assert_eq!(news.1.port(), 8213);
+        assert_eq!(news.1.ip().to_string(), "119.97.166.37");
+        let option = default_endpoint("Option.ini").unwrap();
+        assert_eq!(option.1.port(), 8200);
+        assert_eq!(option.1.ip().to_string(), "119.97.166.37");
+        assert!(default_endpoint("TASServer.ini").is_none());
+        assert!(default_endpoint("wenhua.ini").is_none());
     }
 
     #[test]

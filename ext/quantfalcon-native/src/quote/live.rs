@@ -23,7 +23,7 @@ const READ_TIMEOUT: Duration = Duration::from_millis(30);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
 const LOGIN_WAIT: Duration = Duration::from_secs(8);
 const LOGIN_WAIT_SILENT: Duration = Duration::from_millis(2500);
-const CHANNEL1_RECOVER_LIMIT: u8 = 3;
+const CHANNEL1_RECOVER_LIMIT: u8 = 8;
 /// Index of the option server connection, next to quote channels 0 and 1.
 const OPTION_CHANNEL: u8 = 2;
 /// Index of the TAS server connection (`TASServer.ini`, port 8211, channel key 4).
@@ -1221,7 +1221,7 @@ impl Session {
         let machine = self.ensure_machine(local_ip);
         let request = build_login_request(
             1,
-            0,
+            1,
             self.random,
             &self.account,
             &self.password,
@@ -2499,6 +2499,19 @@ impl Session {
             } else {
                 format!("登录被服务器拒绝 (status={status})")
             };
+            // Channel 0 already accepted: retry channel 1 (it validates the
+            // channel-0 random and may land on another backend) before
+            // rejecting the whole login.
+            if channel == 1
+                && self.ch0_accepted
+                && self.ch1.is_some()
+                && self.ch1_recoveries < CHANNEL1_RECOVER_LIMIT
+            {
+                std::thread::sleep(Duration::from_millis(250));
+                if self.recover_channel1(&message).is_ok() {
+                    return Ok(());
+                }
+            }
             log_line(Level::Warn, message.clone());
             if matches!(self.phase, LivePhase::LoggingIn | LivePhase::AwaitingLogin)
                 && self.try_next_endpoint(&message)
