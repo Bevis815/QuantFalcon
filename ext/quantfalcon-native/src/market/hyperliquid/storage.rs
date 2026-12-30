@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS hl_trades (
  UNIQUE(exchange,dex,symbol,time_ms,tid));
 CREATE TABLE IF NOT EXISTS hl_oi_snapshots (
  exchange TEXT NOT NULL, dex TEXT NOT NULL DEFAULT '', symbol TEXT NOT NULL,
- time_ms INTEGER NOT NULL, open_interest TEXT NOT NULL, mark_px TEXT,
+ time_ms INTEGER NOT NULL, open_interest TEXT NOT NULL, mark_px TEXT, avg_px TEXT,
  UNIQUE(exchange,dex,symbol,time_ms));
 CREATE TABLE IF NOT EXISTS hl_orderbook_snapshots (
  exchange TEXT NOT NULL, dex TEXT NOT NULL DEFAULT '', symbol TEXT NOT NULL,
@@ -71,6 +71,7 @@ pub enum Write {
         time: i64,
         oi: String,
         mark: Option<String>,
+        average: Option<String>,
     },
     Book {
         key: MarketKey,
@@ -111,6 +112,20 @@ impl Db {
         let tx = conn.transaction().map_err(err)?;
         tx.execute_batch(SCHEMA).map_err(err)?;
         tx.execute_batch(super::market_storage::SCHEMA).map_err(err)?;
+        // Databases created before version 3 lack the average price; old samples keep it empty.
+        let has_average = tx
+            .prepare("SELECT 1 FROM pragma_table_info('hl_oi_snapshots') WHERE name='avg_px'")
+            .and_then(|mut q| q.exists([]))
+            .map_err(err)?;
+        if !has_average {
+            tx.execute("ALTER TABLE hl_oi_snapshots ADD COLUMN avg_px TEXT", [])
+                .map_err(err)?;
+        }
+        tx.execute(
+            "INSERT OR IGNORE INTO hl_migrations(version,applied_at_ms) VALUES(3,?1)",
+            [now()],
+        )
+        .map_err(err)?;
         tx.execute(
             "INSERT OR IGNORE INTO hl_migrations(version,applied_at_ms) VALUES(2,?1)",
             [now()],
@@ -167,9 +182,10 @@ impl Db {
                     time,
                     oi,
                     mark,
+                    average,
                 } => {
-                    tx.prepare_cached("INSERT OR IGNORE INTO hl_oi_snapshots(exchange,dex,symbol,time_ms,open_interest,mark_px) VALUES(?1,?2,?3,?4,?5,?6)")
-                    .and_then(|mut q| q.execute(params![key.exchange,key.storage_dex(),key.symbol,time,oi,mark])).map_err(err)?;
+                    tx.prepare_cached("INSERT OR IGNORE INTO hl_oi_snapshots(exchange,dex,symbol,time_ms,open_interest,mark_px,avg_px) VALUES(?1,?2,?3,?4,?5,?6,?7)")
+                    .and_then(|mut q| q.execute(params![key.exchange,key.storage_dex(),key.symbol,time,oi,mark,average])).map_err(err)?;
                 }
                 Write::Book { key, time, data } => {
                     tx.prepare_cached("INSERT OR REPLACE INTO hl_orderbook_snapshots(exchange,dex,symbol,time_ms,data_json) VALUES(?1,?2,?3,?4,?5)")
@@ -299,6 +315,31 @@ impl Db {
         rows.reverse();
         Ok(rows)
     }
+    /// Last sample of each bucket in time order. SQLite takes the other columns from the MAX row.
+    pub fn oi_series(&self, coin: &str, from: i64, bucket: i64) -> Res<Vec<Value>> {
+        self.rows(
+            "SELECT MAX(time_ms),open_interest,mark_px,avg_px FROM hl_oi_snapshots WHERE exchange='hyperliquid' AND dex=?4 AND symbol=?1 AND time_ms>=?2 GROUP BY time_ms/?3 ORDER BY 1",
+            params![coin, from, bucket.max(1), self.storage_dex(coin)],
+            oi_row,
+        )
+    }
+    /// First and last sample times.
+    pub fn oi_extent(&self, coin: &str) -> Res<(Option<i64>, Option<i64>)> {
+        let edge = |order: &str| {
+            self.conn
+                .prepare_cached(&format!("SELECT time_ms FROM hl_oi_snapshots WHERE exchange='hyperliquid' AND dex=?2 AND symbol=?1 ORDER BY time_ms {order} LIMIT 1"))
+                .and_then(|mut q| q.query_row(params![coin, self.storage_dex(coin)], |r| r.get(0)).optional())
+                .map_err(err)
+        };
+        Ok((edge("ASC")?, edge("DESC")?))
+    }
+    /// Sample closest to a time, if one exists within the tolerance.
+    pub fn oi_near(&self, coin: &str, target: i64, tolerance: i64) -> Res<Option<Value>> {
+        self.conn
+            .prepare_cached("SELECT time_ms,open_interest,mark_px,avg_px FROM hl_oi_snapshots WHERE exchange='hyperliquid' AND dex=?4 AND symbol=?1 AND time_ms BETWEEN ?2-?3 AND ?2+?3 ORDER BY ABS(time_ms-?2) LIMIT 1")
+            .and_then(|mut q| q.query_row(params![coin, target, tolerance, self.storage_dex(coin)], oi_row).optional())
+            .map_err(err)
+    }
     pub fn oi_bounds(&self, coin: &str, day: i64) -> Res<(Option<Value>, Option<Value>)> {
         let read = |r: &rusqlite::Row<'_>| {
             Ok(json!({"time":r.get::<_,i64>(0)?,"openInterest":r.get::<_,String>(1)?}))
@@ -387,11 +428,29 @@ impl Db {
     }
     pub fn prune(&self, t: i64, retention_days: i64) -> Res<()> {
         let cutoff = t - retention_days * DAY;
+        // Open interest cannot be downloaded again, so old samples are thinned to one per hour
+        // instead of deleted. Each run handles at most one day to keep the lock short.
+        let hour = |time: i64| time.div_euclid(HOUR) * HOUR;
+        let start = match self.setting("oiThinnedTo")?.and_then(|v| v.as_i64()) {
+            Some(start) => start,
+            None => self
+                .conn
+                .query_row("SELECT MIN(time_ms) FROM hl_oi_snapshots", [], |r| r.get::<_, Option<i64>>(0))
+                .map_err(err)?
+                .map_or(hour(cutoff), hour),
+        };
+        let end = hour(cutoff).min(start + DAY).max(start);
         self.conn
             .execute_batch(&format!(
                 "BEGIN;
                  DELETE FROM hl_trades WHERE time_ms < {cutoff};
-                 DELETE FROM hl_oi_snapshots WHERE time_ms < {cutoff};
+                 DELETE FROM hl_oi_snapshots WHERE time_ms >= {start} AND time_ms < {end} AND EXISTS (
+                   SELECT 1 FROM hl_oi_snapshots AS later
+                   WHERE later.exchange=hl_oi_snapshots.exchange AND later.dex=hl_oi_snapshots.dex
+                     AND later.symbol=hl_oi_snapshots.symbol AND later.time_ms>hl_oi_snapshots.time_ms
+                     AND later.time_ms<(hl_oi_snapshots.time_ms/{HOUR}+1)*{HOUR});
+                 INSERT INTO hl_settings(key,value) VALUES('oiThinnedTo','{end}')
+                   ON CONFLICT(key) DO UPDATE SET value=excluded.value;
                  DELETE FROM hl_orderbook_snapshots WHERE time_ms < {cutoff};
                  DELETE FROM hl_orderbook_events WHERE time_ms < {cutoff};
                  COMMIT;"
@@ -401,6 +460,11 @@ impl Db {
                 e.to_string()
             })
     }
+}
+
+fn oi_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Value> {
+    Ok(json!({"time":r.get::<_,i64>(0)?,"openInterest":r.get::<_,String>(1)?,
+    "markPx":r.get::<_,Option<String>>(2)?,"avgPx":r.get::<_,Option<String>>(3)?}))
 }
 
 fn parse(s: String) -> Value {

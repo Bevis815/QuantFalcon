@@ -1060,3 +1060,251 @@ fn contract_info_display_name_setting_is_preserved() {
     assert_eq!(v["detail"]["quote"]["name"], "自定义BTC");
     assert_eq!(v["displayNames"]["BTC"], "自定义BTC");
 }
+
+/// Settles every 8 hours for the first ten records, then hourly, like the oldest real contracts.
+struct FundingTimeline {
+    times: Vec<i64>,
+    calls: Mutex<Vec<Value>>,
+}
+impl Transport for FundingTimeline {
+    fn info(&self, body: Value) -> Res<Value> {
+        self.calls.lock().unwrap().push(body.clone());
+        match body["type"].as_str().unwrap() {
+            "metaAndAssetCtxs" => Ok(fixture("rest-metaAndAssetCtxs")),
+            "predictedFundings" => Ok(fixture("rest-predictedFundings")),
+            "fundingHistory" => {
+                let start = body["startTime"].as_i64().unwrap();
+                let end = body["endTime"].as_i64().unwrap_or(i64::MAX);
+                Ok(self
+                    .times
+                    .iter()
+                    .filter(|t| **t >= start && **t <= end)
+                    .take(500)
+                    .map(|t| json!({"coin":body["coin"],"fundingRate":"0.0000125","premium":"-0.0004","time":t}))
+                    .collect())
+            }
+            kind => Err(format!("unexpected request {kind}")),
+        }
+    }
+}
+
+fn timeline_engine() -> (Engine, Arc<FundingTimeline>) {
+    let last = now().div_euclid(HOUR) * HOUR;
+    let hourly_from = last - 1999 * HOUR;
+    let times = (0..10)
+        .map(|i| hourly_from - (10 - i) * 8 * HOUR)
+        .chain((0..2000).map(|i| hourly_from + i * HOUR))
+        .collect();
+    let api = Arc::new(FundingTimeline {
+        times,
+        calls: Mutex::new(vec![]),
+    });
+    let e = Engine {
+        state: Mutex::new(State::new()),
+        db: Mutex::new(Db::init(rusqlite::Connection::open_in_memory().unwrap()).unwrap()),
+        api: api.clone(),
+        rest: None,
+        cfg: Config::load(),
+        wake: Condvar::new(),
+    };
+    e.refresh_market().unwrap();
+    (e, api)
+}
+
+#[test]
+fn funding_history_loads_ranges_on_demand_and_reaches_the_first_record() {
+    let (e, api) = timeline_engine();
+    let ask = |range: &str, older: bool| {
+        dispatch(&e, "fundingHistory", &json!({"symbol":"BTC","range":range,"older":older})).unwrap()
+    };
+    let v = ask("30d", false);
+    assert_eq!(v["loading"], true);
+    assert_eq!(v["rows"], json!([]));
+    e.run_job(&Job::FundingRange("BTC".into(), Some(30))).unwrap();
+
+    let v = ask("30d", false);
+    let rows = v["rows"].as_array().unwrap();
+    assert!((719..=720).contains(&rows.len()), "{}", rows.len());
+    assert!(rows.windows(2).all(|w| w[0]["time"].as_i64() > w[1]["time"].as_i64()));
+    assert_eq!(rows[0]["time"], *api.times.last().unwrap());
+    assert_eq!(rows[0]["fundingRate"], "0.0000125");
+    assert_eq!(rows[0]["fundingPct"], "0.00125");
+    assert_eq!(rows[0]["premiumPct"], "-0.04");
+    assert_eq!(rows[0]["intervalHours"], 1);
+    let day = ask("1d", false);
+    assert!((23..=24).contains(&day["rows"].as_array().unwrap().len()));
+    let same = dispatch(
+        &e,
+        "fundingHistory",
+        &json!({"symbol":"BTC","range":"1d","revision":day["revision"]}),
+    )
+    .unwrap();
+    assert!(same["rows"].is_null());
+
+    for _ in 0..4 {
+        e.run_job(&Job::FundingRange("BTC".into(), None)).unwrap();
+    }
+    let all = ask("all", true);
+    assert_eq!(all["complete"], true);
+    let rows = all["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), api.times.len());
+    assert!(rows.last().unwrap()["intervalHours"].is_null());
+    assert_eq!(rows[rows.len() - 2]["intervalHours"], 8);
+    // Reaching the first record stops further requests.
+    let calls = api.calls.lock().unwrap().len();
+    e.run_job(&Job::FundingRange("BTC".into(), None)).unwrap();
+    assert_eq!(api.calls.lock().unwrap().len(), calls);
+
+    assert!(dispatch(&e, "fundingHistory", &json!({"symbol":"BTC","range":"90d"})).is_err());
+    assert!(dispatch(&e, "fundingHistory", &json!({"symbol":"NOPE","range":"1d"})).is_err());
+}
+
+fn write_oi(e: &Engine, coin: &str, samples: &[(i64, &str, &str)]) {
+    let mut s = e.lock();
+    let key = s.market_key(coin);
+    for (time, oi, mark) in samples {
+        s.pending.push(Write::Oi {
+            key: key.clone(),
+            time: *time,
+            oi: (*oi).into(),
+            mark: Some((*mark).into()),
+            average: None,
+        });
+    }
+    drop(s);
+    e.flush().unwrap();
+}
+
+#[test]
+fn oi_history_uses_local_samples_and_marks_gaps() {
+    let e = memory_engine();
+    let ask = |range: &str| dispatch(&e, "oiHistory", &json!({"symbol":"BTC","range":range})).unwrap();
+    let empty = ask("1d");
+    assert_eq!(empty["rows"], json!([]));
+    assert!(empty["firstMs"].is_null() && empty["change24h"].is_null());
+
+    let received = e.lock().contexts["BTC"].received;
+    let current = e.lock().contexts["BTC"].get("openInterest").unwrap();
+    write_oi(
+        &e,
+        "BTC",
+        &[
+            (received - DAY - 60_000, "100", "2"),
+            (received - 600_000, "200", "3"),
+            (received - 540_000, "220", "3"),
+            (received - 60_000, "110", "4"),
+        ],
+    );
+    let v = ask("1d");
+    let rows = v["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    assert_eq!(rows[0]["openInterest"], "110");
+    assert_eq!(rows[0]["notional"], "440");
+    assert_eq!(rows[0]["changePct"], "-50");
+    assert_eq!(rows[0]["gap"], true);
+    assert_eq!(rows[1]["changePct"], "10");
+    assert_eq!(rows[1]["gap"], false);
+    assert!(rows[2]["changePct"].is_null());
+    assert!(rows[2]["avgPx"].is_null());
+    assert_eq!(v["firstMs"], received - DAY - 60_000);
+    assert_eq!(v["change24h"], ds(Some(current - d("100"))));
+    assert_eq!(v["change24hPct"], ds(change_pct(Some(current), Some(d("100")))));
+
+    // Longer ranges keep the last sample of each hour.
+    let hours: BTreeSet<_> = [DAY + 60_000, 600_000, 540_000, 60_000]
+        .iter()
+        .map(|age| (received - age).div_euclid(HOUR))
+        .collect();
+    let week = ask("7d");
+    let rows = week["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), hours.len());
+    assert_eq!(rows[0]["openInterest"], "110");
+}
+
+#[test]
+fn oi_day_change_needs_a_sample_near_the_baseline() {
+    let e = memory_engine();
+    let received = e.lock().contexts["BTC"].received;
+    write_oi(&e, "BTC", &[(received - DAY + 11 * 60_000, "100", "2")]);
+    let v = dispatch(&e, "oiHistory", &json!({"symbol":"BTC","range":"1d"})).unwrap();
+    assert!(v["change24h"].is_null() && v["change24hPct"].is_null());
+}
+
+#[test]
+fn oi_samples_store_average_price_and_old_databases_migrate() {
+    let conn = rusqlite::Connection::open_in_memory().unwrap();
+    conn.execute_batch(
+        "CREATE TABLE hl_oi_snapshots (exchange TEXT NOT NULL, dex TEXT NOT NULL, symbol TEXT NOT NULL,
+         time_ms INTEGER NOT NULL, open_interest TEXT NOT NULL, mark_px TEXT,
+         PRIMARY KEY(exchange,dex,symbol,time_ms));
+         INSERT INTO hl_oi_snapshots VALUES('hyperliquid','','BTC',1000,'5','7');",
+    )
+    .unwrap();
+    let e = make_engine(Db::init(conn).unwrap());
+    let old = e.db().oi_series("BTC", 0, 1).unwrap();
+    assert_eq!(old.len(), 1);
+    assert_eq!(old[0]["openInterest"], "5");
+    assert!(old[0]["avgPx"].is_null());
+
+    let expected = {
+        let mut s = e.lock();
+        s.connection = "connected".into();
+        s.handle_ws(&fixture("ws-pac")[0], now(), false).unwrap();
+        s.sample_oi(now(), 60_000);
+        s.contexts["BTC"].average_price().unwrap()
+    };
+    e.flush().unwrap();
+    let rows = e.db().oi_series("BTC", 0, 1).unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(get(&rows[1], "avgPx"), Some(expected));
+}
+
+#[test]
+fn old_oi_samples_are_thinned_to_one_per_hour() {
+    let e = memory_engine();
+    let old = now().div_euclid(HOUR) * HOUR - 40 * DAY;
+    let recent = now() - DAY;
+    write_oi(
+        &e,
+        "BTC",
+        &[
+            (old, "1", "1"),
+            (old + 60_000, "2", "1"),
+            (old + HOUR - 1, "3", "1"),
+            (old + HOUR, "4", "1"),
+            (recent, "5", "1"),
+            (recent + 1, "6", "1"),
+        ],
+    );
+    write_oi(&e, "ETH", &[(old, "9", "1")]);
+    let read = |coin: &str| -> Vec<String> {
+        e.db()
+            .oi_series(coin, 0, 1)
+            .unwrap()
+            .iter()
+            .map(|v| v["openInterest"].as_str().unwrap().to_string())
+            .collect()
+    };
+    for _ in 0..2 {
+        e.db().prune(now(), 30).unwrap();
+        assert_eq!(read("BTC"), ["3", "4", "5", "6"]);
+        assert_eq!(read("ETH"), ["9"]);
+    }
+}
+
+#[test]
+fn margin_table_ids_below_fifty_are_single_tier() {
+    let s = market();
+    let payload = fixture("rest-metaAndAssetCtxs");
+    let single = payload[0]["universe"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|u| u["marginTableId"].as_u64().is_some_and(|id| id < 50))
+        .unwrap();
+    let detail = view::detail(&s, &Config::load(), single["name"].as_str().unwrap(), "15m", CAPTURED).unwrap();
+    let tiers = detail["marginTable"]["marginTiers"].as_array().unwrap();
+    assert_eq!(tiers.len(), 1);
+    assert_eq!(tiers[0]["lowerBound"], "0.0");
+    assert_eq!(tiers[0]["maxLeverage"], single["maxLeverage"]);
+}

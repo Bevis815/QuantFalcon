@@ -136,13 +136,14 @@ function chainCell(row: ContractLookupDto, key: string, quote: ReturnType<typeof
   return { text: "----", tone: "missing" };
 }
 
-function Side(props: { row?: ContractLookupDto; columns: Column[]; call: boolean; inMoney: boolean; european: boolean; onOpen: (symbol: string) => void }) {
+function Side(props: { row?: ContractLookupDto; columns: Column[]; call: boolean; inMoney: boolean; european: boolean; selected?: boolean; onPress: (symbol: string, clickCount?: number) => void }) {
   const quote = computed(() => (props.row ? quoteNumbers(props.row) : undefined));
   return (
     <View
-      class={`h-full min-w-0 flex-1 flex-row items-center hover:bg-accent active:opacity-70 ${props.call ? "justify-end" : ""} ${props.inMoney ? "bg-[#27120f]" : "bg-[#141f14]"}`}
+      class={`h-full min-w-0 flex-1 flex-row items-center ${props.call ? "justify-end" : ""} ${props.selected ? "bg-[#173a5e] hover:bg-[#173a5e]" : props.inMoney ? "bg-[#27120f] hover:bg-accent active:opacity-70" : "bg-[#141f14] hover:bg-accent active:opacity-70"}`}
       accessibilityLabel={props.row ? `查看 ${props.row.symbol}` : ""}
-      onPress={() => { if (props.row) props.onOpen(props.row.symbol); }}
+      accessibilityState={{ selected: !!props.selected }}
+      onPress={(event) => { if (props.row) props.onPress(props.row.symbol, event?.clickCount); }}
     >
       {props.columns.map((column) => {
         const cell = () => {
@@ -197,7 +198,8 @@ export function OptionChain(props: {
   followHint: boolean;
   onSeries: (series: string) => void;
   onDismissFollowHint: () => void;
-  onOpen: (symbol: string) => void;
+  highlighted: () => string;
+  onPress: (symbol: string, clickCount?: number) => void;
 }) {
   const menu = signal(false);
   const cash = () => CASH_PAGES.includes(props.page);
@@ -361,7 +363,7 @@ export function OptionChain(props: {
       >
         {(item) => (
           <View class="flex-row items-center" style={{ height: ROW }}>
-            <Side row={item().call} columns={calls()} call inMoney={price() > 0 && Number(item().strike) < price()} european={cash()} onOpen={props.onOpen} />
+            <Side row={item().call} columns={calls()} call inMoney={price() > 0 && Number(item().strike) < price()} european={cash()} selected={!!item().call && props.highlighted() === item().call?.symbol} onPress={props.onPress} />
             <View class="h-full shrink-0 flex-row items-center" style={{ width: CENTER }}>
               <Text class="w-9 text-center text-[#3ec8c8]" style={{ fontSize: 13 }}>{item().call ? "C" : ""}</Text>
               <Text class={`min-w-0 flex-1 text-center text-[#3ec8c8] ${item().strike === atTheMoney() ? "underline" : ""}`} style={{ fontSize: 13 }}>
@@ -369,7 +371,7 @@ export function OptionChain(props: {
               </Text>
               <Text class="w-9 text-center text-[#3ec8c8]" style={{ fontSize: 13 }}>{item().put ? "P" : ""}</Text>
             </View>
-            <Side row={item().put} columns={puts()} call={false} inMoney={price() > 0 && Number(item().strike) > price()} european={cash()} onOpen={props.onOpen} />
+            <Side row={item().put} columns={puts()} call={false} inMoney={price() > 0 && Number(item().strike) > price()} european={cash()} selected={!!item().put && props.highlighted() === item().put?.symbol} onPress={props.onPress} />
           </View>
         )}
       </List>

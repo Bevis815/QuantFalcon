@@ -28,6 +28,9 @@ pub enum Job {
     Trades(String),
     Book(String),
     Funding(String),
+    /// Extend funding history to a number of days, or one step further back.
+    FundingRange(String, Option<i64>),
+    Predicted,
     Stats(String),
     DiscoverHip3,
     Hip3(String),
@@ -63,6 +66,7 @@ pub struct State {
     pub loaded: HashSet<(String, String)>,
     pub fetched: HashMap<Job, i64>,
     pub funding: HashMap<String, BTreeMap<i64, Value>>,
+    pub funding_spans: HashMap<String, super::history::FundingSpan>,
     pub predicted: Value,
     pub oi: HashMap<String, OiState>,
     pub watchlist: Vec<String>,
@@ -110,6 +114,7 @@ impl State {
             loaded: HashSet::new(),
             fetched: HashMap::new(),
             funding: HashMap::new(),
+            funding_spans: HashMap::new(),
             predicted: Value::Null,
             oi: HashMap::new(),
             watchlist: vec![],
@@ -741,6 +746,7 @@ impl State {
                 time: t,
                 oi: oi.to_string(),
                 mark: c.get("markPx").map(|x| x.to_string()),
+                average: c.average_price().map(|x| x.to_string()),
             });
             let state = self.oi.entry(coin).or_default();
             if state.day != day {
@@ -1203,27 +1209,14 @@ impl Engine {
                     return Ok(());
                 }
                 let t = now();
-                let rows = fetch_funding(self.api.as_ref(), coin, t - 7 * DAY, t)?;
-                {
-                    let mut s = self.lock();
-                    let f = s.funding.entry(coin.clone()).or_default();
-                    let mut writes = Vec::new();
-                    for r in rows {
-                        if let Some(time) = r["time"].as_i64() {
-                            f.insert(time, r.clone());
-                            writes.push(Write::Funding(r));
-                        }
-                    }
-                    s.pending.extend(writes);
-                    s.event("FundingHistoryLoaded", Some(coin), None, "fundingHistory", Value::Null);
-                }
+                let start = t - super::history::RECENT_FUNDING_DAYS * DAY;
+                let rows = fetch_funding(self.api.as_ref(), coin, start, t)?;
+                self.lock().store_funding(coin, rows, start, t);
                 let need_prediction = {
-                    let mut s = self.lock();
+                    let s = self.lock();
                     if s.markets.instruments.contains_key(coin) {
                         return Ok(());
                     }
-                    let job = Job::Refresh;
-                    let _ = job;
                     let last = s
                         .settings
                         .get("predictedAt")
@@ -1232,17 +1225,11 @@ impl Engine {
                     t - last > 60_000 || s.predicted.is_null()
                 };
                 if need_prediction {
-                    match self.api.info(json!({"type":"predictedFundings"})) {
-                        Ok(v) => {
-                            let mut s = self.lock();
-                            s.predicted = v;
-                            s.settings.insert("predictedAt".into(), json!(t));
-                            s.errors.remove("predictedFundings");
-                        }
-                        Err(e) => self.lock().diagnostic("predictedFundings", e),
-                    }
+                    self.refresh_predicted();
                 }
             }
+            Job::FundingRange(coin, days) => self.fill_funding(coin, *days)?,
+            Job::Predicted => self.refresh_predicted(),
             Job::Stats(coin) => {
                 let t = now();
                 let day = t.div_euclid(DAY) * DAY;

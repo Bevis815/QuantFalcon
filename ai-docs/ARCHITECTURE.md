@@ -141,8 +141,8 @@
 | `chart-geom.ts` | 价格↔Y 坐标、K 线分带索引、按最小变动价位吸附、Y 轴范围（忽略未使用锚点） |
 | `drawing-shapes.ts` | 画线在绘图区像素坐标下的路径生成与命中测试（绘制与命中共享路径） |
 | `dock-layout.ts` | 停靠布局类型/校验/序列化 |
-| `i18n/index.ts` | `language` 信号、`LANGUAGES`（`zh-CN` / `en`）、`tr()` 精确/模板/装饰/复合句/分词/合约名/数量翻译与缓存（>5000 清空）、`acceptLanguage` |
-| `i18n/en.ts`、`i18n/en-market.ts` | 英文字典：界面文案；市场/品种/单位等目录词条 |
+| `i18n/index.ts` | `language` 信号、`LANGUAGES`（10 种界面语言）、`tr()` 精确/模板/装饰/复合句/分词/合约名/数量翻译与缓存（>5000 清空）、`acceptLanguage`、`compactChinese()` |
+| `i18n/*.ts`、`i18n/*-market.ts` | 各语言界面词典与市场/品种/单位目录词条；源语言为代码中的简体中文 |
 | `i18n/brand.ts` | 依据本地 `BRAND_RULES` 对动态文本做品牌替换（`brandText`），配 `BRAND_TEST_DATA` 供 `App.brand.test.tsx` 验证 |
 | `local-settings.ts`、`trade-entries.ts` | 见 §4 |
 
@@ -205,7 +205,7 @@
 ### 7.5 公式与指标
 
 - `formula.rs`：Mai 语言子集解析与执行，输入是 K 线序列（`HistoryBar`/Tick），输出 `FormulaLineDto`（样式、颜色、线段、标签等）。规则：只读本地 K 线；**实时行情字段、结算价、均价一律拒绝**（返回错误，不伪造）。`formula_ext.rs` 实现 `funcDes.json` 描述的函数（如 `EMA_EXT`、`REF_EXT`，参数与说明来自 `local_values`）。`builtin_formulas.rs` 内建公式。
-- `formula_library.rs`：安装目录 `formula/` 下的 `.XTRD`（GBK 编码）为系统库；用户编辑保存到应用数据目录（`runtime_dir()/Formula`），`Order.ini`、`CommonIndex.ini` 同目录；支持备份、恢复、导入导出；`cloudBackupFormulaLibrary` 始终报未开放。`Core.formula_*` 方法暴露给公式工作台与 `kline-studies.ts`。
+- `formula_library.rs`：安装目录 `formula/` 下的 `.XTRD`（GBK 编码）为系统库；用户编辑保存到应用数据目录（`runtime_dir()/Formula`），`Order.ini`、`CommonIndex.ini` 同目录；自建分组可新建、改名、排序、删除，六个系统分组和“自编”只能排序；`formula_archive.rs` 负责 `.XTRD` / zip 的导入、导出、备份、恢复，恢复为合并，不删除现有公式；`cloudBackupFormulaLibrary` 始终报未开放。`Core.formula_*` 方法暴露给公式工作台与 `kline-studies.ts`。
 
 ### 7.6 画线与图形
 
@@ -270,7 +270,8 @@
 | `App.kline-chart.test.tsx` | 标题菜单切换各自窗格指标、主图两条价格线 |
 | `App.kline-draw.test.tsx` | 画趋势线并调整持仓副图高度；F12 画线工具箱、数字周期代码、各类对话框 |
 | `App.kline-parity.test.tsx` | K 线右键菜单项与子菜单、指标参数/叠加对话框、Tick 专属菜单 |
-| `App.language.test.tsx` | 系统工具切换中英文 |
+| `App.language.test.tsx` | 系统工具切换中英文，并列出全部界面语言 |
+| `src/i18n/catalog.test.ts` | 非源语言词典键集、占位符与抽样翻译 |
 | `App.menus.test.tsx` | 水平线删除与画线管理、页面保存/还原/设为起始页、快捷键与工具栏菜单 |
 | `App.parity.test.tsx` | 各工作区基线：走关键路径并等待关键文本，同时 `app.screenshot("testdata/ui-parity/rebuild/…")` 留图（host 侧写入，headless 无真实平台时忽略截图错误）；覆盖 shell 行情、K 线 j2701 日线、分时、formula、tools |
 | `App.quantfalcon-market.test.tsx` | QuantFalcon 行情面板：登录前状态、本地空行情 |

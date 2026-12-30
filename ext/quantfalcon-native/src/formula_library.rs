@@ -14,6 +14,10 @@ const CATEGORY_ORDER: [&str; 9] = [
     "测试",
 ];
 
+/// Groups the program itself refers to by name. They are always listed and keep their name.
+const FIXED_GROUPS: [&str; 7] = ["K线形态", "趋势分析", "摆动分析", "量仓分析", "编写示例", "其他", "自编"];
+const FIXED_GROUP_ERROR: &str = "系统分组不能修改或删除。";
+
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct FormulaParam {
     pub name: String,
@@ -48,7 +52,7 @@ fn builtin_library() -> &'static [FormulaEntry] {
     &ENTRIES
 }
 
-fn decode_text(raw: &[u8]) -> String {
+pub(crate) fn decode_text(raw: &[u8]) -> String {
     if raw.starts_with(&[0xef, 0xbb, 0xbf]) {
         return String::from_utf8_lossy(&raw[3..]).into_owned();
     }
@@ -182,8 +186,13 @@ fn user_common_index_path() -> Option<PathBuf> {
     crate::storage::runtime_dir().map(|dir| dir.join("Formula").join("CommonIndex.ini"))
 }
 
-fn encode_gbk(text: &str) -> Vec<u8> {
-    encoding_rs::GBK.encode(text).0.into_owned()
+/// GBK as the original client writes it. Text outside GBK (a Korean group name) becomes UTF-8 with a BOM.
+pub(crate) fn encode_gbk(text: &str) -> Vec<u8> {
+    let (raw, _, unmappable) = encoding_rs::GBK.encode(text);
+    if unmappable {
+        return [&[0xef, 0xbb, 0xbf], text.as_bytes()].concat();
+    }
+    raw.into_owned()
 }
 
 fn formula_name(file: &str) -> String {
@@ -193,7 +202,7 @@ fn formula_name(file: &str) -> String {
         .to_owned()
 }
 
-fn parse_common_index(text: &str) -> Vec<(String, Vec<String>)> {
+pub(crate) fn parse_common_index(text: &str) -> Vec<(String, Vec<String>)> {
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
     let mut current = String::new();
     for line in text.lines() {
@@ -224,7 +233,7 @@ fn parse_common_index(text: &str) -> Vec<(String, Vec<String>)> {
     out
 }
 
-fn format_common_index(rows: &[(String, Vec<String>)]) -> String {
+pub(crate) fn format_common_index(rows: &[(String, Vec<String>)]) -> String {
     let mut text = String::new();
     for (category, names) in rows {
         text.push_str(&format!("[{category}]\r\nNum={}\r\n", names.len()));
@@ -297,7 +306,176 @@ pub fn load_library() -> Vec<FormulaEntry> {
             merge_user_library(&mut entries, &user);
         }
     }
+    let groups = load_groups();
+    entries.sort_by_key(|entry| groups.iter().position(|name| *name == entry.category).unwrap_or(groups.len()));
     entries
+}
+
+/// The `ITEM` values of an `Order.ini`.
+pub(crate) fn order_items(text: &str) -> Vec<String> {
+    text.lines()
+        .filter_map(|line| line.split_once('='))
+        .filter(|(key, value)| key.trim().to_ascii_uppercase().starts_with("ITEM") && !value.trim().is_empty())
+        .map(|(_, value)| value.trim().to_owned())
+        .collect()
+}
+
+fn same_name(a: &str, b: &str) -> bool {
+    a.to_lowercase() == b.to_lowercase()
+}
+
+/// Every indicator group in display order: `TYPES\Order.ini` first, then the groups it does not list.
+pub fn load_groups() -> Vec<String> {
+    let mut known: Vec<String> = FIXED_GROUPS.iter().map(|name| (*name).to_owned()).collect();
+    let mut listed = Vec::new();
+    if let Some(root) = user_types_dir() {
+        if let Ok(raw) = std::fs::read(root.join("Order.ini")) {
+            listed = order_items(&decode_text(&raw));
+        }
+        if let Ok(entries) = std::fs::read_dir(&root) {
+            let mut own: Vec<String> = entries
+                .flatten()
+                .filter(|entry| entry.path().is_dir())
+                .map(|entry| entry.file_name().to_string_lossy().into_owned())
+                .filter(|name| !name.starts_with('.') && !known.iter().any(|item| same_name(item, name)))
+                .collect();
+            own.sort_by(|a, b| category_rank(a).cmp(&category_rank(b)).then_with(|| a.cmp(b)));
+            known.extend(own);
+        }
+    }
+    let mut out: Vec<String> = Vec::new();
+    for name in listed.iter().chain(known.iter()) {
+        let Some(found) = known.iter().find(|item| same_name(item, name)) else { continue };
+        if !out.contains(found) {
+            out.push(found.clone());
+        }
+    }
+    out
+}
+
+/// The trimmed group name, or why it cannot be one. The rules are the original client's.
+pub(crate) fn check_group_name(name: &str) -> Result<String, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("您输入的分组名称不能为空，请重新输入！".into());
+    }
+    if name.chars().count() > 31 {
+        return Err("您输入的分组名称大于31个字符，请重新输入！".into());
+    }
+    if name.contains(['\\', '/', ':', '*', '?', '？', '<', '>', '|', '"', '.']) || name.contains(char::is_control) {
+        return Err("您输入的分组名称不能含有无效字符 \\ / : * ? < > | \" .，请重新输入！".into());
+    }
+    Ok(name.to_owned())
+}
+
+fn formula_root() -> Result<PathBuf, String> {
+    let root = user_types_dir().ok_or_else(|| "没有可写的本地公式目录".to_string())?;
+    std::fs::create_dir_all(&root).map_err(|err| err.to_string())?;
+    Ok(root)
+}
+
+pub fn create_group(name: &str) -> Result<String, String> {
+    let name = check_group_name(name)?;
+    let mut groups = load_groups();
+    if groups.iter().any(|item| same_name(item, &name)) {
+        return Err("指标分组名称重复，请重新输入！".into());
+    }
+    let root = formula_root()?;
+    std::fs::create_dir_all(root.join(&name)).map_err(|err| err.to_string())?;
+    groups.push(name.clone());
+    write_order(&root, &groups)?;
+    Ok(name)
+}
+
+/// Applies a changed group name (`None`: deleted) to the user's `CommonIndex.ini`, when there is one.
+fn update_common_group(group: &str, renamed: Option<&str>) -> Result<(), String> {
+    if !user_common_index_path().is_some_and(|path| path.is_file()) {
+        return Ok(());
+    }
+    let mut rows = load_common_index();
+    match renamed {
+        Some(name) => rows.iter_mut().filter(|row| row.0 == group).for_each(|row| row.0 = name.to_owned()),
+        None => rows.retain(|row| row.0 != group),
+    }
+    save_common_index(&rows)
+}
+
+pub fn rename_group(from: &str, to: &str) -> Result<String, String> {
+    if FIXED_GROUPS.contains(&from) {
+        return Err(FIXED_GROUP_ERROR.into());
+    }
+    let mut groups = load_groups();
+    let Some(index) = groups.iter().position(|item| item == from) else {
+        return Err("请选择要修改的指标分组！".into());
+    };
+    let to = check_group_name(to)?;
+    if to == from {
+        return Ok(to);
+    }
+    if groups.iter().enumerate().any(|(at, item)| at != index && same_name(item, &to)) {
+        return Err("指标分组名称重复，请重新输入！".into());
+    }
+    let root = formula_root()?;
+    std::fs::rename(root.join(from), root.join(&to)).map_err(|err| err.to_string())?;
+    groups[index] = to.clone();
+    write_order(&root, &groups)?;
+    update_common_group(from, Some(&to))?;
+    Ok(to)
+}
+
+/// Deletes a group of the user's with every formula in it.
+pub fn delete_group(name: &str) -> Result<(), String> {
+    if FIXED_GROUPS.contains(&name) {
+        return Err(FIXED_GROUP_ERROR.into());
+    }
+    let mut groups = load_groups();
+    if !groups.iter().any(|item| item == name) {
+        return Err("请选择要删除的指标分组！".into());
+    }
+    let root = formula_root()?;
+    std::fs::remove_dir_all(root.join(name)).map_err(|_| "删除指标分组失败！".to_string())?;
+    groups.retain(|item| item != name);
+    write_order(&root, &groups)?;
+    update_common_group(name, None)
+}
+
+/// Saves the display order. Unknown names are ignored and groups left out stay at the end.
+pub fn save_group_order(names: &[String]) -> Result<(), String> {
+    let current = load_groups();
+    let mut ordered: Vec<String> = Vec::new();
+    for name in names.iter().chain(current.iter()) {
+        if current.contains(name) && !ordered.contains(name) {
+            ordered.push(name.clone());
+        }
+    }
+    write_order(&formula_root()?, &ordered)
+}
+
+/// The bytes of a formula as a file holds them; encrypted ones stay encrypted.
+pub(crate) fn raw_entry(category: &str, file: &str) -> Option<Vec<u8>> {
+    if !safe_component(category) || !safe_component(file) {
+        return None;
+    }
+    if let Some(raw) = user_types_dir().and_then(|root| std::fs::read(root.join(category).join(file)).ok()) {
+        return Some(raw);
+    }
+    crate::builtin_formulas::FORMULAS
+        .iter()
+        .find(|(group, name, _)| *group == category && name.eq_ignore_ascii_case(file))
+        .map(|(_, _, text)| encode_gbk(text))
+}
+
+/// Writes a formula file as it is into the user's library.
+pub(crate) fn write_raw_entry(category: &str, file: &str, raw: &[u8]) -> Result<(), String> {
+    let dir = formula_root()?.join(category);
+    std::fs::create_dir_all(&dir).map_err(|err| err.to_string())?;
+    let mut files = ordered_files(&dir);
+    std::fs::write(dir.join(file), raw).map_err(|err| err.to_string())?;
+    if !files.iter().any(|item| item.eq_ignore_ascii_case(file)) {
+        files.push(file.to_owned());
+        write_order(&dir, &files)?;
+    }
+    Ok(())
 }
 
 pub fn load_library_from(types_dir: &Path) -> Vec<FormulaEntry> {
@@ -335,19 +513,23 @@ pub fn load_library_from(types_dir: &Path) -> Vec<FormulaEntry> {
     out
 }
 
-fn safe_component(value: &str) -> bool {
+pub(crate) fn safe_component(value: &str) -> bool {
     !value.is_empty()
         && value != "."
         && value != ".."
         && !value.contains(['/', '\\', '\0'])
 }
 
-fn write_order(dir: &Path, files: &[String]) -> Result<(), String> {
+pub(crate) fn order_text(files: &[String]) -> String {
     let mut text = format!("[FILES]\r\nNum={}\r\n", files.len());
     for (index, file) in files.iter().enumerate() {
         text.push_str(&format!("ITEM{index:04}={file}\r\n"));
     }
-    std::fs::write(dir.join("Order.ini"), encode_gbk(&text)).map_err(|err| err.to_string())
+    text
+}
+
+pub(crate) fn write_order(dir: &Path, files: &[String]) -> Result<(), String> {
+    std::fs::write(dir.join("Order.ini"), encode_gbk(&order_text(files))).map_err(|err| err.to_string())
 }
 
 fn format_xtrd(entry: &FormulaEntry) -> String {
@@ -626,6 +808,47 @@ mod tests {
         }
         assert!(install_entry_exists("趋势分析", "BOLL.XTRD"));
         assert!(!install_entry_exists("自编", "仓连.XTRD"));
+    }
+
+    #[test]
+    fn groups_are_created_renamed_ordered_and_deleted() {
+        let _guard = crate::storage::test_guard();
+        let dir = std::env::temp_dir().join(format!("quantfalcon-formula-groups-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        crate::storage::use_dir_for_tests(dir.clone());
+
+        assert_eq!(load_groups(), FIXED_GROUPS);
+        assert_eq!(create_group(" 波段 ").unwrap(), "波段");
+        assert_eq!(create_group("한국 Group").unwrap(), "한국 Group");
+        assert_eq!(load_groups()[7..], ["波段", "한국 Group"]);
+        assert!(create_group("波段").unwrap_err().contains("重复"));
+        assert!(create_group("한국 group").unwrap_err().contains("重复"));
+        assert!(create_group("").unwrap_err().contains("不能为空"));
+        assert!(create_group(&"长".repeat(32)).unwrap_err().contains("31"));
+        for bad in ["a/b", "..", "a:b", "a.b", "a?b"] {
+            assert!(create_group(bad).unwrap_err().contains("无效字符"), "{bad}");
+        }
+
+        write_raw_entry("波段", "A.XTRD", SAMPLE.as_bytes()).unwrap();
+        save_common_index(&[("波段".into(), vec!["A".into()])]).unwrap();
+        assert_eq!(rename_group("波段", "趋势二").unwrap(), "趋势二");
+        assert!(load_entry("趋势二", "A.XTRD").is_some());
+        assert!(load_common_index().contains(&("趋势二".to_string(), vec!["A".to_string()])));
+        assert!(rename_group("趋势二", "自编").unwrap_err().contains("重复"));
+        assert_eq!(rename_group("自编", "别的").unwrap_err(), FIXED_GROUP_ERROR);
+        assert_eq!(delete_group("趋势分析").unwrap_err(), FIXED_GROUP_ERROR);
+
+        save_group_order(&["趋势二".into(), "没有".into(), "自编".into()]).unwrap();
+        assert_eq!(load_groups()[..3], ["趋势二", "自编", "K线形态"]);
+        assert_eq!(load_library()[0].category, "趋势二");
+
+        delete_group("趋势二").unwrap();
+        assert!(!load_groups().contains(&"趋势二".to_string()));
+        assert!(load_entry("趋势二", "A.XTRD").is_none());
+        assert!(!load_common_index().iter().any(|row| row.0 == "趋势二"));
+        crate::storage::reset_for_tests();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

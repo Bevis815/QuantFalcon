@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { signal } from "nsh";
+import { signal, untracked } from "nsh";
 import {
   Core,
   type FormulaCommonIndexDto,
@@ -43,6 +43,9 @@ const SUB_BUILTIN: Record<string, ChartStudy | "CJL" | "CCL"> = {
 
 let cachedLibrary: FormulaLibraryEntryDto[] | null = null;
 let cachedCommon: FormulaCommonIndexDto[] | null = null;
+let cachedGroups: string[] | null = null;
+/** Counts changes of the library, so open lists of its groups and formulas follow them. */
+const libraryRevision = signal(0);
 export const klineFormulaByName = signal<Record<string, FormulaLineDto[]>>({});
 export const klineStudyTarget = signal<"main" | number>("main");
 export const klineStudyTargetPinned = signal(false);
@@ -62,9 +65,12 @@ export function pinStudyTarget(target: "main" | number) {
 export function invalidateFormulaLibrary() {
   cachedLibrary = null;
   cachedCommon = null;
+  cachedGroups = null;
+  libraryRevision.set(untracked(libraryRevision) + 1);
 }
 
 export function formulaLibrary(): FormulaLibraryEntryDto[] {
+  libraryRevision();
   if (cachedLibrary === null || cachedLibrary.length === 0) {
     try {
       cachedLibrary = Core.formulaLibrary();
@@ -103,6 +109,22 @@ export function commonFormulasOf(category: string): FormulaLibraryEntryDto[] {
 }
 
 const SYSTEM_CATEGORIES = ["K线形态", "趋势分析", "摆动分析", "量仓分析", "编写示例", "其他"];
+
+/** Every group in display order, those without formulas included. */
+export function formulaGroups(): string[] {
+  libraryRevision();
+  if (cachedGroups === null) {
+    try {
+      cachedGroups = Core.formulaGroups();
+    } catch {
+      cachedGroups = [...SYSTEM_CATEGORIES, "自编"];
+    }
+  }
+  return cachedGroups;
+}
+
+export const isSystemCategory = (name: string) => SYSTEM_CATEGORIES.includes(name);
+
 export function userCategories(): string[] {
   return [...new Set(formulaLibrary().map((entry) => entry.category))].filter((name) => !SYSTEM_CATEGORIES.includes(name));
 }

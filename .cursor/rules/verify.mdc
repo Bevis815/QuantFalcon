@@ -13,7 +13,7 @@ alwaysApply: false
 | `src/store.ts` / 行情显示 / 自选 | `nsh test App.test.tsx`、`App.columns.test.tsx`、`App.r1c.test.tsx`、`src/pages/quote-display.test.ts`、`src/pages/quote-board.test.ts` |
 | `App.tsx` / `src/menus/*` / 停靠布局 | `nsh test App.menus.test.tsx`、`App.parity.test.tsx`、`App.test.tsx`、`App.restore-check.test.tsx` |
 | K 线 / 指标 / 画线 / 公式 | `nsh test App.kline-chart.test.tsx`、`App.kline-draw.test.tsx`、`App.kline-parity.test.tsx`、`src/chart-geom.test.ts`、`src/drawing-shapes.test.ts`、`src/pages/kline-paint.test.ts` |
-| i18n | `nsh test App.language.test.tsx`、`App.brand.test.tsx` |
+| i18n | `nsh test src/i18n/catalog.test.ts`、`App.language.test.tsx`、`App.brand.test.tsx` |
 | Rust 模块 | `cargo test --manifest-path ext/quantfalcon-native/Cargo.toml` 对应测试，再跑相关 TSX 测试 |
 | 新增/修改原生接口 | 先 `nsh build`（或 `nsh test` / `nsh run`）更新类型声明，再 `nsh check`、`cargo test`、相关 `nsh test` |
 

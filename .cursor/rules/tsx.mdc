@@ -11,7 +11,7 @@ alwaysApply: false
 - 文件名 kebab-case；组件 PascalCase 函数；没有 `export default`、class 组件、`as any`、`@ts-ignore`、`console.log`、`TODO` / `FIXME`。
 - 共享状态用模块级 `signal`。导出只读访问器 `export const foo = () => fooSignal();` 与写函数 `export function setFoo(...)`。派生用 `computed`，多处更新用 `batch`。`effect` 里的定时器/绑定必须返回清理函数。
 - 所有原生能力经 `import { Core } from "quantfalcon-native"`。Rust `snake_case` 在 TS 侧是 camelCase。同步方法只做轻量读取；可能失败的调用包 `try/catch`，把 `String(error)` 写入状态提示。不要手改 `.nsh/types/quantfalcon-native.d.ts`。
-- JSX 文案用 `src/ui/localized` 的 `Text` / `Canvas`；`title`、`accessibilityLabel`、菜单 `label` 显式 `tr(...)`。新增中文同步英文词典。改 `accessibilityLabel` 前先搜测试（它同时是 `app.press("label:…")` 选择器）。
+- JSX 文案用 `src/ui/localized` 的 `Text` / `Canvas`；`title`、`accessibilityLabel`、菜单 `label` 显式 `tr(...)`。新增中文同步全部界面语言词典（见 `ai-docs/I18N.md`）。改 `accessibilityLabel` 前先搜测试（它同时是 `app.press("label:…")` 选择器）。
 - 几何、显示规则、预警规则等纯逻辑放无 UI 依赖的 `.ts`，并配同名 `.test.ts`。图表坐标只存数据坐标（时间戳、价格），不存像素。
 - 缺失价格不要写成 0，也不要用 `Number(x) || 0`。真实 0（平盘、零持仓）不能当缺失隐藏。
 - 样式用 `class` 与主题 token（`bg-background`、`text-foreground`、`text-up`、`text-down`、`border-border`）。经典弹窗 `src/ui/dialog-kit.tsx`、`src/ui/top-menu.tsx` 与启动页保持既有浅色配色，不要混改。红涨绿跌。

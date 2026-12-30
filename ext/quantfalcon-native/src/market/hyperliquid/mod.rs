@@ -4,6 +4,7 @@
 
 pub(crate) mod engine;
 pub(crate) mod hip3;
+pub(crate) mod history;
 pub(crate) mod market_storage;
 pub(crate) mod markets;
 pub(crate) mod model;
@@ -83,6 +84,8 @@ pub fn dispatch(e: &Engine, action: &str, q: &Value) -> Res<Value> {
     let t = now();
     match action {
         "view" => view_action(e, q, t),
+        "fundingHistory" => history::funding(e, q, t),
+        "oiHistory" => history::open_interest(e, q, t),
         "catalog" => {
             let mut s = e.lock();
             if q["discover"].as_bool().unwrap_or(false) {

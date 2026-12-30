@@ -52,6 +52,7 @@ test("parity: kline j2701 day baseline", async () => {
   await app.press("加入自选");
   await app.waitFor("焦炭2701");
   await app.press("查看 J2701");
+  await app.press("查看 J2701");
   await app.waitFor("本地K线主图");
   await shot(app, "02-kline-j2701-day.png");
 });
@@ -65,6 +66,7 @@ test("parity: intraday baseline", async () => {
   await app.type("label:自选代码", "j2701");
   await app.press("加入自选");
   await app.waitFor("焦炭2701");
+  await app.press("查看 J2701");
   await app.press("查看 J2701");
   await app.waitFor("本地K线主图");
   await app.press("分时图 >> nth=0");

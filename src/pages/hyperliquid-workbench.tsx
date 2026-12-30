@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { cleanup, computed, effect, Scroll, signal, untracked, View, type ScrollRef } from "nsh";
+import { cleanup, computed, effect, Scroll, signal, untracked, View, type GestureResponderEvent, type ScrollRef } from "nsh";
 import { Scrollbar } from "nsh/base";
 import { Core } from "quantfalcon-native";
 import { Text } from "../ui/localized";
@@ -8,18 +8,32 @@ import { Input } from "../ui/input";
 import { compact, fmt, HyperChart, price, tone, utc, type HL, type HyperChartMenu } from "./hyperliquid-chart";
 import { Menu } from "nsh/desktop";
 import { registerHyperliquidContractHandler, takeHyperliquidContract } from "./hyperliquid-navigation";
+import { HyperFundingPage } from "./hyperliquid-funding";
+import { PageHeader } from "./hyperliquid-info-kit";
 import { HyperMarketInfo } from "./hyperliquid-market-info";
+import { HyperOpenInterestPage } from "./hyperliquid-open-interest";
 import { hyperChartController, hyperDrawingSymbol, hyperRange, hyperToolbar, type HyperToolbarController } from "./hyperliquid-toolbar";
 import { setDrawTool, setHyperDrawingTarget } from "../store";
 import { DrawColorDialog, DrawManagerDialog, DrawPropsDialog, DrawToolbox, SymbolPicker, symbolPickerOpen } from "./kline-drawbar";
 import { klineChartToolsOpen, klineDrawColorDialogOpen, klineDrawManagerOpen, klineDrawPropsId } from "./kline-chart-state";
+import { clampColumnWidth } from "./quote-columns";
+import { compactChinese, tr, translateMenuItems } from "../i18n";
 
 type Mode = "perp" | "hip3" | "spot" | "watch" | "browse";
 type Column = { key: string; title: string; width: number; kind?: "price" | "qty" | "amount" | "pct" | "signed" | "text" };
+type Layout = { order: string[]; hidden: string[]; widths: Record<string, number> };
+const RESIZE_HANDLE_WIDTH = 6;
+
+const layoutWidths = (value: HL | undefined): Record<string, number> => {
+  const widths: Record<string, number> = {};
+  if (!value || typeof value !== "object") return widths;
+  for (const [key, width] of Object.entries(value)) {
+    if (typeof width === "number" && Number.isFinite(width)) widths[key] = clampColumnWidth(width);
+  }
+  return widths;
+};
 
 const columns: Column[] = [
-  { key: "index", title: "序号", width: 44, kind: "text" },
-  { key: "symbol", title: "代码", width: 100, kind: "text" },
   { key: "name", title: "合约名称", width: 112, kind: "text" },
   { key: "last", title: "最新价（标记价）", width: 116, kind: "price" },
   { key: "markPx", title: "标记价", width: 92, kind: "price" },
@@ -45,18 +59,13 @@ const columns: Column[] = [
   { key: "monthChange", title: "本月涨幅%", width: 88, kind: "pct" },
   { key: "amplitude", title: "UTC振幅", width: 80, kind: "pct" },
   { key: "trend", title: "趋势度 ADX(14)", width: 108 },
-  { key: "dailyOi", title: "UTC日增仓", width: 92, kind: "signed" },
   { key: "currentOi", title: "现增仓", width: 84, kind: "signed" },
   { key: "speculation", title: "投机度", width: 72 },
-  { key: "fastRise", title: "速涨", width: 76, kind: "pct" },
-  { key: "currentRise", title: "现涨", width: 76, kind: "pct" },
   { key: "watch", title: "自选", width: 64, kind: "text" },
 ];
 const col = (key: string): Column => columns.find((c) => c.key === key)!;
 const hip3Columns: Column[] = [
-  col("index"),
   { key: "dex", title: "DEX", width: 64, kind: "text" },
-  { key: "symbol", title: "合约代码", width: 140, kind: "text" },
   col("watch"),
   { key: "name", title: "合约简称", width: 100, kind: "text" },
   { key: "category", title: "分类", width: 90, kind: "text" },
@@ -73,9 +82,7 @@ const hip3Columns: Column[] = [
   { key: "status", title: "状态", width: 64, kind: "text" },
 ];
 const spotColumns: Column[] = [
-  col("index"),
   { key: "name", title: "交易对", width: 130, kind: "text" },
-  { key: "symbol", title: "API coin", width: 100, kind: "text" },
   col("watch"),
   { key: "base", title: "基础币", width: 80, kind: "text" },
   { key: "quote", title: "计价币", width: 70, kind: "text" },
@@ -95,9 +102,7 @@ const spotColumns: Column[] = [
   col("weekChange"), col("monthChange"),
 ];
 const watchColumns: Column[] = [
-  col("index"),
   { key: "market", title: "市场", width: 72, kind: "text" },
-  { key: "symbol", title: "代码", width: 130, kind: "text" },
   col("watch"),
   { key: "name", title: "名称", width: 130, kind: "text" },
   { key: "last", title: "最新价", width: 100, kind: "price" },
@@ -120,12 +125,11 @@ const marketOf = (symbol: string): "perp" | "hip3" | "spot" =>
 
 const statColumns = new Set(["open", "high", "low", "previousClose", "weekChange", "monthChange", "amplitude", "trend"]);
 const intervals = ["timeshare", "1m", "3m", "5m", "10m", "15m", "30m", "1h", "2h", "3h", "4h", "8h", "12h", "1d", "3d", "1w", "1M"];
-const defaultOrder = () => columns.flatMap((c) => c.key === "watch" ? [] : c.key === "symbol" ? ["symbol", "watch"] : [c.key]);
+const defaultOrder = () => columns.flatMap((c) => c.key === "watch" ? [] : c.key === "name" ? ["name", "watch"] : [c.key]);
 const ROW = 26;
 let sequence = 0;
 
-function cell(row: HL, c: Column, index: number): string {
-  if (c.key === "index") return String(index + 1);
+function cell(row: HL, c: Column): string {
   const v = row[c.key];
   if (c.key === "watch") return v ? "★" : "☆";
   if (c.key === "market") return row.marketType === "hip3" ? "HIP-3" : row.marketType === "spot" ? "现货" : "永续合约";
@@ -152,7 +156,7 @@ function Metric(props: { label: string; value: string; color?: string }) {
   return (
     <View class="flex-row items-center gap-1">
       <Text class="text-xs text-muted-foreground">{props.label}</Text>
-      <Text raw class={`text-xs ${props.color ?? "text-foreground"}`}>{props.value}</Text>
+      <Text raw class={`text-xs ${props.color ?? "text-foreground"}`}>{tr(props.value)}</Text>
     </View>
   );
 }
@@ -165,23 +169,22 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
   const watchOnly = signal(false);
   const filterOpen = signal<FilterKey | "">("");
   const filterSearch = signal("");
-  const marketLayouts = signal<Record<string, { order: string[]; hidden: string[] }>>({});
+  const marketLayouts = signal<Record<string, Layout>>({});
   const bookDepth = signal(5);
   const selected = signal(initialContract?.symbol ?? "");
   const highlighted = signal(initialContract?.symbol ?? "");
   const interval = signal("15m");
-  const search = signal("");
-  const minChange = signal("");
-  const maxChange = signal("");
   const sort = signal("");
   const descending = signal(false);
   const data = signal<HL | null>(null);
   const error = signal("");
-  const showColumns = signal(false);
-  const layout = signal<{ order: string[]; hidden: string[] }>({
+  const layout = signal<Layout>({
     order: defaultOrder(),
     hidden: ["markPx", "midPx", "oraclePx"],
+    widths: {},
   });
+  const resizePreview = signal<{ key: string; width: number } | null>(null);
+  const resizing = signal("");
   const scrollY = signal(0);
   const height = signal(600);
   const lowerTab = signal("逐笔成交");
@@ -191,6 +194,8 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
   let pending = false;
   let again = false;
   let layoutLoaded = false;
+  let headerGesture: { key: string; startX: number; width: number; moved: boolean } | null = null;
+  let suppressHeaderPress = false;
   let chain: Promise<unknown> = Promise.resolve();
   let vertical: ScrollRef | undefined;
   let horizontal: ScrollRef | undefined;
@@ -214,6 +219,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
     return {
       order: defs.map((c) => c.key),
       hidden: group === "watch" ? [] : ["open", "high", "low", "previousClose", "weekChange", "monthChange"],
+      widths: {},
     };
   };
   const arranged = computed(() => {
@@ -228,8 +234,32 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
     out.push(...map.values());
     return out;
   });
-  const visibleColumns = computed(() => arranged().filter((c) => c.key === "symbol" || !currentLayout().hidden.includes(c.key)));
+  const visibleColumns = computed(() => {
+    const preview = resizePreview();
+    const widths = currentLayout().widths ?? {};
+    return arranged()
+      .filter((c) => c.key === "name" || !currentLayout().hidden.includes(c.key))
+      .map((c) => {
+        if (preview?.key === c.key) return { ...c, width: preview.width };
+        const custom = widths[c.key];
+        const width = custom === undefined ? c.width : custom;
+        if (custom !== undefined || compactChinese()) return { ...c, width };
+        const title = tr(c.title);
+        return { ...c, width: Math.max(width, Math.ceil(title.length * 7.2) + 16) };
+      });
+  });
   const width = computed(() => visibleColumns().reduce((n, c) => n + c.width, 0));
+  const resizeGuideX = computed(() => {
+    const key = resizing();
+    if (!key) return 0;
+    let x = 0;
+    for (const column of visibleColumns()) {
+      x += column.width;
+      if (column.key === key) return x;
+    }
+    return 0;
+  });
+  const visibleStatColumns = computed(() => visibleColumns().some((c) => statColumns.has(c.key)));
   const rows = computed<HL[]>(() => data()?.rows ?? []);
   const first = computed(() => Math.max(0, Math.min(Math.floor(scrollY() / ROW), Math.max(0, rows().length - 1))));
   const visibleCount = computed(() => Math.max(1, Math.ceil(height() / ROW)));
@@ -239,10 +269,9 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
     return d && d.instrument?.symbol === selected() && d.interval === interval() ? d : null;
   });
 
-  const validDecimal = (s: string) => s.trim() === "" || /^-?\d+(?:\.\d+)?$/.test(s.trim());
-
   const poll = async () => {
     if (disposed) return;
+    if (headerGesture) { again = true; return; }
     if (pending) { again = true; return; }
     pending = true;
     try {
@@ -251,15 +280,15 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
         mode: mode(),
         detail: selected(),
         interval: interval(),
-        search: search(),
+        search: "",
         ...filters(),
         watchOnly: watchOnly(),
         sort: sort(),
         descending: descending(),
-        minChangePct: validDecimal(minChange()) ? minChange().trim() : "",
-        maxChangePct: validDecimal(maxChange()) ? maxChange().trim() : "",
+        minChangePct: "",
+        maxChangePct: "",
         visible: selected() ? [] : visibleRows().map((r) => r.symbol),
-        stats: visibleColumns().some((c) => statColumns.has(c.key)),
+        stats: visibleStatColumns(),
       };
       const result = await call("view", request);
       if (disposed) return;
@@ -270,12 +299,18 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
       if (!layoutLoaded) {
         layoutLoaded = true;
         if (result.columns && Array.isArray(result.columns.order) && Array.isArray(result.columns.hidden)) {
-          layout.set(result.columns);
+          layout.set({
+            order: result.columns.order,
+            hidden: result.columns.hidden,
+            widths: layoutWidths(result.columns.widths),
+          });
         }
-        const saved: Record<string, { order: string[]; hidden: string[] }> = {};
+        const saved: Record<string, Layout> = {};
         for (const group of ["hip3", "spot", "watch"]) {
           const value = result.marketColumns?.[group];
-          if (value && Array.isArray(value.order) && Array.isArray(value.hidden)) saved[group] = value;
+          if (value && Array.isArray(value.order) && Array.isArray(value.hidden)) {
+            saved[group] = { order: value.order, hidden: value.hidden, widths: layoutWidths(value.widths) };
+          }
         }
         marketLayouts.set(saved);
       }
@@ -356,7 +391,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
   });
 
   effect(() => {
-    mode(); selected(); interval(); search(); filters(); watchOnly(); sort(); descending(); minChange(); maxChange(); scrollY(); height(); visibleColumns();
+    mode(); selected(); interval(); filters(); watchOnly(); sort(); descending(); scrollY(); height(); visibleStatColumns();
     untracked(() => void poll());
   });
 
@@ -391,12 +426,15 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
     highlighted.set(symbol);
   };
   const open = (symbol: string) => {
+    // An open information page follows the contract; spot pairs have no funding or open interest.
+    const keepPage = selected() !== "" && (lowerTab() === "合约资料"
+      || marketOf(symbol) !== "spot" && (lowerTab() === "资金费率" || lowerTab() === "持仓量"));
     selected.set(symbol);
     syncDrawings();
     hyperRange.set(false);
     props.onDetailChange?.(true);
     displayName.set(data()?.displayNames?.[symbol] ?? "");
-    lowerTab.set("逐笔成交");
+    if (!keepPage) lowerTab.set("逐笔成交");
   };
   const backToList = () => {
     selected.set("");
@@ -489,16 +527,125 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
     displayName.set(data()?.displayNames?.[request.symbol] ?? (request.name !== request.symbol ? request.name : ""));
     if (interval() === "timeshare") interval.set(lastCandleInterval);
   });
-  const saveLayout = (next: { order: string[]; hidden: string[] }) => {
+  const saveLayout = (next: Layout) => {
     const group = layoutGroup();
+    const saved = { order: next.order, hidden: next.hidden, widths: next.widths ?? {} };
     if (group === "perp") {
-      layout.set(next);
-      void act("setting", { key: "columns", value: next });
+      layout.set(saved);
+      void act("setting", { key: "columns", value: saved });
       return;
     }
-    marketLayouts.set({ ...marketLayouts(), [group]: next });
+    marketLayouts.set({ ...marketLayouts(), [group]: saved });
     const key = group === "hip3" ? "columnsHip3" : group === "spot" ? "columnsSpot" : "columnsWatch";
-    void act("setting", { key, value: next });
+    void act("setting", { key, value: saved });
+  };
+  const setColumnWidth = (key: string, width: number | null) => {
+    resizePreview.set(null);
+    const widths = { ...(currentLayout().widths ?? {}) };
+    if (width == null) delete widths[key];
+    else widths[key] = clampColumnWidth(width);
+    saveLayout({ ...currentLayout(), widths });
+  };
+  const beginResize = (key: string, event: GestureResponderEvent) => {
+    event.stopPropagation();
+    suppressHeaderPress = false;
+    const column = visibleColumns().find((c) => c.key === key);
+    if (!column) return;
+    headerGesture = { key, startX: event.pageX, width: column.width, moved: false };
+    resizing.set(key);
+  };
+  const updateResize = (event: GestureResponderEvent) => {
+    const gesture = headerGesture;
+    if (!gesture) return;
+    event.stopPropagation();
+    const dx = event.pageX - gesture.startX;
+    if (!gesture.moved && Math.abs(dx) < 5) return;
+    gesture.moved = true;
+    suppressHeaderPress = true;
+    resizePreview.set({ key: gesture.key, width: clampColumnWidth(gesture.width + dx) });
+  };
+  const cancelResize = () => {
+    headerGesture = null;
+    resizePreview.set(null);
+    resizing.set("");
+    void poll();
+  };
+  const endResize = (event: GestureResponderEvent) => {
+    const gesture = headerGesture;
+    if (!gesture) return;
+    event.stopPropagation();
+    updateResize(event);
+    const preview = resizePreview();
+    headerGesture = null;
+    resizing.set("");
+    if (!gesture.moved || !preview) {
+      resizePreview.set(null);
+      void poll();
+      return;
+    }
+    setColumnWidth(gesture.key, preview.width);
+    void poll();
+  };
+  const restoreDefaultLayout = () => {
+    resizePreview.set(null);
+    headerGesture = null;
+    resizing.set("");
+    const group = layoutGroup();
+    if (group === "perp") {
+      saveLayout({ order: defaultOrder(), hidden: ["markPx", "midPx", "oraclePx"], widths: {} });
+      return;
+    }
+    const defs = group === "hip3" ? hip3Columns : group === "spot" ? spotColumns : watchColumns;
+    saveLayout({
+      order: defs.map((c) => c.key),
+      hidden: group === "watch" ? [] : ["open", "high", "low", "previousClose", "weekChange", "monthChange"],
+      widths: {},
+    });
+  };
+  const columnMenu = (key: string, position: { x: number; y: number }) => {
+    const cols = visibleColumns();
+    const index = cols.findIndex((c) => c.key === key);
+    const left = cols[index - 1];
+    const right = cols[index + 1];
+    const item = (label: string, onSelect: () => void, disabled = false) => ({ label: tr(label), onSelect, disabled });
+    void Menu.popup([
+      item("升序排列", () => { sort.set(key); descending.set(false); resetScroll(); }, key === "watch"),
+      item("降序排列", () => { sort.set(key); descending.set(true); resetScroll(); }, key === "watch"),
+      item("取消排序", () => { sort.set(""); resetScroll(); }, !sort()),
+      { type: "separator" },
+      item("向左移动", () => left && move(key, -1), !left),
+      item("向右移动", () => right && move(key, 1), !right),
+      item("移到最前", () => {
+        const order = arranged().map((c) => c.key).filter((k) => k !== key);
+        saveLayout({ ...currentLayout(), order: [key, ...order] });
+      }, index <= 0),
+      item("移到最后", () => {
+        const order = arranged().map((c) => c.key).filter((k) => k !== key);
+        saveLayout({ ...currentLayout(), order: [...order, key] });
+      }, index < 0 || index === cols.length - 1),
+      { type: "separator" },
+      item("隐藏此列", () => {
+        if (key === "name") return;
+        saveLayout({ ...currentLayout(), hidden: [...currentLayout().hidden, key] });
+      }, key === "name" || currentLayout().hidden.includes(key)),
+      {
+        label: tr("显示栏目"),
+        submenu: arranged().map((c) => ({
+          label: tr(c.title),
+          checked: c.key === "name" || !currentLayout().hidden.includes(c.key),
+          disabled: c.key === "name",
+          onSelect: () => {
+            const hidden = currentLayout().hidden.includes(c.key)
+              ? currentLayout().hidden.filter((k) => k !== c.key)
+              : [...currentLayout().hidden, c.key];
+            saveLayout({ ...currentLayout(), hidden });
+          },
+        })),
+      },
+      { type: "separator" },
+      item("恢复此列宽度", () => setColumnWidth(key, null), currentLayout().widths[key] === undefined),
+      item("恢复默认栏目", restoreDefaultLayout),
+    ], position);
   };
   const move = (key: string, delta: number) => {
     const order = arranged().map((c) => c.key);
@@ -508,8 +655,8 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
     saveLayout({ ...currentLayout(), order });
   };
   const sortBy = (key: string) => {
-    if (key === "index" || key === "watch") return;
-    const textual = ["symbol", "name", "exchange", "dex", "market", "category", "base", "quote", "canonical", "priceSource", "precision", "status"].includes(key);
+    if (key === "watch") return;
+    const textual = ["name", "exchange", "dex", "market", "category", "base", "quote", "canonical", "priceSource", "precision", "status"].includes(key);
     if (sort() !== key) {
       sort.set(key);
       descending.set(!textual);
@@ -574,7 +721,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
     const l = () => (side === "卖" ? book()?.asks : book()?.bids)?.[i];
     return (
       <View class="flex-row items-center" style={{ height: 19 }}>
-        <Text class="w-10 text-xs text-[#f0f0f0]">{`${side}${i < 5 ? "一二三四五"[i] : String(i + 1)}`}</Text>
+        <Text class="w-10 text-xs text-[#f0f0f0]">{i < 5 ? `${side}${"一二三四五"[i]}` : `${tr(side)}${i + 1}`}</Text>
         <Text raw class={`w-24 text-xs ${relativeTone(l()?.price)}`}>{price(l()?.price)}</Text>
         <Text raw class="flex-1 text-right text-xs text-[#d8d800]">{fmt(l()?.size, Number(q().szDecimals ?? 5))}</Text>
         <View class="ml-2 w-16 items-end">
@@ -626,7 +773,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
           key: "dex", label: "DEX",
           options: (m.dexes ?? []).map((d: HL) => ({
             value: String(d.dex),
-            label: `${d.dex}${d.fullName && d.fullName !== d.dex ? ` · ${d.fullName}` : ""}${d.active === false ? "（已移除）" : ""}`,
+            label: `${d.dex}${d.fullName && d.fullName !== d.dex ? ` · ${d.fullName}` : ""}${d.active === false ? tr("（已移除）") : ""}`,
           })),
         },
         {
@@ -694,14 +841,14 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
       ) : null}
       {selected() ? (
         <View class="relative min-h-0 flex-1 flex-row bg-background" accessibilityLabel="Hyperliquid合约详情">
-          <View class="w-7 shrink-0 flex-col overflow-hidden bg-sidebar">
+          <View class={`${compactChinese() ? "w-7" : "w-20"} shrink-0 flex-col overflow-hidden bg-sidebar`}>
             {["分时图", "K线图", "资金费率", "持仓量", "合约资料"].map((tab) => {
               const active = () => tab === "分时图"
                 ? lowerTab() === "逐笔成交" && interval() === "timeshare"
                 : tab === "K线图" ? lowerTab() === "逐笔成交" && interval() !== "timeshare"
                 : lowerTab() === tab;
               return (
-                <View class={`w-7 flex-col items-center gap-1 overflow-hidden py-4 ${active() ? "bg-accent" : "bg-sidebar hover:bg-muted"}`}
+                <View class={`${compactChinese() ? "w-7" : "w-20"} flex-col items-center gap-1 overflow-hidden py-4 ${active() ? "bg-accent" : "bg-sidebar hover:bg-muted"}`}
                   accessibilityLabel={tab}
                   style={{ display: selectedMarket() === "spot" && (tab === "资金费率" || tab === "持仓量") ? "none" : "flex" }}
                   onPress={() => {
@@ -715,8 +862,8 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                       lowerTab.set(tab);
                     }
                   }}>
-                  {tab.split("").map((ch) => (
-                    <Text class={`text-sm ${active() ? "text-accent-foreground" : "text-sidebar-foreground"}`} style={{ lineHeight: 20 }}>{ch}</Text>
+                  {(compactChinese() ? [...tr(tab)] : [tr(tab)]).map((part) => (
+                    <Text class={`text-center text-sm ${active() ? "text-accent-foreground" : "text-sidebar-foreground"}`} style={{ lineHeight: 20, numberOfLines: 2 }}>{part}</Text>
                   ))}
                 </View>
               );
@@ -734,7 +881,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                       interval.set(i);
                       if (i !== "timeshare") lastCandleInterval = i;
                     }}>
-                    <Text raw class={`text-xs ${interval() === i ? "text-[#d8d800]" : "text-[#c8c8c8]"}`}>{i === "timeshare" ? "分时" : i}</Text>
+                    <Text class={`text-xs ${interval() === i ? "text-[#d8d800]" : "text-[#c8c8c8]"}`}>{i === "timeshare" ? "分时" : i}</Text>
                   </View>
                 ))}
                 <View class="flex-1" />
@@ -744,43 +891,23 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                 <Text class={`shrink-0 px-1 text-xs ${data()?.live ? "text-muted-foreground" : "text-[#e8b04a]"}`}>{connection()}</Text>
               </View>
             </If>
-            <If when={lowerTab() !== "逐笔成交"}>
-              <View class="h-6 shrink-0 flex-row items-center gap-3 border-b border-[#402020] px-2">
-                <Text raw class="text-xs text-[#d8d800]">{`${selectedMarket() === "spot" ? `${q().displaySymbol ?? selected()} [${selected()}]` : selected()}(Hyperliquid)`}</Text>
-                <Text class="text-xs text-[#f0f0f0]">{selectedMarket() === "spot" && lowerTab() === "合约资料" ? "现货资料" : lowerTab()}</Text>
-              </View>
+            <If when={lowerTab() === "资金费率"}>
+              <HyperFundingPage symbol={selected} detail={detail} now={() => data()?.serverTime} />
+            </If>
+            <If when={lowerTab() === "持仓量"}>
+              <HyperOpenInterestPage symbol={selected} detail={detail} />
+            </If>
+            <If when={lowerTab() === "合约资料"}>
+              {selectedMarket() === "spot" ? (
+                <View class="h-6 shrink-0 flex-row items-center gap-3 border-b border-[#402020] px-2">
+                  <Text raw class="text-xs text-[#d8d800]">{`${q().displaySymbol ?? selected()} [${selected()}](Hyperliquid)`}</Text>
+                  <Text class="text-xs text-[#f0f0f0]">现货资料</Text>
+                </View>
+              ) : <PageHeader symbol={selected()} page="合约资料" detail={detail} />}
               <Scroll class="min-h-0 flex-1">
-                {              lowerTab() === "资金费率" ? (
-                <View class="gap-1 p-2">
-                  <Text class="text-xs text-muted-foreground">资金费率按 API 返回值换算为百分比。不同平台的结算周期可能不同。</Text>
-                  {(detail()?.predictedFundings ?? []).map((p: HL) => (
-                    <Metric label={`预测 ${p.venue}`} value={`${fmt(p.fundingPct, 4, "%")}　下次时间 ${utc(p.nextFundingTime, true)} UTC`} />
-                  ))}
-                  {(detail()?.funding ?? []).slice().reverse().map((f: HL) => (
-                    <View class="flex-row gap-4">
-                      <Text raw class="w-44 text-xs text-sidebar-foreground">{`${utc(f.time, true)} UTC`}</Text>
-                      <Metric label="资金费率" value={fmt(f.fundingPct, 4, "%")} color={tone(f.fundingPct)} />
-                      <Metric label="溢价原值" value={f.premium ?? "--"} />
-                    </View>
-                  ))}
-                </View>
-              ) : lowerTab() === "持仓量" ? (
-                <View class="gap-1 p-2">
-                  <Text class="text-xs text-muted-foreground">
-                    {`本地每 ${Math.round((data()?.config?.oiIntervalMs ?? 60000) / 1000)} 秒采样一次。UTC 日初没有采样时，日增仓显示 --。`}
-                  </Text>
-                  {(detail()?.oiHistory ?? []).slice().reverse().slice(0, 120).map((o: HL) => (
-                    <View class="flex-row gap-4">
-                      <Text raw class="w-44 text-xs text-sidebar-foreground">{`${utc(o.time, true)} UTC`}</Text>
-                      <Metric label="持仓量" value={fmt(o.openInterest, Number(q().szDecimals ?? 5))} />
-                      <Metric label="标记价" value={price(o.markPx)} />
-                    </View>
-                  ))}
-                </View>
-              ) : lowerTab() === "合约资料" ? (
-                <View class="gap-2 p-2">
+                <View class={selectedMarket() === "spot" ? "gap-2 p-2" : ""}>
                   <HyperMarketInfo detail={detail} />
-                  <View class="gap-1">
+                  <View class={`gap-1 ${selectedMarket() === "spot" ? "" : "p-2"}`}>
                     <Text class="text-xs text-[#d8d800]">自定义显示名称</Text>
                     <View class="w-96 max-w-full flex-row items-center gap-2">
                       <Input value={displayName()} placeholder="自定义显示名称" accessibilityLabel="Hyperliquid显示名称" onChange={(v) => displayName.set(v)} />
@@ -793,7 +920,6 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                     </View>
                   </View>
                 </View>
-              ) : null}
               </Scroll>
             </If>
           </View>
@@ -803,12 +929,12 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
             <View class="shrink-0 border border-[#c04040] px-1 pb-1">
               <View class="gap-1 py-1">
                 <Text raw class="text-sm text-[#d8d800]" style={{ numberOfLines: 2 }}>{
-                  selectedMarket() === "spot" ? `${q().displaySymbol ?? selected()} · Hyperliquid 现货`
+                  selectedMarket() === "spot" ? tr("{0} · Hyperliquid 现货").replace("{0}", String(q().displaySymbol ?? selected()))
                   : selectedMarket() === "hip3" ? `${selected()} · Hyperliquid HIP-3`
-                  : `${selected()} · Hyperliquid 永续合约`
+                  : tr("{0} · Hyperliquid 永续合约").replace("{0}", String(selected()))
                 }</Text>
                 <View class="flex-row items-center justify-end gap-2">
-                  <Text raw class="text-xs text-muted-foreground">
+                  <Text class="text-xs text-muted-foreground">
                     {!book() ? "等待盘口" : book().isStale ? "等待同步" : "实时"}
                   </Text>
                   <Text class="text-xs text-[#d8d800]" onPress={() => void act("watch", { symbol: selected(), enabled: !q().watch })}>
@@ -834,7 +960,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
               <View class="h-px bg-[#802020]" />
               <If when={selectedMarket() !== "perp"}>
                 <View class="flex-row items-center justify-between py-1">
-                  <Text raw class="text-xs text-muted-foreground">{`买一 ${price(q().bid)}　卖一 ${price(q().ask)}　价差 ${price(q().spread)}`}</Text>
+                  <Text raw class="text-xs text-muted-foreground">{tr("买一 {0}　卖一 {1}　价差 {2}").replace("{0}", price(q().bid)).replace("{1}", price(q().ask)).replace("{2}", price(q().spread))}</Text>
                   <Text class="text-xs text-[#d8d800]" accessibilityLabel="Hyperliquid切换盘口深度"
                     onPress={() => bookDepth.set(bookDepth() === 5 ? 20 : 5)}>
                     {bookDepth() === 5 ? "显示20档" : "显示5档"}
@@ -873,22 +999,22 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
               ) : (
                 <>
                   <View class="h-5 shrink-0 flex-row items-center">
-                    <Text class="w-16 text-xs text-[#909090]">时间 UTC</Text>
-                    <Text class="w-10 text-xs text-[#909090]">方向</Text>
-                    <Text class="flex-1 text-right text-xs text-[#909090]">价格</Text>
-                    <Text class="flex-1 text-right text-xs text-[#909090]">数量</Text>
-                    <Text class="flex-1 text-right text-xs text-[#909090]">成交额</Text>
+                    <Text class="w-16 shrink-0 text-xs text-[#909090]" style={{ numberOfLines: 1 }}>时间 UTC</Text>
+                    <Text class={`${compactChinese() ? "w-10" : "w-24"} shrink-0 text-xs text-[#909090]`} style={{ numberOfLines: 1 }}>方向</Text>
+                    <Text class="min-w-0 flex-1 text-right text-xs text-[#909090]" style={{ numberOfLines: 1 }}>价格</Text>
+                    <Text class="min-w-0 flex-1 text-right text-xs text-[#909090]" style={{ numberOfLines: 1 }}>数量</Text>
+                    <Text class="min-w-0 flex-1 text-right text-xs text-[#909090]" style={{ numberOfLines: 1 }}>成交额</Text>
                   </View>
                   <Scroll class="min-h-0 flex-1">
-                    {(detail()?.trades ?? []).map((tr: HL) => (
+                    {(detail()?.trades ?? []).map((trade: HL) => (
                       <View class="h-5 shrink-0 flex-row items-center">
-                        <Text raw class="w-16 text-xs text-[#909090]">{utc(tr.time)}</Text>
-                        <Text class={`w-10 text-xs ${tr.side === "B" ? "text-up" : tr.side === "A" ? "text-down" : "text-foreground"}`} style={{ fontSize: 10 }}>
-                          {tr.side === "B" ? "主动买" : tr.side === "A" ? "主动卖" : "未知"}
+                        <Text raw class="w-16 shrink-0 text-xs text-[#909090]" style={{ numberOfLines: 1 }}>{utc(trade.time)}</Text>
+                        <Text class={`${compactChinese() ? "w-10" : "w-24"} shrink-0 text-xs ${trade.side === "B" ? "text-up" : trade.side === "A" ? "text-down" : "text-foreground"}`} style={{ fontSize: 10, numberOfLines: 1 }}>
+                          {trade.side === "B" ? "主动买" : trade.side === "A" ? "主动卖" : "未知"}
                         </Text>
-                        <Text raw class={`flex-1 text-right text-xs ${relativeTone(tr.price)}`}>{price(tr.price)}</Text>
-                        <Text raw class={`flex-1 text-right text-xs ${tr.side === "B" ? "text-up" : tr.side === "A" ? "text-down" : "text-foreground"}`}>{fmt(tr.size, Number(q().szDecimals ?? 5))}</Text>
-                        <Text raw class="flex-1 text-right text-xs text-[#d8d800]">{compact(tr.notional)}</Text>
+                        <Text raw class={`min-w-0 flex-1 text-right text-xs ${relativeTone(trade.price)}`} style={{ numberOfLines: 1 }}>{price(trade.price)}</Text>
+                        <Text raw class={`min-w-0 flex-1 text-right text-xs ${trade.side === "B" ? "text-up" : trade.side === "A" ? "text-down" : "text-foreground"}`} style={{ numberOfLines: 1 }}>{fmt(trade.size, Number(q().szDecimals ?? 5))}</Text>
+                        <Text raw class="min-w-0 flex-1 text-right text-xs text-[#d8d800]" style={{ numberOfLines: 1 }}>{compact(trade.notional)}</Text>
                       </View>
                     ))}
                   </Scroll>
@@ -912,18 +1038,6 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
         </View>
       ) : (
         <View class="min-h-0 flex-1">
-          <View class="shrink-0 flex-row flex-wrap items-center gap-2 border-b border-border px-2 py-1">
-            <View class="w-52 flex-row"><Input value={search()} placeholder="搜索合约" accessibilityLabel="搜索Hyperliquid合约" onChange={(v) => { search.set(v); resetScroll(); }} /></View>
-            <Text class="text-xs text-muted-foreground">24h涨幅%</Text>
-            <View class="w-20 flex-row"><Input value={minChange()} placeholder="最小值" accessibilityLabel="Hyperliquid最小涨幅" onChange={(v) => { minChange.set(v); resetScroll(); }} /></View>
-            <Text class="text-xs text-muted-foreground">至</Text>
-            <View class="w-20 flex-row"><Input value={maxChange()} placeholder="最大值" accessibilityLabel="Hyperliquid最大涨幅" onChange={(v) => { maxChange.set(v); resetScroll(); }} /></View>
-            <Button label={data()?.showDelisted ? "隐藏已下架" : "显示已下架"} size="sm"
-              onPress={() => void act("setting", { key: "showDelisted", value: !data()?.showDelisted })} />
-            <Button label="回到首列" size="sm" onPress={() => horizontal?.scrollTo({ x: 0, animated: false })} />
-            <Button label="列配置" size="sm" selected={showColumns()} onPress={() => showColumns.set(!showColumns())} />
-            <Text raw class="text-xs text-muted-foreground">{`${rows().length} 个合约`}</Text>
-          </View>
           <If when={mode() !== "perp"}>
             <View class="shrink-0 flex-row flex-wrap items-center gap-2 border-b border-border px-2 py-1">
               {filterDefinitions().map((def) => (
@@ -951,7 +1065,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
               <If when={mode() === "hip3" && !!filters().dex}>
                 <Text raw class="text-xs text-muted-foreground">{(() => {
                   const d = (data()?.markets?.dexes ?? []).find((x: HL) => x.dex === filters().dex);
-                  return d ? `${d.fullName ?? d.dex}　部署者 ${d.deployer ?? "—"}　共 ${d.count} 个合约` : "";
+                  return d ? tr("{0}　部署者 {1}　共 {2} 个合约").replace("{0}", String(d.fullName ?? d.dex)).replace("{1}", String(d.deployer ?? "—")).replace("{2}", String(d.count ?? "")) : "";
                 })()}</Text>
               </If>
             </View>
@@ -974,51 +1088,41 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
               </View>
             </If>
           </If>
-          {showColumns() ? (
-            <Scroll class="h-44 shrink-0 border-b border-border">
-              <View class="flex-row flex-wrap gap-1 p-2">
-                {arranged().map((c) => (
-                  <View class="w-64 flex-row items-center gap-1">
-                    <View class="flex-1 flex-row">
-                      <Button label={c.title} size="sm" selected={!currentLayout().hidden.includes(c.key)} disabled={c.key === "symbol"}
-                        onPress={() => {
-                          const hidden = currentLayout().hidden.includes(c.key)
-                            ? currentLayout().hidden.filter((k) => k !== c.key)
-                            : [...currentLayout().hidden, c.key];
-                          saveLayout({ ...currentLayout(), hidden });
-                        }} />
-                    </View>
-                    <Button label="←" accessibilityLabel={`左移 ${c.title}`} size="sm" onPress={() => move(c.key, -1)} />
-                    <Button label="→" accessibilityLabel={`右移 ${c.title}`} size="sm" onPress={() => move(c.key, 1)} />
-                  </View>
-                ))}
-                <Button label="恢复默认栏目" size="sm" onPress={() => {
-                  const group = layoutGroup();
-                  if (group === "perp") {
-                    saveLayout({ order: defaultOrder(), hidden: ["markPx", "midPx", "oraclePx"] });
-                  } else {
-                    const defs = group === "hip3" ? hip3Columns : group === "spot" ? spotColumns : watchColumns;
-                    saveLayout({
-                      order: defs.map((c) => c.key),
-                      hidden: group === "watch" ? [] : ["open", "high", "low", "previousClose", "weekChange", "monthChange"],
-                    });
-                  }
-                }} />
-              </View>
-            </Scroll>
-          ) : null}
           <View class="min-h-0 flex-1 flex-row">
             <Scroll horizontal scrollbar={false} class="min-h-0 min-w-0 flex-1" accessibilityLabel="Hyperliquid行情列表" ref={(r) => { horizontal = r; }}>
-              <View class="min-h-0 flex-col" style={{ width: width(), minWidth: "100%", height: "100%" }}>
+              <View class="relative min-h-0 flex-col" style={{ width: width(), minWidth: "100%", height: "100%" }}>
                 <View class="shrink-0 flex-row border-b border-[#704819]" style={{ height: 28 }}>
-                  {visibleColumns().map((c) => (
-                    <View class="shrink-0 justify-center px-1 hover:bg-accent" style={{ width: c.width }}
-                      accessibilityLabel={`Hyperliquid排序 ${c.title}`} onPress={() => sortBy(c.key)}>
+                  <Each of={visibleColumns()} key={(c) => c.key}>
+                    {(column) => (
+                    <View class="relative shrink-0 justify-center px-1 hover:bg-accent" style={{ width: column().width }}
+                      accessibilityLabel={`Hyperliquid排序 ${column().title}`}
+                      onPress={() => {
+                        if (suppressHeaderPress) {
+                          suppressHeaderPress = false;
+                          return;
+                        }
+                        sortBy(column().key);
+                      }}
+                      onContextMenu={(event) => columnMenu(column().key, event.pagePosition)}>
                       <Text class="text-xs text-[#00c8c8]" style={{ numberOfLines: 1 }}>
-                        {`${c.title}${sort() === c.key ? (descending() ? " ▼" : " ▲") : ""}`}
+                        {`${column().title}${sort() === column().key ? (descending() ? " ▼" : " ▲") : ""}`}
                       </Text>
+                      <View
+                        class={`absolute right-0 top-0 bottom-0 z-10 border-r ${resizing() === column().key ? "border-[#c8a050]" : "border-transparent hover:border-[#8a7848]"}`}
+                        style={{ width: RESIZE_HANDLE_WIDTH, cursor: "col-resize" }}
+                        accessibilityLabel={`调整列宽 ${column().title}`}
+                        focusable={false}
+                        onPress={(event) => {
+                          if (event?.clickCount === 2) setColumnWidth(column().key, null);
+                        }}
+                        onTouchStart={(event) => beginResize(column().key, event)}
+                        onTouchMove={(event) => updateResize(event)}
+                        onTouchEnd={(event) => endResize(event)}
+                        onTouchCancel={() => cancelResize()}
+                      />
                     </View>
-                  ))}
+                    )}
+                  </Each>
                 </View>
                 <View class="min-h-0 flex-1" onLayout={(e) => {
                   if (height() !== e.bounds.size.height) height.set(e.bounds.size.height);
@@ -1028,7 +1132,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                     onScroll={({ offset }) => { if (scrollY() !== offset.y) scrollY.set(offset.y); }}>
                     {first() > 0 ? <View style={{ height: first() * ROW }} /> : null}
                     <Each of={visibleRows()} key={(r) => r.symbol}>
-                      {(r, i) => (
+                      {(r) => (
                       <View class={`shrink-0 flex-row items-center border-b border-[#181818] ${highlighted() === r().symbol ? "bg-[#173a5e] hover:bg-[#173a5e]" : "hover:bg-accent"}`}
                         style={{ height: ROW, cursor: "pointer" }} accessibilityLabel={`查看 Hyperliquid ${r().symbol}`}
                         accessibilityState={{ selected: highlighted() === r().symbol }}
@@ -1037,7 +1141,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                           const symbol = String(r().symbol);
                           const watched = !!r().watch;
                           highlighted.set(symbol);
-                          void Menu.popup([
+                          void Menu.popup(translateMenuItems([
                             { label: "查看K线图", onSelect: () => {
                               open(symbol);
                               highlighted.set(symbol);
@@ -1057,26 +1161,21 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                             } },
                             { type: "separator" },
                             { label: "刷新行情", onSelect: () => void act("refresh", { mode: mode() }) },
-                          ], event.pagePosition);
+                          ]), event.pagePosition);
                         }}>
-                        <Each of={visibleColumns()} key={(c) => `${c.key}|${c.title}|${c.width}`}>
-                          {(column) => {
-                            const c = untracked(column);
-                            return (
-                          <View class="shrink-0 self-stretch justify-center px-1" style={{ width: c.width }}
-                            onPress={c.key === "watch"
-                              ? () => void act("watch", { symbol: r().symbol, enabled: !r().watch })
-                              : c.key === "symbol" ? (event) => pressRow(r().symbol, event?.clickCount) : undefined}
-                            accessibilityLabel={c.key === "watch" ? `Hyperliquid自选 ${r().symbol}`
-                              : c.key === "symbol" ? `Hyperliquid代码 ${r().symbol}` : undefined}>
+                        <Each of={visibleColumns()} key={(c) => c.key}>
+                          {(column) => (
+                          <View class="shrink-0 self-stretch justify-center px-1" style={{ width: column().width }}
+                            onPress={column().key === "watch"
+                              ? () => void act("watch", { symbol: r().symbol, enabled: !r().watch }) : undefined}
+                            accessibilityLabel={column().key === "watch" ? `Hyperliquid自选 ${r().symbol}` : undefined}>
                             <Text raw
-                              class={`text-xs ${c.kind === "text" ? "text-foreground" : ["last", "markPx", "change", "changePct"].includes(c.key) ? tone(r().change) : c.kind === "pct" || c.kind === "signed" ? tone(r()[c.key]) : "text-foreground"}`}
+                              class={`text-xs ${column().kind === "text" ? "text-foreground" : ["last", "markPx", "change", "changePct"].includes(column().key) ? tone(r().change) : column().kind === "pct" || column().kind === "signed" ? tone(r()[column().key]) : "text-foreground"}`}
                               style={{ numberOfLines: 1, fontVariant: "tabular-nums" }}>
-                              {cell(r(), c, first() + i())}
+                              {column().key === "name" ? cell(r(), column()) : tr(cell(r(), column()))}
                             </Text>
                           </View>
-                            );
-                          }}
+                          )}
                         </Each>
                       </View>
                       )}
@@ -1099,6 +1198,10 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                     ) : null}
                   </Scroll>
                 </View>
+                <If when={!!resizing() && resizeGuideX() > 0}>
+                  <View class="absolute top-0 bottom-0 z-20 bg-[#c8a050]"
+                    style={{ left: resizeGuideX() - 1, width: 1, pointerEvents: "none" }} />
+                </If>
               </View>
             </Scroll>
             <Scrollbar scroll={vertical} mode="always" class="w-3.5 shrink-0 bg-[#2a2a2a] px-1 py-0.5"
@@ -1113,7 +1216,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
               ? "HIP-3 列表涨跌以标记价和24小时参考价计算。资金费率为各市场 API 原始费率，结算周期以对应 DEX 规则为准。持仓金额按持仓量 × 标记价估算。"
               : mode() === "watch" || mode() === "browse"
               ? "自选和浏览记录包含永续合约、HIP-3 合约及现货。涨跌按价格来源列所示价格和24小时参考价计算。"
-              : `列表涨跌以标记价和24小时参考价计算；周、月涨幅以 UTC 上一完整周期收盘价计算。资金费率为 API 原始费率。速涨 ${Math.round((data()?.config?.fastWindowMs ?? 60000) / 1000)} 秒，现涨 ${Math.round((data()?.config?.currentWindowMs ?? 300000) / 1000)} 秒，仅对已订阅逐笔的合约计算。`}
+              : "列表涨跌以标记价和24小时参考价计算；周、月涨幅以 UTC 上一完整周期收盘价计算。资金费率为 API 原始费率。"}
           </Text>
         </View>
       )}

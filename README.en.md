@@ -48,7 +48,7 @@ This project uses **NSH 0.10.1**. It does not use Electron, Tauri, or a browser 
 - Main window, menus, live quotes, candlesticks, timeshare, Tick, options, and news.
 - Local historical data, watchlists, drawings, indicators, formulas, and price alerts.
 - Cross-platform desktop architecture: shared UI and business core, without Electron or a full-window WebView.
-- Documentation is available in ten languages. The application UI currently supports Simplified Chinese and English.
+- Documentation and the application UI are available in ten languages: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, French, German, Spanish, Portuguese, and Russian.
 - System tray on macOS, Windows and Linux: closing the window keeps QuantFalcon running in the tray; the tray icon, the Dock/taskbar icon, or a second launch restores it.
 - Live trading stays disabled. Prices and fills are not filled with simulated data.
 

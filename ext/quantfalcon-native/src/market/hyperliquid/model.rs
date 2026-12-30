@@ -262,6 +262,10 @@ impl Context {
     pub fn get(&self, k: &str) -> Option<Decimal> {
         self.values.get(k).copied().flatten()
     }
+    /// Volume-weighted average price over the exchange's rolling 24 hours.
+    pub fn average_price(&self) -> Option<Decimal> {
+        div(self.get("dayNtlVlm"), self.get("dayBaseVlm")).map(|x| x.round_dp(12))
+    }
     pub fn json(&self) -> Value {
         let mut out = serde_json::Map::new();
         for k in CTX_FIELDS {

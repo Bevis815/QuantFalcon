@@ -20,6 +20,7 @@ async function openJ2701(app: Awaited<ReturnType<typeof open>>) {
   await app.press("加入自选");
   await app.waitFor("焦炭2701");
   await app.press("查看 J2701");
+  await app.press("查看 J2701");
   await app.waitFor("本地K线主图");
   // The outer container exists before the bars; the inner chart appears with them.
   await app.waitUntil(() => app.count("本地K线主图") >= 2);

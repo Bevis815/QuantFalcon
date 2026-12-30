@@ -115,6 +115,7 @@ test("kline chart draws local j2701 day bars", async () => {
   await app.press("加入自选");
   await app.waitFor("焦炭2701");
   await app.press("查看 J2701");
+  await app.press("查看 J2701");
   await app.waitFor("本地K线主图");
   await app.waitFor("本地持仓量");
   const text = app.texts().join("\n");

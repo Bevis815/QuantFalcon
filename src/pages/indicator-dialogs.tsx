@@ -15,15 +15,17 @@ import {
   applyFormulaParams,
   boundParams,
   formulaCommonIndexes,
+  formulaGroups,
   formulaLibrary,
   formulasOf,
   invalidateFormulaLibrary,
+  isSystemCategory,
   libraryEntry,
   removeChartStudy,
   tickMainStudy,
   tickSubStudy,
-  userCategories,
 } from "./kline-studies";
+import { askManager, closeManagerPrompts, formulaError, ManagerMenuBar, ManagerPrompts } from "./indicator-manager-menu";
 import { MA_ALGORITHMS } from "./kline-paint";
 import { indicatorParams, maAlgorithm } from "../menus/state";
 import { klineHistoryPeriod } from "../store";
@@ -32,10 +34,7 @@ import { activeHyperToolbar } from "./hyperliquid-toolbar";
 import { hyperMainStudies, hyperStudyTarget, hyperSubStudies } from "./hyperliquid-indicators";
 
 const OWN_CATEGORY = "自编";
-const categories = () => [
-  "K线形态", "趋势分析", "摆动分析", "量仓分析", "编写示例", "其他", OWN_CATEGORY,
-  ...userCategories().filter((name) => name !== OWN_CATEGORY),
-];
+const categories = formulaGroups;
 type InsertItem = [name: string, usage: string];
 const COLORS: InsertItem[] = [
   ["COLORRED", "红色"], ["COLORGREEN", "绿色"], ["COLORBLUE", "蓝色"], ["COLORYELLOW", "黄色"], ["COLORMAGENTA", "紫红色"],
@@ -89,11 +88,7 @@ const paramDraft = signal<FormulaParamDto[]>([]);
 const managerCategory = signal("自编");
 const managerFile = signal("");
 const managerExpanded = signal("自编");
-const importPath = signal("");
-const exportPath = signal("");
 const managerNote = signal("");
-const importMenuOpen = signal(false);
-const managerPathMode = signal<"" | "import" | "export">("");
 const propertyMenuOpen = signal(false);
 
 function emptyParams(): FormulaParamDto[] {
@@ -107,6 +102,8 @@ function padParams(params: FormulaParamDto[]): FormulaParamDto[] {
 }
 
 export function openIndicatorManager() {
+  closeManagerPrompts();
+  managerNote.set("");
   indicatorManagerOpen.set(true);
 }
 
@@ -393,78 +390,15 @@ function ManagerBody() {
   };
   return (
     <View class="relative min-h-0 flex-1 bg-[#f0f0f0]">
-      <View class="h-7 flex-row items-center gap-3 border-b border-[#c0c0c0] px-2">
-        <Text class="text-sm text-black" onPress={() => setNotice("分组按QuantFalcon的指标分类排列。自己新建的指标在“自编”。")}>
-          分组管理
-        </Text>
-        <Text class="text-sm text-black" onPress={() => importMenuOpen.set(!importMenuOpen())}>
-          导入导出
-        </Text>
-      </View>
-      {importMenuOpen() ? (
-        <View class="absolute left-16 top-7 z-10 w-44 border border-[#808080] bg-[#f0f0f0] py-1">
-          {(
-            [
-              ["导入", "import"],
-              ["导出", "export"],
-              ["备份指标公式", "backup"],
-              ["恢复指标公式", "restore"],
-              ["云备份指标公式", "cloud"],
-            ] as const
-          ).map(([label, action]) => (
-            <Text
-              class="px-3 py-1 text-sm text-black"
-              onPress={() => {
-                importMenuOpen.set(false);
-                const entry = selected();
-                try {
-                  if (action === "cloud") {
-                    Core.cloudBackupFormulaLibrary();
-                    return;
-                  }
-                  if (action === "backup") {
-                    managerNote.set(`已备份到 ${Core.backupFormulaLibrary()}`);
-                    return;
-                  }
-                  if (action === "restore") {
-                    managerNote.set(`已恢复 ${Core.restoreFormulaLibrary()}`);
-                    invalidateFormulaLibrary();
-                    return;
-                  }
-                  if (!entry) {
-                    managerNote.set("请先选择公式。");
-                    return;
-                  }
-                  if (action === "export") {
-                    const dest = exportPath().trim();
-                    if (!dest) {
-                      managerPathMode.set("export");
-                      managerNote.set("请填写导出路径。");
-                      return;
-                    }
-                    Core.exportFormulaEntry(entry.category, entry.file, dest);
-                    managerNote.set(`已导出 ${entry.name}`);
-                    return;
-                  }
-                  const source = importPath().trim();
-                  if (!source) {
-                    managerPathMode.set("import");
-                    managerNote.set("请填写导入路径。");
-                    return;
-                  }
-                  Core.importFormulaEntry(managerCategory(), source);
-                  invalidateFormulaLibrary();
-                  managerNote.set("已导入公式。");
-                } catch (error) {
-                  managerNote.set(String(error));
-                }
-              }}
-            >
-              {label}
-            </Text>
-          ))}
-        </View>
-      ) : null}
+      <ManagerMenuBar
+        target={() => ({ group: managerCategory(), file: managerFile(), name: selected()?.name ?? "" })}
+        onGroup={(group) => {
+          managerCategory.set(group);
+          managerExpanded.set(group);
+          managerFile.set("");
+        }}
+        onNote={managerNote.set}
+      />
       <View class="min-h-0 flex-1 flex-row px-2 py-2">
         <Scroll class="w-64 border border-[#808080] bg-white">
           {categories().map((category) => (
@@ -516,19 +450,8 @@ function ManagerBody() {
             : detail()?.description || (selected() ? "该指标没有说明。" : "选择一个指标查看说明。")}
         </Text>
       </Scroll>
-      {managerPathMode() ? (
-        <View class="flex-row items-center gap-2 px-2 pb-1">
-          <Input
-            plain
-            value={managerPathMode() === "import" ? importPath() : exportPath()}
-            placeholder={managerPathMode() === "import" ? "导入路径" : "导出路径"}
-            accessibilityLabel={managerPathMode() === "import" ? "导入路径" : "导出路径"}
-            onChange={managerPathMode() === "import" ? importPath.set : exportPath.set}
-          />
-        </View>
-      ) : null}
       <View class="h-10 flex-row items-center gap-2 px-2">
-        <Button label="新建" size="sm" onPress={() => openFormulaEditor(userCategories().includes(managerCategory()) ? managerCategory() : OWN_CATEGORY, "")} />
+        <Button label="新建" size="sm" onPress={() => openFormulaEditor(isSystemCategory(managerCategory()) ? OWN_CATEGORY : managerCategory(), "")} />
         <Button
           label="修改"
           size="sm"
@@ -543,20 +466,28 @@ function ManagerBody() {
           size="sm"
           onPress={() => {
             const entry = selected();
-            if (!entry) return;
-            try {
-              const removed = Core.deleteFormulaEntry(entry.category, entry.file);
-              invalidateFormulaLibrary();
-              managerNote.set(
-                removed
-                  ? `已删除本机公式 ${entry.name}`
-                  : Core.formulaIsSystem(entry.category, entry.file)
-                    ? `${entry.name} 是系统指标，不能删除。`
-                    : "没有可删除的本机公式。",
-              );
-            } catch (error) {
-              managerNote.set(String(error));
+            if (!entry) {
+              managerNote.set("请选择要删除的指标！");
+              return;
             }
+            askManager({
+              text: "确定删除吗？",
+              onYes: () => {
+                try {
+                  const removed = Core.deleteFormulaEntry(entry.category, entry.file);
+                  invalidateFormulaLibrary();
+                  managerNote.set(
+                    removed
+                      ? `已删除本机公式 ${entry.name}`
+                      : Core.formulaIsSystem(entry.category, entry.file)
+                        ? `${entry.name} 是系统指标，不能删除。`
+                        : "没有可删除的本机公式。",
+                  );
+                } catch (error) {
+                  managerNote.set(formulaError(error));
+                }
+              },
+            });
           }}
         />
         <Button label="云分享" size="sm" onPress={() => setNotice("云分享未接入。")} />
@@ -564,6 +495,7 @@ function ManagerBody() {
         <Button label="关闭" size="sm" onPress={() => indicatorManagerOpen.set(false)} />
       </View>
       {managerNote() ? <Text class="px-2 pb-1 text-xs text-black">{managerNote()}</Text> : null}
+      <ManagerPrompts />
     </View>
   );
 }

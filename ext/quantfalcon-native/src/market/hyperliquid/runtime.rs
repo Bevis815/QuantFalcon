@@ -89,6 +89,8 @@ fn job_scope(job: &Job) -> String {
         Job::Trades(c) => format!("trades:{c}"),
         Job::Book(c) => format!("book-rest:{c}"),
         Job::Funding(c) => format!("funding:{c}"),
+        Job::FundingRange(c, _) => format!("funding-history:{c}"),
+        Job::Predicted => "predicted".into(),
         Job::Stats(c) => format!("stats:{c}"),
         Job::DiscoverHip3 => "hip3".into(),
         Job::Hip3(d) => format!("hip3:{d}"),

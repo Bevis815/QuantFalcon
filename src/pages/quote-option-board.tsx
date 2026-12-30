@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-import { computed, List, Scroll, View } from "nsh";
+import { computed, List, Scroll, signal, View } from "nsh";
 import { Text } from "../ui/localized";
 import type { ListRef, ScrollRef } from "nsh";
 import { Scrollbar } from "nsh/base";
@@ -454,15 +454,17 @@ function DataRow(props: {
   markMain?: boolean;
   markUnderlyingMain?: boolean;
   refreshPad?: boolean;
-  onPress: () => void;
+  selected?: boolean;
+  onPress: (clickCount?: number) => void;
 }) {
   // A row has some 35 cells and is refreshed every second: its numbers are worked out once.
   const quote = computed(() => quoteNumbers(props.row));
   return (
     <View
-      class="h-6 flex-row border-b border-[#242424] hover:bg-accent active:opacity-70"
+      class={`h-6 flex-row border-b border-[#242424] ${props.selected ? "bg-[#173a5e] hover:bg-[#173a5e]" : "hover:bg-accent active:opacity-70"}`}
       accessibilityLabel={`查看 ${props.row.symbol}`}
-      onPress={props.onPress}
+      accessibilityState={{ selected: !!props.selected }}
+      onPress={(event) => props.onPress(event?.clickCount)}
     >
       {props.refreshPad ? <View class="h-6 w-6 shrink-0" /> : null}
       {props.columns.map((column) => {
@@ -493,7 +495,8 @@ function QuoteTable(props: {
   onRefresh?: () => void;
   /** The first row on screen and how many are. */
   onVisible: (first: number, count: number) => void;
-  onOpen: (symbol: string) => void;
+  highlighted: () => string;
+  onPress: (symbol: string, clickCount?: number) => void;
 }) {
   let across: ScrollRef | undefined;
   let down: ListRef | undefined;
@@ -530,7 +533,8 @@ function QuoteTable(props: {
                 markMain={props.markMain}
                 markUnderlyingMain={props.markUnderlyingMain}
                 refreshPad={!!props.onRefresh}
-                onPress={() => props.onOpen(row().symbol)}
+                selected={props.highlighted() === row().symbol}
+                onPress={(clickCount) => props.onPress(row().symbol, clickCount)}
               />
             )}
           </List>
@@ -610,7 +614,7 @@ function underlyingPanelSort(row: UnderlyingRow, key: string): number | undefine
   return totalsValue(row, key);
 }
 
-function UnderlyingRankPanels(props: { rows: ContractLookupDto[]; onOpen: (symbol: string) => void }) {
+function UnderlyingRankPanels(props: { rows: ContractLookupDto[]; highlighted: () => string; onPress: (symbol: string, clickCount?: number) => void }) {
   return (
     <Scroll class="min-h-0 flex-1" accessibilityLabel="标的综合排名" scrollbar={false}>
       <View class="flex-row flex-wrap">
@@ -634,7 +638,7 @@ function UnderlyingRankPanels(props: { rows: ContractLookupDto[]; onOpen: (symbo
                 ))}
               </View>
               {shown.map((row) => (
-                <View class="h-5 flex-row items-center" accessibilityLabel={`查看 ${row.symbol}`} onPress={() => props.onOpen(row.symbol)}>
+                <View class={`h-5 flex-row items-center ${props.highlighted() === row.symbol ? "bg-[#173a5e]" : ""}`} accessibilityLabel={`查看 ${row.symbol}`} accessibilityState={{ selected: props.highlighted() === row.symbol }} onPress={(event) => props.onPress(row.symbol, event?.clickCount)}>
                   {panel.columns.map((column) => {
                     const cell = underlyingPanelValue(row, column);
                     return (
@@ -698,6 +702,14 @@ export function OptionBoard(props: {
   const rank = () => optionRankPage(props.page);
   const underlyingRank = () => props.page === "标的排名";
   const rankChrome = () => rank() || underlyingRank();
+  const highlighted = signal("");
+  const pressRow = (symbol: string, clickCount?: number) => {
+    if (clickCount === 2 && highlighted() === symbol) {
+      props.onOpen(symbol);
+      return;
+    }
+    highlighted.set(symbol);
+  };
 
   return (
     <View class="relative min-h-0 flex-1 flex-col bg-background">
@@ -857,7 +869,8 @@ export function OptionBoard(props: {
           followHint={props.followHint}
           onSeries={props.onSeries}
           onDismissFollowHint={props.onDismissFollowHint}
-          onOpen={props.onOpen}
+          highlighted={highlighted}
+          onPress={pressRow}
         />
       ) : null}
       {rank() && props.rankMode ? (
@@ -876,7 +889,7 @@ export function OptionBoard(props: {
                     const value = sortValue(row, panel);
                     const last = quoteNumbers(row).last;
                     return (
-                      <View class="h-5 flex-row items-center" accessibilityLabel={`查看 ${row.symbol}`} onPress={() => props.onOpen(row.symbol)}>
+                      <View class={`h-5 flex-row items-center ${highlighted() === row.symbol ? "bg-[#173a5e]" : ""}`} accessibilityLabel={`查看 ${row.symbol}`} accessibilityState={{ selected: highlighted() === row.symbol }} onPress={(event) => pressRow(row.symbol, event?.clickCount)}>
                         <Text class="min-w-0 flex-1 text-[#e6c15a]" style={{ fontSize: 12, numberOfLines: 1 }}>{row.name || row.symbol}</Text>
                         <Text class={`w-16 text-right ${toneClass(last.tone)}`} style={{ fontSize: 12 }}>{last.text}</Text>
                         <Text class="w-16 text-right text-foreground" style={{ fontSize: 12 }}>{value === undefined ? "—" : String(value)}</Text>
@@ -897,7 +910,8 @@ export function OptionBoard(props: {
           empty="本地合约表没有这一分类的合约"
           markUnderlyingMain
           onRefresh={props.onRefresh}
-          onOpen={props.onOpen}
+          highlighted={highlighted}
+          onPress={pressRow}
         />
       ) : null}
       {props.page === "期权条件筛选" ? (
@@ -907,11 +921,12 @@ export function OptionBoard(props: {
           rows={props.rows}
           empty={props.conditions.length === 0 ? "" : "没有符合条件的期权"}
           markUnderlyingMain
-          onOpen={props.onOpen}
+          highlighted={highlighted}
+          onPress={pressRow}
         />
       ) : null}
       {props.page === "期权VIX指数" ? (
-        <QuoteTable onVisible={props.onVisible} columns={VIX_COLUMNS} rows={props.rows} empty="本地没有期权VIX合约" onOpen={props.onOpen} />
+        <QuoteTable onVisible={props.onVisible} columns={VIX_COLUMNS} rows={props.rows} empty="本地没有期权VIX合约" highlighted={highlighted} onPress={pressRow} />
       ) : null}
       {underlyingRank() && !props.rankMode ? (
         <QuoteTable
@@ -921,11 +936,12 @@ export function OptionBoard(props: {
           empty="本地没有期权标的"
           markMain
           onRefresh={props.onRefresh}
-          onOpen={props.onOpen}
+          highlighted={highlighted}
+          onPress={pressRow}
         />
       ) : null}
       {underlyingRank() && props.rankMode ? (
-        <UnderlyingRankPanels rows={props.rows} onOpen={props.onOpen} />
+        <UnderlyingRankPanels rows={props.rows} highlighted={highlighted} onPress={pressRow} />
       ) : null}
       {rank() && !props.rankMode ? (
         <Scroll horizontal class="h-6 shrink-0 border-t border-[#2a2a2a] bg-[#161616]" scrollbar={false}>

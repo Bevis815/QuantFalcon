@@ -71,6 +71,7 @@ import { openDialog, toolbarButtons } from "../menus/state";
 import { DrawToolbarIcons } from "./kline-drawbar";
 import { activeHyperToolbar, type HyperChartAction } from "./hyperliquid-toolbar";
 import { setNotice } from "./trade-store";
+import { compactChinese } from "../i18n";
 import { ToolbarGlyph, ToolbarIcon } from "../ui/toolbar-icon";
 import {
   klineChartPage,
@@ -251,9 +252,21 @@ export function KlineToolbar(props: {
       {shown("hour") ? (
         <ToolbarIcon src={phIcon} tip="小时周期" accessibilityLabel="小时周期" selected={periodOn("60分钟")} onPress={() => openPeriod("60分钟")} />
       ) : null}
-      {shown("day") ? <ToolbarIcon src={pdayIcon} tip="日线" selected={periodOn("日线")} onPress={() => openPeriod("日线")} /> : null}
-      {shown("week") ? <ToolbarIcon src={pweekIcon} tip="周线" selected={periodOn("周线")} onPress={() => openPeriod("周线")} /> : null}
-      {shown("month") ? <ToolbarIcon src={pmonthIcon} tip="月线" selected={periodOn("月线")} onPress={() => openPeriod("月线")} /> : null}
+      {shown("day") ? (
+        compactChinese()
+          ? <ToolbarIcon src={pdayIcon} tip="日线" selected={periodOn("日线")} onPress={() => openPeriod("日线")} />
+          : <ToolbarGlyph label="D" tip="日线" accessibilityLabel="日线" selected={periodOn("日线")} onPress={() => openPeriod("日线")} />
+      ) : null}
+      {shown("week") ? (
+        compactChinese()
+          ? <ToolbarIcon src={pweekIcon} tip="周线" selected={periodOn("周线")} onPress={() => openPeriod("周线")} />
+          : <ToolbarGlyph label="W" tip="周线" accessibilityLabel="周线" selected={periodOn("周线")} onPress={() => openPeriod("周线")} />
+      ) : null}
+      {shown("month") ? (
+        compactChinese()
+          ? <ToolbarIcon src={pmonthIcon} tip="月线" selected={periodOn("月线")} onPress={() => openPeriod("月线")} />
+          : <ToolbarGlyph label="M" tip="月线" accessibilityLabel="月线" selected={periodOn("月线")} onPress={() => openPeriod("月线")} />
+      ) : null}
       {shown("quarter") ? (
         <ToolbarIcon src={menuQuarter} tip="季线" onPress={() => noteChartAction("本地没有季线周期")} />
       ) : null}
@@ -262,7 +275,9 @@ export function KlineToolbar(props: {
         <ToolbarIcon src={menuSecond} tip="秒周期" selected={secondOpen()} onPress={() => secondOpen.set(!secondOpen())} />
       ) : null}
       {shown("custom") ? (
-        <ToolbarIcon src={pcustomIcon} tip="自定义周期" selected={customOpen()} onPress={() => customOpen.set(!customOpen())} />
+        compactChinese()
+          ? <ToolbarIcon src={pcustomIcon} tip="自定义周期" selected={customOpen()} onPress={() => customOpen.set(!customOpen())} />
+          : <ToolbarGlyph label="C" tip="自定义周期" accessibilityLabel="自定义周期" selected={customOpen()} onPress={() => customOpen.set(!customOpen())} />
       ) : null}
       {shown("zoomin") ? (
         <ToolbarIcon src={zoomInIcon} tip="水平放大" accessibilityLabel="放大" onPress={() => chartAction("zoomin", () => zoomChart("in"))} />

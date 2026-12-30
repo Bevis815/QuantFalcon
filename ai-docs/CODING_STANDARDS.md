@@ -11,7 +11,7 @@
 4. **不留半成品**：没实现的能力明确返回 `not_implemented` / `not_connected`，或在界面写明未接入；不要把功能入口挂上去却什么都不做。
 5. **注释写“为什么”**：只在约束不明显时写（如 `// NSH: onPanelDropOutside leaves the dock layout unchanged until the app removes the panel after opening the new window.`、`// Keep this in sync with the native live session's board capacity.`）。不写复述代码的注释，不写任务/PR 相关注释，不写 TODO/FIXME（仓库当前为 0）。
 6. **文档注释是接口的一部分**：对 TSX 暴露的 Rust `pub` 项必须写 `///`（会变成 `.d.ts` 的 JSDoc，缺失会被 `nsh check` 警告）；Rust 模块顶部写 `//!` 说明职责与失败关闭边界。
-7. **语言**：代码注释以英文为主；DTO 字段名是协议/业务术语（中英混合均可）；错误文案与用户可见字符串可以是中文（多数 `CoreError::invalid` 与界面文案是中文）；界面英文由 `src/i18n/en.ts` 提供。
+7. **语言**：代码注释以英文为主；DTO 字段名是协议/业务术语（中英混合均可）；错误文案与用户可见字符串可以是中文（多数 `CoreError::invalid` 与界面文案是中文）；界面译文由 `src/i18n/` 下十种语言词典提供，细则见 [I18N.md](I18N.md)。
 
 ## 1. TypeScript / TSX 规范
 
@@ -73,11 +73,12 @@ if (sequence === querySequence) showLiveBars(symbol, next);
 ### 1.4 文案与国际化
 
 - 界面文字一律通过 `src/ui/localized` 的 `Text` / `Canvas` 渲染（自动调用 `tr()`），或对非文本属性显式 `tr()`：`title={tr(title)}`、`accessibilityLabel={tr(props.label)}`、菜单项 `label: tr(item.label)`。
-- 中文是源语言：代码里直接写中文；把英文条目加入 `src/i18n/en.ts`。格式：
+- 中文是源语言：代码里直接写中文；把同一源文案写入全部非源语言词典（`en.ts`、`zh-TW.ts`、`ja.ts`、`ko.ts`、`fr.ts`、`de.ts`、`es.ts`、`pt.ts`、`ru.ts`）。格式：
   - 精确匹配：`"登录中": "Logging in",`
-  - 带占位符：源 `"{0}：交易功能本轮暂缓，保持失败关闭。"` → 英文 `"{0}: Trading features are deferred for now and remain disabled (fail closed)."`（`tr()` 按 `{0}` 生成正则，按字面权重排序匹配）。
-  - 市场/品种/单位目录词条放 `src/i18n/en-market.ts`（这些文件顶部通过 `localSetting(...)` 引用本地值，注意导入顺序与缓存）。
-- `tr()` 内置对装饰符（排序箭头、勾选框、冒号）、复合句分隔符（`。；，：\n` 等）、空格分词、合约名（`螺纹钢2705`）、序列后缀（加权/主连/连续/指数/主力）、数量单位（`12手`、`1.5万` 等）与括号结构的递归处理；新增词典条目尽量写完整短语，避免和已有条目冲突。
+  - 带占位符：源 `"{0}：交易功能本轮暂缓，保持失败关闭。"` → 英文 `"{0}: Trading features are deferred for now and remain disabled (fail closed)."`（`tr()` 按 `{0}` 生成正则，按字面权重排序匹配）。其它语言同样保留 `{0}`。
+  - 市场/品种/单位目录词条放对应的 `*-market.ts`（这些文件顶部通过 `localSetting(...)` 引用本地值，注意导入顺序与缓存）。
+  - 完整清单见 [I18N.md](I18N.md)。缺键时 `src/i18n/catalog.test.ts` 失败。
+- `tr()` 内置对装饰符（排序箭头、勾选框、冒号）、复合句分隔符（`。；，：\n` 等）、空格分词、数量单位（`12手`、`1.5万` 等）与括号结构的递归处理；合约名称（如 `螺纹钢`、`螺纹钢2705`）保持源文案，不翻译。新增词典条目尽量写完整短语，避免和已有条目冲突。
 - 不要把可翻译文案拼成无法匹配的长字符串；需要拼接时优先用 `{0}` 模板或让 `Text` 的子元素分别翻译。
 - `accessibilityLabel` 也是测试选择器（如 `label:行情列表`、`label:自选代码`）与无障碍名称。改动前先 `grep` 测试里的用法；给新的关键容器/输入框补上 `accessibilityLabel` 便于测试与无障碍访问。
 
@@ -257,7 +258,7 @@ test("workspace tabs switch without inventing kline data", async () => {
 | `src/store.ts` / 行情显示 / 自选 | `nsh test App.test.tsx`、`App.columns.test.tsx`、`App.r1c.test.tsx`、`src/pages/quote-display.test.ts`、`src/pages/quote-board.test.ts` |
 | `App.tsx` / `src/menus/*` / 停靠布局 | `nsh test App.menus.test.tsx`、`App.parity.test.tsx`、`App.test.tsx`、`App.restore-check.test.tsx` |
 | K 线 / 指标 / 画线 / 公式 | `nsh test App.kline-chart.test.tsx`、`App.kline-draw.test.tsx`、`App.kline-parity.test.tsx`、`src/chart-geom.test.ts`、`src/drawing-shapes.test.ts`、`src/pages/kline-paint.test.ts` |
-| i18n | `nsh test App.language.test.tsx`、`App.brand.test.tsx` |
+| i18n | `nsh test src/i18n/catalog.test.ts`、`App.language.test.tsx`、`App.brand.test.tsx` |
 | Rust 模块 | `cargo test --manifest-path ext/quantfalcon-native/Cargo.toml <模块路径或测试名>`，再跑相关 TSX 测试 |
 | 大范围改动 / 结束前 | `nsh test`（全部）与 `cargo test` |
 
@@ -285,16 +286,16 @@ test("workspace tabs switch without inventing kline data", async () => {
 ### 配方 C：新增/修改界面文案
 
 1. 代码里写中文源文案，用 `Text`（来自 `src/ui/localized`）渲染；非 Text 属性显式 `tr(...)`。
-2. 在 `src/i18n/en.ts` 加英文翻译（键与源文案逐字一致，包括标点与占位符 `{0}`）；市场/单位/品种词条放 `en-market.ts`。
+2. 在全部非源语言词典加入同一键的译文（键与源文案逐字一致，包括标点与占位符 `{0}`）；市场/单位/品种词条放对应 `*-market.ts`。不要只补英文。
 3. 若原中文被测试引用（`app.waitFor("…")`、`app.press("…")`、`expect(app.texts())`），先搜 `grep -n "原文" App.*.test.tsx` 并决定是否同步更新测试。
-4. 验证 `nsh test App.language.test.tsx` 及相关 App 测试。
+4. 验证 `nsh test src/i18n/catalog.test.ts`、`nsh test App.language.test.tsx` 及相关 App 测试。
 
 ### 配方 D：新增一个对话框或独立窗口
 
 1. 小型对话框/经典 Windows 风格表单：用 `src/ui/dialog-kit.tsx` 的 `Dialog`、`Btn`、`Label`、`Check`、`Field`、`Choice`、`ListTable`，文件放 `src/menus/*-dialogs.tsx`。
 2. 需要由菜单打开且全局唯一的对话框：在 `src/menus/state.ts` 的 `DialogName` 联合类型中加入名字（窗口 id 自动为 `quantfalcon-<name>`），在 `src/menus/menus.tsx` 对应菜单项里 `onSelect: () => openDialog("name")`，并在 `App.tsx` 根 `View` 渲染带 `dialogOpen("name")` 判断的组件（参考 `AlertDialogs`、`PersonalDialogs`、`SystemDialogs`）。
 3. 非对话框的独立窗口：`Window.open(() => <Window id="…" title={tr(…)} defaultSize={…}>…</Window>, { id, … })`，渲染前检查 `Window.get(id)` 避免重复（参考 `App.tsx` 的 `openDetachedWindow`、`openKlineCopyWindow`）。
-4. 对话框里的 `accessibilityLabel` / 标题用中文并通过 `tr()` 翻译；为新对话框补英文词典。
+4. 对话框里的 `accessibilityLabel` / 标题用中文并通过 `tr()` 翻译；为新对话框补齐全部界面语言词典。
 5. 验证：在根目录新增/扩展 `App.*.test.tsx`，用 `app.press` 打开、`app.waitFor` 断言内容。
 
 ### 配方 E：新增纯逻辑模块 + 单测
@@ -334,7 +335,7 @@ test("workspace tabs switch without inventing kline data", async () => {
 - [ ] 改动的 TSX/TS 对应 `nsh test` 通过；涉及公共外壳/菜单/i18n 时跑了相应 `App.*.test.tsx`。
 - [ ] 没有伪造任何数据；没有打开真实交易或 `TRADE_ENTRIES`；没有引入凭据、私有文件或真实服务器地址。
 - [ ] 没改 `.nsh/` 生成物、`Cargo.lock`（除非 cargo 更新）、`LICENSE`、`CONTRIBUTING.md`、`SECURITY.md`、`THIRD_PARTY_NOTICES.md`。
-- [ ] 新中文文案有英文条目；新测试/文档与改动一致。
+- [ ] 新中文文案已写入全部界面语言词典；新测试/文档与改动一致。
 - [ ] 只改了必要的文件；最终说明里如实写明已验证与未验证的内容（例如无法在 Windows 宿主上目视检查时说明仅做了 headless 测试）。
 
 ## 6. 常见陷阱

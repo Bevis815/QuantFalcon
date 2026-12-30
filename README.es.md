@@ -48,7 +48,7 @@ Este proyecto usa **NSH 0.10.1**. No usa Electron, Tauri ni un envoltorio de nav
 - Ventana principal, menús, cotizaciones en vivo, velas, tiempo compartido, Tick, opciones y noticias.
 - Datos históricos locales, listas de seguimiento, dibujos, indicadores, fórmulas y alertas de precio.
 - Arquitectura de escritorio multiplataforma: interfaz y núcleo de negocio compartidos, sin Electron ni un WebView de ventana completa.
-- La documentación está disponible en diez idiomas. La interfaz de la aplicación admite actualmente chino simplificado e inglés.
+- La documentación y la interfaz de la aplicación están disponibles en diez idiomas: chino simplificado, chino tradicional, English, 日本語, 한국어, Français, Deutsch, Español, Português y Русский.
 - Bandeja del sistema en macOS, Windows y Linux: al cerrar la ventana principal, QuantFalcon sigue en la bandeja; el icono de la bandeja, el del Dock/barra de tareas o un segundo inicio restauran la ventana.
 - La negociación real permanece desactivada. Los precios y las ejecuciones no se rellenan con datos simulados.
 

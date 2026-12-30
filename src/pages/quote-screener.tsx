@@ -15,7 +15,7 @@ import {
   startLiveQuotes,
 } from "../store";
 import { Input } from "../ui/input";
-import { language, tr } from "../i18n";
+import { compactChinese, tr } from "../i18n";
 
 export type ScreenKind = "股票" | "期货";
 export const STOCK_SCREEN = "股票条件筛选";
@@ -75,7 +75,7 @@ export function Chip(props: { label: string; name?: string; selected?: boolean; 
 }
 
 export function localizedWidth(key: string, title: string, width: number): number {
-  if (language() === "zh-CN") return width;
+  if (compactChinese()) return width;
   const needed = key === "name" ? 200 : Math.ceil(tr(title).length * 6.6) + 22;
   return Math.max(width, needed);
 }

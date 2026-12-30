@@ -11,6 +11,7 @@ test("the timeshare chart shows several days around the previous settlement", as
   await app.press("加入自选");
   await app.waitFor("焦炭2701");
   await app.press("查看 J2701");
+  await app.press("查看 J2701");
   await app.waitFor("本地持仓量");
   await app.press("分时图 >> nth=0");
   await app.waitFor("label:历史分时价格曲线");

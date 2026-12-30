@@ -23,10 +23,10 @@ test("Hyperliquid shows public perpetual quotes, details and local watchlist", a
   await app.waitFor("最新价（标记价）");
 
   await shot(app, "initial");
-  await app.press("label:Hyperliquid排序 代码");
-  await app.waitFor("代码 ▲");
-  await app.press("label:Hyperliquid排序 代码");
-  await app.press("label:Hyperliquid排序 代码");
+  await app.press("label:Hyperliquid排序 合约名称");
+  await app.waitFor("合约名称 ▲");
+  await app.press("label:Hyperliquid排序 合约名称");
+  await app.press("label:Hyperliquid排序 合约名称");
 
   await app.scroll("label:Hyperliquid行情列表", 700);
   await app.wait(1500);
@@ -39,31 +39,35 @@ test("Hyperliquid shows public perpetual quotes, details and local watchlist", a
   await app.scroll("label:Hyperliquid合约行", -3000);
 
   expect(app.texts().includes("交易所")).toBe(false);
-  await app.press("列配置");
-  expect(app.texts().includes("交易所")).toBe(false);
-  await app.press("合约名称");
-  await app.press("列配置");
-  await app.waitUntil(() => !app.texts().includes("合约名称"));
-  await app.press("列配置");
-  await app.press("恢复默认栏目");
-  await app.press("列配置");
-  await app.waitFor("合约名称");
-  expect(app.texts().includes("交易所")).toBe(false);
+  expect(app.texts().includes("隐藏已下架")).toBe(false);
+  expect(app.texts().includes("显示已下架")).toBe(false);
+  expect(app.texts().includes("回到首列")).toBe(false);
+  expect(app.texts().includes("列配置")).toBe(false);
+  expect(app.texts().some((t) => t.endsWith("个合约"))).toBe(false);
+  expect(app.count("label:搜索Hyperliquid合约")).toBe(0);
+  expect(app.count("label:Hyperliquid最小涨幅")).toBe(0);
+  expect(app.count("label:Hyperliquid最大涨幅")).toBe(0);
+  expect(app.texts().includes("搜索合约")).toBe(false);
+  const nameWidth = app.layout("label:Hyperliquid排序 合约名称")?.width ?? 0;
+  await app.hover("label:调整列宽 合约名称");
+  await shot(app, "resize-hover");
+  await app.drag("label:调整列宽 合约名称", { x: 40 });
+  expect((app.layout("label:Hyperliquid排序 合约名称")?.width ?? 0) > nameWidth).toBe(true);
+  await app.rightClick("label:Hyperliquid排序 合约名称");
+  await app.chooseMenuItem("恢复默认栏目");
+  await app.waitUntil(() => app.layout("label:Hyperliquid排序 合约名称")?.width === nameWidth);
+  await shot(app, "list-toolbar");
 
-  await app.press("回到首列");
-  await app.type("label:搜索Hyperliquid合约", "BTC");
-  await app.waitUntil(() => app.count("label:查看 Hyperliquid ETH") === 0);
   await app.waitFor("label:查看 Hyperliquid BTC");
   await shot(app, "list");
 
   await app.press("label:Hyperliquid自选 BTC");
   await app.waitFor("★");
   expect(app.count("返回列表")).toBe(0);
-  await app.clear("label:搜索Hyperliquid合约");
   await app.press("label:Hyperliquid 自选");
   await app.waitFor("label:查看 Hyperliquid BTC");
 
-  await app.press("label:Hyperliquid代码 BTC");
+  await app.press("label:查看 Hyperliquid BTC");
   await app.wait(800);
   expect(app.count("返回列表")).toBe(0);
   await app.rightClick("label:查看 Hyperliquid BTC");
@@ -86,11 +90,16 @@ test("Hyperliquid shows public perpetual quotes, details and local watchlist", a
   await app.waitUntil(() => !app.texts().some((t) => t === "暂无K线数据" || t === "正在加载K线…"), { timeout: 30000 });
 
   await app.press("label:Hyperliquid合约详情 >> label:资金费率");
-  await app.waitFor("预测 HlPerp", { timeout: 30000 });
+  await app.waitFor("历史资金费率", { timeout: 30000 });
+  await app.waitUntil(() => app.count("label:Hyperliquid历史资金费率 >> 1小时") > 5, { timeout: 30000 });
+  await shot(app, "perp-funding");
+  await app.press("label:Hyperliquid合约详情 >> label:持仓量");
+  await app.waitFor("历史未平仓量");
+  await shot(app, "perp-open-interest");
   expect(app.count("label:Hyperliquid合约详情 >> label:价格预警")).toBe(0);
   expect(app.count("label:Hyperliquid合约详情 >> label:返回列表")).toBe(0);
   await app.press("label:Hyperliquid合约详情 >> label:合约资料");
-  await app.waitFor("合约基本信息", { timeout: 30000 });
+  await app.waitFor("基本资料", { timeout: 30000 });
   await app.waitFor("最大杠杆", { timeout: 30000 });
   await app.waitFor("数量精度", { timeout: 30000 });
   await app.waitFor("预言机价格", { timeout: 30000 });
@@ -109,29 +118,30 @@ test("Hyperliquid shows public perpetual quotes, details and local watchlist", a
   await app.press("label:Hyperliquid");
   await app.press("label:Hyperliquid 永续合约");
   await app.waitFor("label:查看 Hyperliquid BTC", { timeout: 30000 });
-  await app.type("label:搜索Hyperliquid合约", "AVAX");
-  await app.waitUntil(() => app.count("label:Hyperliquid代码 AVAX") > 0, { timeout: 30000 });
-  await app.rightClick("label:Hyperliquid代码 AVAX");
+  await app.waitUntil(() => app.count("label:查看 Hyperliquid AVAX") > 0, { timeout: 30000 });
+  await app.rightClick("label:查看 Hyperliquid AVAX");
   await app.chooseMenuItem("查看K线图");
   await app.waitFor("AVAX · Hyperliquid 永续合约");
   await app.press("label:Hyperliquid合约详情 >> label:合约资料");
   await app.waitFor("AVAX", { timeout: 30000 });
   await app.waitFor("最大杠杆", { timeout: 30000 });
-  await app.waitFor("保证金档位", { timeout: 30000 });
+  await app.waitFor("等级", { timeout: 30000 });
   await shot(app, "avax-info");
   await app.press("label:行情");
-  await app.clear("label:搜索Hyperliquid合约");
 
   await app.press("label:Hyperliquid HIP-3 合约");
   await app.waitFor("label:Hyperliquid筛选 DEX", { timeout: 30000 });
-  await app.waitFor("合约代码", { timeout: 30000 });
-  await app.type("label:搜索Hyperliquid合约", "xyz:");
-  await app.waitUntil(() => app.count("label:Hyperliquid代码 xyz:XYZ100") > 0, { timeout: 30000 });
-  await app.clear("label:搜索Hyperliquid合约");
+  await app.waitFor("合约简称", { timeout: 30000 });
+  await app.waitUntil(() => !app.texts().some((t) => t.includes("正在加载 Hyperliquid HIP-3")), { timeout: 30000 });
+  await app.press("label:Hyperliquid筛选 DEX");
+  await app.waitFor("label:Hyperliquid筛选项 xyz", { timeout: 30000 });
+  await app.press("label:Hyperliquid筛选项 xyz");
+  await app.waitUntil(() => app.count("label:查看 Hyperliquid xyz:XYZ100") > 0, { timeout: 30000 });
+  await app.press("清除筛选");
 
   await app.press("label:Hyperliquid 现货");
   await app.waitFor("label:Hyperliquid筛选 基础币", { timeout: 30000 });
-  await app.waitFor("label:Hyperliquid代码 PURR/USDC", { timeout: 60000 });
+  await app.waitFor("label:查看 Hyperliquid PURR/USDC", { timeout: 60000 });
   await app.rightClick("label:查看 Hyperliquid PURR/USDC");
   await app.chooseMenuItem("查看K线图");
   await app.waitFor("PURR/USDC · Hyperliquid 现货");
@@ -143,7 +153,7 @@ test("Hyperliquid shows public perpetual quotes, details and local watchlist", a
   await app.waitFor("PURR/USDC");
   await shot(app, "spot-info");
   await app.press("label:行情");
-  await app.waitFor("label:Hyperliquid代码 PURR/USDC", { timeout: 30000 });
+  await app.waitFor("label:查看 Hyperliquid PURR/USDC", { timeout: 30000 });
 
   await app.press("label:期货");
   await app.waitUntil(() => app.count("label:Hyperliquid行情") === 0);

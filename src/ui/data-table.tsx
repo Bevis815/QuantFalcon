@@ -27,7 +27,7 @@ export function QuoteTable(props: {
             if (!Object.values(row).some((value) => brandText(value) !== value)) return row;
             return Object.fromEntries(Object.entries(row).map(([key, value]) => [key, brandText(value)]));
           })
-        : props.rows.map((row) => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, tr(value)])))}
+        : props.rows.map((row) => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, key === "name" || key === "nameId" ? value : tr(value)])))}
       rowHeight={24}
       headerHeight={24}
       empty={props.empty}

@@ -20,6 +20,6 @@ alwaysApply: false
 
 - 新原生接口：领域模块 + `lib.rs` DTO / `Core` 方法。
 - 新持久化设置：`src/menus/state.ts` 的 `saved(...)`。
-- 新界面文案：代码中文 + `src/i18n/en.ts`。
+- 新界面文案：代码中文 + 全部界面语言词典（`ai-docs/I18N.md`）。
 - 新对话框：`src/menus/*-dialogs.tsx` 或 `src/ui/dialog-kit.tsx`；需要时加 `DialogName` 并在 `App.tsx` 渲染。
 - 新页面：`src/pages/*.tsx` + 状态信号；必要时改 `App.tsx` 的 `renderPanel`。

@@ -4,6 +4,7 @@
 >
 > - [ai-docs/ARCHITECTURE.md](ai-docs/ARCHITECTURE.md) — 运行时、启动时序、前端/原生模块地图、数据流、存储与协议、测试地图
 > - [ai-docs/CODING_STANDARDS.md](ai-docs/CODING_STANDARDS.md) — TypeScript / Rust 编码规范、测试规范、常见任务手册、常见陷阱
+> - [ai-docs/I18N.md](ai-docs/I18N.md) — 界面十种语言、词典补齐规则与新功能语言配置清单
 >
 > `CLAUDE.md` 只转引本文件，内容以本文件为准。
 >
@@ -16,7 +17,7 @@
 - **入口**：`App.tsx`（TSX，`mount(() => <Root />)`）；原生层在 `ext/quantfalcon-native/`，经 `nsh.json` 的 `dependencies` 以 path 依赖引入。
 - **数据**：真实行情来自本机 QuantFalcon 安装目录配置的行情服务器（8206 行情 / 8211 TAS / 8213 资讯）与本地 CodeTable、`.dat`、SQLite。**真实交易保持关闭**；未接入、未解码、未知的数据一律留空或报错，绝不伪造。
 - **许可**：本项目受版权保护的原创材料按 **GNU GPL-3.0-only** 授权，见 `LICENSE`。第三方组件仍受其原始许可证约束。贡献规则见 `CONTRIBUTING.md`。不要擅自改写 `LICENSE` 正文。
-- **语言**：项目文档以中文为主，README 另有十种语言版本；代码注释以英文为主；用户可见文案以中文为源语言，经 i18n 机制译为英文。
+- **语言**：项目文档以中文为主，README 另有十种语言版本；代码注释以英文为主；用户可见文案以中文为源语言，界面支持简体中文、繁體中文、English、日本語、한국어、Français、Deutsch、Español、Português、Русский。新增功能必须按 [ai-docs/I18N.md](ai-docs/I18N.md) 同步全部词典。
 
 ## 2. 常用命令
 
@@ -50,7 +51,7 @@
 5. **不新增依赖除非任务确实需要**：当前 Rust 依赖见 `ext/quantfalcon-native/Cargo.toml`，包括 `nsh-core`、`nsh-base`、`rusqlite`（bundled）、`encoding_rs`、`serde_json`、`ureq`、`adk-rust`、`tokio` 等，以及仅 Windows 的 `windows-sys`。新增依赖要同步 `Cargo.toml` / `Cargo.lock`，并更新第三方声明。
 6. **`unsafe` 仅限 Windows FFI**：现有 `unsafe` 全部位于 `#[cfg(windows)]` 的 windows-sys 调用（凭据管理器、系统时间、声卡、网卡、DPI/IME 等）与密码内存零化。所有平台相关代码必须保证在 macOS/Linux 上仍能 `cargo check` / `cargo test`（提供非 Windows 回退）。
 7. **尊重 gitignore 的本地文件**：`/docs/` 下除 `docs/legal/` 以外的材料、`/reference/`、`/testdata/`、`/private/`、`/ext/quantfalcon-native/private/`、`*.secret`、`*.sqlite*`、`*.pcap*`、`_audit_out/`、`P2_LOCAL_R1*.md`、`QUANTFALCON_功能核查与后续计划书.md` 等都是本地文件：不要加入版本库，也不要让代码或测试依赖它们（测试夹具应内联构造，或用 `local_fixture!` 条件加载）。AI 文档因此放在 `ai-docs/`，**不要挪进 `/docs/`**。`docs/legal/` 是公开的许可证说明，可以保留在版本库中。
-8. **用户可见文案保持双语**：中文是源语言。新增或修改界面文案时，同步把英文条目加入 `src/i18n/en.ts`（市场/品种类词条可放 `src/i18n/en-market.ts`）。界面文字一律走 `src/ui/localized` 的 `Text` / `Canvas` 或显式 `tr()`，不要直接使用 `nsh` 原生 `Text` 渲染中文。
+8. **用户可见文案保持十种语言**：中文是源语言。新增或修改界面文案时，同步写入全部非源语言词典（`src/i18n/en.ts`、`zh-TW.ts`、`ja.ts`、`ko.ts`、`fr.ts`、`de.ts`、`es.ts`、`pt.ts`、`ru.ts`；市场/品种类词条放对应 `*-market.ts`）。界面文字一律走 `src/ui/localized` 的 `Text` / `Canvas` 或显式 `tr()`，不要直接使用 `nsh` 原生 `Text` 渲染中文。细则见 `ai-docs/I18N.md`。
 9. **最小改动，范围克制**：只改任务需要的文件；不做顺手重构、不扩需求、不全局换肤、不删既有防御性分支（大量 `#[allow(dead_code)]`、fail-closed 分支与“未知”占位是有意保留的）。
 
 ## 4. 架构速记
@@ -93,7 +94,7 @@ TSX (QuickJS)                          Rust: quantfalcon-native (nshm)
 | `src/pages/` | 工作台与子页面（行情、K 线、分时、Tick、资讯、F10、公式、工具、筛选、期权、启动页等） |
 | `src/menus/` | 顶部菜单项、菜单状态与持久化、页面管理、监视器、预警引擎、各类对话框 |
 | `src/ui/` | 共享控件：`localized.tsx`（自动翻译的 `Text`/`Canvas`）、`button`、`input`、`tabs`、`data-table`、`dialog-kit`（经典浅色弹窗套件）、`top-menu`、`toolbar-icon` 等 |
-| `src/i18n/` | `tr()`、`language` 信号、`LANGUAGES`、`en.ts` / `en-market.ts` 词典、`brandText()` |
+| `src/i18n/` | `tr()`、`language` 信号、`LANGUAGES`（10 种界面语言）、各语言词典与 `*-market.ts`、`brandText()` |
 | `src/assets/` | 品牌图、工具栏图标（含 `@1.5x`）、公式图标、光标等静态资源（直接 `import` 使用） |
 | `ext/quantfalcon-native/` | Rust 原生模块：`src/lib.rs` 是 `Core` 门面与 DTO；其余按领域分模块；`formula/`（随包 `.XTRD` 公式库）、`sound/`（提示音）、`examples/`（手动探针程序，带真实网络访问，别在测试里运行） |
 | `ext/quantfalcon-native/build.rs` | 构建期生成 `local_values.rs` / `local_data.rs`，判定三个私有 cfg（见 ARCHITECTURE.md） |
@@ -112,7 +113,7 @@ TSX (QuickJS)                          Rust: quantfalcon-native (nshm)
 - **没有** `export default`、没有 class 组件、没有 `as any` / `@ts-ignore`、没有 `console.log`、没有 `TODO/FIXME`。保持现状。
 - 共享状态用模块级 `signal`，导出只读访问器 `export const foo = () => fooSignal();` 与写函数 `export function setFoo(...)`；派生用 `computed`，多处更新用 `batch`，`effect` 里创建的定时器/绑定必须返回清理函数。
 - 调用 Core：同步快、异步用 `await`；**所有可能失败的 Core 调用都包 `try/catch`**，把 `String(error)` 写进对应状态提示信号（如 `note.set(String(error))`），或保持既有“失败不打断刷新”的注释分支。
-- 用户可见文字写在 JSX 里用 `src/ui/localized` 的 `Text` / `Canvas`（自动 `tr()`）；`title`、`accessibilityLabel`、传给菜单项的 `label` 等非 Text 场景显式 `tr(...)`。新增中文文案时同步英文词典。
+- 用户可见文字写在 JSX 里用 `src/ui/localized` 的 `Text` / `Canvas`（自动 `tr()`）；`title`、`accessibilityLabel`、传给菜单项的 `label` 等非 Text 场景显式 `tr(...)`。新增中文文案时同步全部界面语言词典。
 - `accessibilityLabel` 同时是测试选择器（`app.press("label:行情列表")`、`app.waitFor("主力合约")`），改标签前先搜测试。
 - 几何/绘制/显示规则等纯逻辑放无 UI 依赖的 `.ts` 模块并写同名单测；图表坐标只存数据坐标（时间戳、价格），不存像素。
 - 样式用 `class` 字符串（工具类 + 主题 token 如 `bg-background`、`text-foreground`、`text-up`、`text-down`、`border-border`、`rounded-(--radius)`）。共享控件优先 token；经典弹窗套件（`src/ui/dialog-kit.tsx`、`src/ui/top-menu.tsx`）与启动页沿用既有的固定浅色配色，不要混改风格。
@@ -145,7 +146,7 @@ TSX (QuickJS)                          Rust: quantfalcon-native (nshm)
 |---|---|---|
 | 新增/修改原生接口 | `ext/quantfalcon-native/src/lib.rs`（`Core` 方法 + DTO）与对应领域模块 | `nsh build`（或 `nsh test`/`nsh run`）会按 Rust 源码更新 `.nsh/types/quantfalcon-native.d.ts`（内容未变则不改写）→ `nsh check` → `cargo test` → 相关 `nsh test` |
 | 新增持久化设置 | `src/menus/state.ts` 用 `saved(key, initial, accept)`；Rust 侧无需改（`settings.rs` 自动存 `ui_state` 的 `set:<key>`） | 对应 App 测试 / 单测 |
-| 新增界面文案 | 中文写在代码处 + `src/i18n/en.ts` 增加英文条目 | `nsh test App.language.test.tsx` |
+| 新增界面文案 | 中文写在代码处 + 全部非源语言词典补同一键（见 `ai-docs/I18N.md`） | `nsh test src/i18n/catalog.test.ts`、`App.language.test.tsx` |
 | 新增对话框/独立窗口 | `src/menus/*-dialogs.tsx` 或 `src/ui/dialog-kit.tsx` 的 `Dialog`；需要 `DialogName` 时加进 `src/menus/state.ts`，在 `App.tsx` 渲染 | 对应 App 测试（`app.press` / `app.waitFor`） |
 | 新增纯逻辑（几何/规则/格式） | `src/**/*.ts`（无 UI 依赖）+ 同名 `.test.ts` | `nsh test <file>.test.ts` |
 | 新增页面/工作台面板 | `src/pages/*.tsx`、`src/store.ts`（或 `*-state.ts`）信号、必要时 `App.tsx` 的 `renderPanel` | `nsh check` + App 测试 |
@@ -158,5 +159,5 @@ TSX (QuickJS)                          Rust: quantfalcon-native (nshm)
 2. 改动的 Rust 模块：`cargo test --manifest-path ext/quantfalcon-native/Cargo.toml` 不新增失败（3 个既有失败除外）。
 3. 改动的 TSX/TS：跑对应 `nsh test <文件>` 或 `nsh test --filter …`；动到外壳/菜单/行情时跑相关 `App.*.test.tsx`。
 4. 没有伪造数据、没有打开交易、没有引入凭据或私有组件、没有改生成物与法律文件。
-5. 新增用户可见中文有英文条目；新增导出 Rust 项有文档注释。
+5. 新增用户可见中文已写入全部界面语言词典；新增导出 Rust 项有文档注释。
 6. 报告结果时如实说明未验证的部分（例如本机无法目视 Windows 宿主效果时，写明只做了 headless 测试与 `nsh check`）。

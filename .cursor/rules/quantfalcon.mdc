@@ -18,7 +18,7 @@ alwaysApply: true
 5. 任务不需要就不新增依赖。
 6. `unsafe` 仅限 Windows FFI。平台代码必须在 macOS / Linux 上仍能 `cargo check` / `cargo test`。
 7. 不要把 gitignore 的本地文件加入版本库，也不要让代码或测试依赖它们。AI 文档放 `ai-docs/`，不要挪进 `/docs/`。
-8. 用户可见中文走 `src/ui/localized` 的 `Text` / `Canvas` 或显式 `tr()`，并同步 `src/i18n/en.ts`（市场/品种词条可放 `src/i18n/en-market.ts`）。不要用 `nsh` 原生 `Text` 直接渲染中文。
+8. 用户可见中文走 `src/ui/localized` 的 `Text` / `Canvas` 或显式 `tr()`，并同步全部界面语言词典（`en` / `zh-TW` / `ja` / `ko` / `fr` / `de` / `es` / `pt` / `ru` 及对应 `*-market.ts`）。不要只补英文，不要用 `nsh` 原生 `Text` 直接渲染中文。细则见 `ai-docs/I18N.md`。
 9. 最小改动：不顺手重构、不扩需求、不全局换肤、不删防御性分支与既有 `#[allow(dead_code)]`。
 
 ## 命令
@@ -31,4 +31,4 @@ alwaysApply: true
 
 ## 完成前
 
-跑对应检查与测试；确认无假数据、无打开交易、无凭据、无改生成物；新增中文有英文；新增 Rust 导出有 `///`。报告时写明未验证的部分。
+跑对应检查与测试；确认无假数据、无打开交易、无凭据、无改生成物；新增中文已写入全部界面语言词典；新增 Rust 导出有 `///`。报告时写明未验证的部分。

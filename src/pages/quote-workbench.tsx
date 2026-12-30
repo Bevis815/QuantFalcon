@@ -3,7 +3,7 @@ import { batch, computed, effect, linkedSignal, type GestureResponderEvent, type
 import { Menu } from "nsh/desktop";
 import { clampColumnWidth, emptyColumnLayout, moveColumn, orderedColumns, sortQuoteRows, TEXT_COLUMNS, type QuoteColumnLayout } from "./quote-columns";
 import { Text } from "../ui/localized";
-import { language, tr } from "../i18n";
+import { compactChinese, language, tr } from "../i18n";
 import { Scrollbar } from "nsh/base";
 import { Core, type ContractLookupDto, type PriceWarnDto, type OptionTotalsDto, type QuoteLinkDto } from "quantfalcon-native";
 import type { DataTableColumn } from "../ui/data-table";
@@ -856,6 +856,21 @@ export function QuoteWorkbench() {
   const tableSize = signal({ width: 0, height: 0 });
   const listViewport = signal({ width: 0, height: 0 });
   const liveBoardStart = signal(0);
+  const highlightedQuote = signal("");
+  const openQuotedChart = (symbol: string) => {
+    rememberBrowse(symbol);
+    setChartBoardSymbols(boardSymbols());
+    setWorkspace("kline");
+    setHistoryPeriod("日线");
+    void loadLocalHistory(symbol);
+  };
+  const pressQuotedRow = (symbol: string, clickCount?: number) => {
+    if (clickCount === 2 && highlightedQuote() === symbol) {
+      openQuotedChart(symbol);
+      return;
+    }
+    highlightedQuote.set(symbol);
+  };
   let optionSummaryHeight = 0;
   const sourceColumns = () => {
     const main = bottomTab() === "主力合约";
@@ -891,7 +906,7 @@ export function QuoteWorkbench() {
             : boardColumns;
     return columns.map((column) => {
       const width = column.width ?? 72;
-      if (language() === "zh-CN") return { ...column, width };
+      if (compactChinese()) return { ...column, width };
       const title = tr(column.title ?? "");
       const needed = column.key === "name" ? 210 : Math.ceil(title.length * 7.4) + 16;
       return { ...column, width: Math.max(width, needed) };
@@ -920,6 +935,7 @@ export function QuoteWorkbench() {
   const columnLayout = () => quoteColumnLayouts.get()[layoutKey()] ?? emptyColumnLayout();
   const widthKey = (key: string) => `${language()}:${key}`;
   const resizePreview = signal<{ layout: string; key: string; width: number } | null>(null);
+  const resizing = signal("");
   const arrangedColumns = computed(() => orderedColumns(defaultGrid(), columnLayout().order));
   const grid = computed(() => {
     const layout = columnLayout();
@@ -931,6 +947,16 @@ export function QuoteWorkbench() {
         const custom = layout.widths[widthKey(column.key)];
         return custom === undefined ? column : { ...column, width: custom };
       });
+  });
+  const resizeGuideX = computed(() => {
+    const key = resizing();
+    if (!key) return 0;
+    let x = 0;
+    for (const column of grid()) {
+      x += column.width;
+      if (column.key === key) return x;
+    }
+    return 0;
   });
   const updateColumns = (change: (layout: QuoteColumnLayout) => QuoteColumnLayout) => {
     const key = layoutKey();
@@ -1227,6 +1253,7 @@ export function QuoteWorkbench() {
       width: columns[index].width,
       moved: false,
     };
+    resizing.set(mode === "resize" ? key : "");
   };
   const updateHeaderGesture = (event: GestureResponderEvent) => {
     const gesture = headerGesture;
@@ -1252,6 +1279,7 @@ export function QuoteWorkbench() {
     headerGesture = null;
     columnDrag.set(null);
     resizePreview.set(null);
+    resizing.set("");
   };
   const endHeaderGesture = (event: GestureResponderEvent) => {
     const gesture = headerGesture;
@@ -1400,13 +1428,7 @@ export function QuoteWorkbench() {
               const start = liveBoardWindowStart(rowTotal(), first, count, pageQuoteLimit());
               if (start !== liveBoardStart()) liveBoardStart.set(start);
             }}
-            onOpen={(symbol) => {
-              rememberBrowse(symbol);
-              setChartBoardSymbols(boardSymbols());
-              setWorkspace("kline");
-              setHistoryPeriod("日线");
-              void loadLocalHistory(symbol);
-            }}
+            onOpen={openQuotedChart}
           />
         ) : (
         <View class="min-h-0 flex-1">
@@ -1425,7 +1447,7 @@ export function QuoteWorkbench() {
             if (scrollX() !== offset.x) scrollX.set(offset.x);
           }}
         >
-          <View class="min-h-0 flex-col" style={{ minWidth: "100%", width: boardWidth(), height: "100%" }}>
+          <View class="relative min-h-0 flex-col" style={{ minWidth: "100%", width: boardWidth(), height: "100%" }}>
             <View class="shrink-0 overflow-hidden border-b border-[#704819] bg-background" style={{ height: QUOTE_HEADER_HEIGHT }}>
               <View class="h-full w-full flex-row">
               <Each of={grid()} key={(column) => column.key}>
@@ -1460,7 +1482,7 @@ export function QuoteWorkbench() {
                   </View>
                   <If when={column().key !== "direction"}>
                     <View
-                      class="absolute right-0 top-0 bottom-0 z-10 hover:bg-[#00a0a0]"
+                      class={`absolute right-0 top-0 bottom-0 z-10 border-r ${resizing() === column().key ? "border-[#c8a050]" : "border-transparent hover:border-[#8a7848]"}`}
                       style={{ width: RESIZE_HANDLE_WIDTH, cursor: "col-resize" }}
                       accessibilityLabel={`调整列宽 ${column().title ?? column().key}`}
                       focusable={false}
@@ -1534,17 +1556,14 @@ export function QuoteWorkbench() {
               <Each of={displayRows()} key={(item) => item.pad ? item.padKey : item.symbol}>
                 {(row, index) => (
                 <View
-                  class={`w-full flex-row border-b ${options.get().gridH ? "border-[#3a3a3a]" : "border-transparent"} ${!row().pad && index() === 0 && buildStart() === 0 ? "border-t border-[#776417]" : ""} ${row().pad ? "" : "hover:bg-accent active:bg-[#3c4654]"}`}
+                  class={`w-full flex-row border-b ${options.get().gridH ? "border-[#3a3a3a]" : "border-transparent"} ${!row().pad && index() === 0 && buildStart() === 0 ? "border-t border-[#776417]" : ""} ${row().pad ? "" : highlightedQuote() === row().symbol ? "bg-[#173a5e] hover:bg-[#173a5e] active:bg-[#173a5e]" : "hover:bg-accent active:bg-[#3c4654]"}`}
                   style={{ height: QUOTE_ROW_HEIGHT, width: boardWidth() }}
                   accessibilityLabel={row().pad ? "" : `查看 ${row().symbol}`}
-                  onPress={() => {
+                  accessibilityState={{ selected: !row().pad && highlightedQuote() === row().symbol }}
+                  onPress={(event) => {
                     const current = row();
                     if (current.pad) return;
-                    rememberBrowse(current.symbol);
-                    setChartBoardSymbols(boardSymbols());
-                    setWorkspace("kline");
-                    setHistoryPeriod("日线");
-                    void loadLocalHistory(current.symbol);
+                    pressQuotedRow(current.symbol, event?.clickCount);
                   }}
                 >
                   {grid().map((column) => (
@@ -1569,6 +1588,10 @@ export function QuoteWorkbench() {
               </Each>
               <If when={rowsBelow() > 0}><View style={{ height: rowsBelow() * QUOTE_ROW_HEIGHT }} /></If>
             </Scroll>
+            </If>
+            <If when={!!resizing() && resizeGuideX() > 0}>
+              <View class="absolute top-0 bottom-0 z-20 bg-[#c8a050]"
+                style={{ left: resizeGuideX() - 1, width: 1, pointerEvents: "none" }} />
             </If>
           </View>
         </Scroll>

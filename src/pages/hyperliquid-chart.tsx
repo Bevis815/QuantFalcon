@@ -14,6 +14,7 @@ import { addDrawing, cancelDrawing, currentWorkspace, klineDrawings, klineDrawTo
 import { shiftDrawing } from "../drawing-shapes";
 import { lockedDrawings } from "../menus/state";
 import { Canvas, Text } from "../ui/localized";
+import { tr, translateMenuItems } from "../i18n";
 import { bandCenterX, bandStep, nearestBandIndex, priceToY, yDomainForChart, yToPrice } from "../chart-geom";
 import { maAlgorithm } from "../menus/state";
 import {
@@ -796,13 +797,13 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
           if (selected.error) title(selected.error, "#ff8080");
           else for (const v of hyperFormulaTitle(selected.views)) title(`${v.line.name} ${subPaneText(name, v.values[at])}`, v.color);
         } else if (name === "CCL") {
-          title(`本地持仓量 ${text(d.interests[at])}`, "#e7e7e7");
+          title(tr("本地持仓量 {0}").replace("{0}", text(d.interests[at])), "#e7e7e7");
           if (!values.length) title("当前周期暂无本地持仓采样", CHART.label);
         } else {
           for (const line of d.study.lines) title(`${line.name} ${text(line.values[at])}`, line.color);
           if (d.study.hist.length) title(`MACD ${text(d.study.hist[at])}`, d.study.hist[at] >= 0 ? CHART.up : CHART.down);
         }
-        if (index === 1) title(`本地 ADX(14) ${fmt(props.detail()?.adx14, 2)}`, CHART.label);
+        if (index === 1) title(tr("本地 ADX(14) {0}").replace("{0}", fmt(props.detail()?.adx14, 2)), CHART.label);
       }
     }
 
@@ -1066,7 +1067,7 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
     closeStudyMenu();
     hyperStudyTarget.set(pane);
     const names = pane === "main" ? hyperMainStudies() : [hyperSubStudies()[pane]];
-    void Menu.popup([
+    void Menu.popup(translateMenuItems([
       { label: "选择指标", onSelect: () => toggleStudyMenu(pane) },
       { label: "指标参数", onSelect: () => openIndicatorParams() },
       { label: "叠加技术指标", onSelect: () => indicatorOverlayOpen.set(true) },
@@ -1074,7 +1075,7 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
         label: pane === "main" ? `删除 ${hyperStudyEntryName(name)}` : `恢复默认指标`,
         onSelect: () => removeChartStudy(name, pane),
       })),
-    ], position);
+    ]), position);
   };
 
   function HyperStudyMenu(menuProps: { pane: HyperStudyPane }) {
@@ -1479,7 +1480,7 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
           : ["资金费率", "持仓量", "合约资料"].map((tab) => action(tab, () => menu.openTab(tab)))),
       ] : []),
     ]));
-    await Menu.popup(items, pagePosition);
+    await Menu.popup(translateMenuItems(items), pagePosition);
   };
 
   const copyHyperDrawing = async (id: number) => {
@@ -1513,7 +1514,7 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
       <View class="shrink-0 flex-row items-center gap-x-2 px-2" style={{ height: 20 }}
         onContextMenu={(e) => void chartContext({ x: LEFT, y: 0 }, e.pagePosition)}>
        <View class="min-w-0 flex-1 flex-row items-center gap-x-2 overflow-hidden">
-        <Text raw class="shrink-0 text-xs text-[#d0d0d0]">{data() ? `${props.detail()?.instrument?.key?.marketType === "spot" ? `${props.detail()?.quote?.displaySymbol ?? data()?.symbol} [${data()?.symbol}]` : data()?.symbol}(Hyperliquid)  ${PERIOD_NAMES[data()?.interval ?? ""] ?? data()?.interval}  ${active() ? timeText(active()?.t, data()?.interval ?? "", true) : ""}` : ""}</Text>
+        <Text raw class="shrink-0 text-xs text-[#d0d0d0]">{data() ? `${props.detail()?.instrument?.key?.marketType === "spot" ? `${props.detail()?.quote?.displaySymbol ?? data()?.symbol} [${data()?.symbol}]` : data()?.symbol}(Hyperliquid)  ${tr(PERIOD_NAMES[data()?.interval ?? ""] ?? data()?.interval ?? "")}  ${active() ? timeText(active()?.t, data()?.interval ?? "", true) : ""}` : ""}</Text>
         {data()?.line ? (
           <>
             <Text class="text-xs text-[#f2f2f2]">白色：价格　黄色：估算均价（1分钟K线）</Text>
@@ -1561,7 +1562,7 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
             </Each>
           </>
         )}
-        {data()?.line ? <Text class="text-xs text-muted-foreground">{`本地 ADX(14)：${fmt(props.detail()?.adx14, 2)}`}</Text> : null}
+        {data()?.line ? <Text raw class="text-xs text-muted-foreground">{tr("本地 ADX(14)：{0}").replace("{0}", fmt(props.detail()?.adx14, 2))}</Text> : null}
         {data()?.interval === "1M" ? (
           <Text class="text-xs text-muted-foreground">UTC 自然月，由日 K 线合成</Text>
         ) : data()?.interval === "1w" ? (
@@ -1649,7 +1650,7 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
             const key = seriesKey();
             const isLocked = id != null && lockedDrawings.get().includes(id);
             const valid = () => !disposed && id != null && key === seriesKey() && klineDrawings().some((row) => row.id === id);
-            void Menu.popup([
+            void Menu.popup(translateMenuItems([
               { label: "画线属性", disabled: id == null, onSelect: () => { if (valid()) { selectDrawing(id); klineDrawPropsId.set(id); } } },
               { label: isLocked ? "解锁画线" : "锁定画线", disabled: id == null, onSelect: () => {
                 if (!valid() || id == null) return;
@@ -1663,7 +1664,7 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
                   void removeSelectedDrawing();
                 }
               } },
-            ], e.pagePosition);
+            ]), e.pagePosition);
           } else {
             void chartContext(e.position, e.pagePosition);
           }
@@ -1716,7 +1717,14 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
                   const r = rangeStats();
                   if (!r) return "";
                   const change = r.open ? (r.close - r.open) / r.open * 100 : 0;
-                  return `区间 ${r.count} 根　开盘 ${numeric(r.open)}　收盘 ${numeric(r.close)}　最高 ${numeric(r.high)}　最低 ${numeric(r.low)}　涨跌幅 ${change.toFixed(2)}%　成交量 ${volumeText(r.volume)}`;
+                  return tr("区间 {0} 根　开盘 {1}　收盘 {2}　最高 {3}　最低 {4}　涨跌幅 {5}%　成交量 {6}")
+                    .replace("{0}", String(r.count))
+                    .replace("{1}", numeric(r.open))
+                    .replace("{2}", numeric(r.close))
+                    .replace("{3}", numeric(r.high))
+                    .replace("{4}", numeric(r.low))
+                    .replace("{5}", change.toFixed(2))
+                    .replace("{6}", volumeText(r.volume));
                 })()}
               </Text>
             )}
@@ -1732,14 +1740,14 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
             style={{ top: 4, left: (hover()?.x ?? 0) < size().width / 2 ? Math.max(LEFT, size().width - 250) : LEFT + 4, width: 240, pointerEvents: "none" }}>
             <Text raw class="text-xs text-[#f2f2f2]">{timeText(active()?.t ?? 0, data()?.interval ?? "", true)}</Text>
             <View class="flex-row">
-              <Text raw class="flex-1 text-xs text-[#d0d0d0]">{`开盘 ${price(active()?.o)}`}</Text>
-              <Text raw class="flex-1 text-xs text-[#d0d0d0]">{`最高 ${price(active()?.h)}`}</Text>
+              <Text raw class="flex-1 text-xs text-[#d0d0d0]">{tr("开盘 {0}").replace("{0}", price(active()?.o))}</Text>
+              <Text raw class="flex-1 text-xs text-[#d0d0d0]">{tr("最高 {0}").replace("{0}", price(active()?.h))}</Text>
             </View>
             <View class="flex-row">
-              <Text raw class="flex-1 text-xs text-[#d0d0d0]">{`最低 ${price(active()?.l)}`}</Text>
-              <Text raw class="flex-1 text-xs text-[#d0d0d0]">{`收盘 ${price(active()?.c)}`}</Text>
+              <Text raw class="flex-1 text-xs text-[#d0d0d0]">{tr("最低 {0}").replace("{0}", price(active()?.l))}</Text>
+              <Text raw class="flex-1 text-xs text-[#d0d0d0]">{tr("收盘 {0}").replace("{0}", price(active()?.c))}</Text>
             </View>
-            <Text raw class="text-xs text-[#d0d0d0]">{`成交量 ${fmt(active()?.v, 8)}`}</Text>
+            <Text raw class="text-xs text-[#d0d0d0]">{tr("成交量 {0}").replace("{0}", fmt(active()?.v, 8))}</Text>
           </View>
         ) : null}
         {!data()?.candles.length ? (
@@ -1770,13 +1778,13 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
                 style={{ left: Math.min(LEFT, Math.max(0, size().width - 300)), top: 8, width: Math.min(460, Math.max(240, size().width - 16)), height: Math.min(440, Math.max(160, size().height - 16)) }}
                 accessibilityLabel="Hyperliquid全部指标">
                 <View class="h-7 shrink-0 flex-row items-center justify-between border-b border-[#a0a0a0] px-2">
-                  <Text class="text-xs text-black">{studyMenu() === "main" ? "选择主图指标" : `选择副图${Number(studyMenu()) + 1}指标`}</Text>
+                  <Text raw class="text-xs text-black">{studyMenu() === "main" ? tr("选择主图指标") : tr("选择副图{0}指标").replace("{0}", String(Number(studyMenu()) + 1))}</Text>
                   <Text class="text-xs text-black" accessibilityLabel="关闭Hyperliquid全部指标" onPress={closeStudyMenu}>关闭</Text>
                 </View>
                 <View class="min-h-0 flex-1 flex-row">
                   <Scroll class="w-28 shrink-0 border-r border-[#c0c0c0]">
                     {[...new Set(formulaLibrary().map((entry) => entry.category))].map((category) => (
-                      <Text raw class={`px-2 py-1 text-xs ${moreCategory() === category ? "bg-[#c4dcf4] text-[#0050c0]" : "text-black hover:bg-[#e0e0e0]"}`}
+                      <Text class={`px-2 py-1 text-xs ${moreCategory() === category ? "bg-[#c4dcf4] text-[#0050c0]" : "text-black hover:bg-[#e0e0e0]"}`}
                         accessibilityLabel={`Hyperliquid指标分类 ${category}`}
                         onPress={() => moreCategory.set(category)}>{category}</Text>
                     ))}
@@ -1788,7 +1796,7 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
                         onPress={() => {
                           const pane = studyMenu();
                           if (pane != null) chooseStudy(entry.name, pane);
-                        }}>{entry.encrypted ? `${entry.name} [加密]` : entry.name}</Text>
+                        }}>{entry.encrypted ? tr("{0} [加密]").replace("{0}", entry.name) : entry.name}</Text>
                     ))}
                   </Scroll>
                 </View>

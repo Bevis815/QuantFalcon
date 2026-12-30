@@ -699,6 +699,12 @@ pub fn detail(s: &State, cfg: &Config, coin: &str, interval: &str, t: i64) -> Re
             .iter()
             .find(|m| m[0].as_u64() == Some(id as u64))
             .map(|m| m[1].clone())
+            // Ids below 50 are reserved for single-tier tables whose leverage equals the id; meta omits them.
+            .or_else(|| {
+                (1..50).contains(&id).then(|| {
+                    json!({"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":id}]})
+                })
+            })
     });
     let mut cumulative_v = Decimal::ZERO;
     let mut cumulative_n = Decimal::ZERO;
@@ -773,6 +779,8 @@ pub fn detail(s: &State, cfg: &Config, coin: &str, interval: &str, t: i64) -> Re
             .unwrap_or(Value::Null);
         result["markOracleDiff"] = ds(sub(mark, oracle));
         result["markOracleDiffPct"] = ds(change_pct(mark, oracle));
+        result["avgPx"] = ds(ctx.and_then(|c| c.average_price()));
+        result["predictedAtMs"] = s.settings.get("predictedAt").cloned().unwrap_or(Value::Null);
         result["exchangeMidPx"] = result["quote"]["midPx"].clone();
         result["bookMidPx"] = s
             .books
@@ -792,15 +800,13 @@ pub fn detail(s: &State, cfg: &Config, coin: &str, interval: &str, t: i64) -> Re
             Value::Null
         };
         result["infoQuality"] = quality(s, t, received, ctx.and_then(|c| c.exchange_time), source);
-        if ins.key.market_type == "perp" {
-            result["collateralName"] = json!(
-                market_meta["collateralToken"]
-                    .as_u64()
-                    .and_then(|n| u32::try_from(n).ok())
-                    .and_then(|n| s.markets.tokens.get(&n))
-                    .map(|token| token.name.clone())
-            );
-        }
+        result["collateralName"] = json!(
+            market_meta["collateralToken"]
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .and_then(|n| s.markets.tokens.get(&n))
+                .map(|token| token.name.clone())
+        );
     }
     if ins.key.market_type != "perp" {
         if let Some(b) = s.books.get(coin) {

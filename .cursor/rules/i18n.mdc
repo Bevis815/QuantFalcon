@@ -1,0 +1,16 @@
+---
+description: 新增或修改用户可见功能时必须补齐全部界面语言词典
+alwaysApply: true
+---
+
+# 界面语言
+
+完整说明见 `ai-docs/I18N.md`。与 `AGENTS.md` 冲突时以 `AGENTS.md` 为准。
+
+- 界面支持 10 种语言：`zh-CN`（源语言）、`zh-TW`、`en`、`ja`、`ko`、`fr`、`de`、`es`、`pt`、`ru`。列表以 `src/i18n/index.ts` 的 `LANGUAGES` 为准。
+- 新增或修改用户可见中文时，同一改动必须把同一源文案写入全部非源语言词典：`en.ts` / `zh-TW.ts` / `ja.ts` / `ko.ts` / `fr.ts` / `de.ts` / `es.ts` / `pt.ts` / `ru.ts`；市场、品种、单位词条写入对应 `*-market.ts`。
+- 键与源文案逐字一致，包括标点和 `{0}` 占位符。不要只补英文。
+- JSX 文案用 `src/ui/localized` 的 `Text` / `Canvas`；非 Text 场景显式 `tr()`。不要用 `nsh` 原生 `Text` 直接渲染中文。
+- 合约名称不翻译：品种名和带月份的合约名保持源文案，名单在 `src/i18n/contract-names.ts`。栏目名「合约名称」仍翻译。繁体只做字形转换。
+- 布局分支用 `compactChinese()` 或 `language()`，覆盖新增语言，不要只判断 `"zh-CN"` / `"en"`。
+- 改完跑 `nsh test src/i18n/catalog.test.ts` 与 `nsh test App.language.test.tsx`。缺键即失败。

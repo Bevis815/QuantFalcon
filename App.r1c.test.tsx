@@ -43,6 +43,7 @@ test("r1c quote page shows contract, blank prices, source and status", async () 
 test("r1c kline page reads J2701 day bars through unified query", async () => {
   const app = await openJ2701();
   await app.press("查看 J2701");
+  await app.press("查看 J2701");
   await app.waitFor("本地K线主图");
   await app.press("读取K线");
   await app.waitFor("本地K线主图");
@@ -60,6 +61,7 @@ test("r1c kline page reads J2701 day bars through unified query", async () => {
 
 test("r1c historical timeshare keeps four trading days and 347 points", async () => {
   const app = await openJ2701();
+  await app.press("查看 J2701");
   await app.press("查看 J2701");
   await app.waitFor("本地K线主图");
   await app.press("分时图");
@@ -86,6 +88,7 @@ test("r1c contract without historical timeshare shows NoData", async () => {
   await app.press("加入自选");
   await app.waitFor("螺纹钢2701");
   await app.press("查看 RB2701");
+  await app.press("查看 RB2701");
   await app.waitFor("K线工作台");
   await app.press("分时图");
   await app.waitFor("系统分时图");
@@ -98,6 +101,7 @@ test("r1c contract without historical timeshare shows NoData", async () => {
 
 test("r1c closing HistoricalProvider removes the valid query session display", async () => {
   const app = await openJ2701();
+  await app.press("查看 J2701");
   await app.press("查看 J2701");
   await app.waitFor("本地K线主图");
   await app.press("读取K线");
@@ -125,11 +129,13 @@ test("r1c page switching and repeated queries do not subscribe", async () => {
   const before = JSON.parse(Core.marketQueryStatus().payloadJson).subscription_requests;
   const app = await openJ2701();
   await app.press("查看 J2701");
+  await app.press("查看 J2701");
   await app.waitFor("本地K线主图");
   for (let index = 0; index < 3; index += 1) {
     await app.press("读取K线");
     await app.press("行情列表");
     await app.waitFor("期货行业分类");
+    await app.press("查看 J2701");
     await app.press("查看 J2701");
     await app.waitFor("本地K线主图");
   }
@@ -142,6 +148,7 @@ test("r1c page switching and repeated queries do not subscribe", async () => {
 
 test("r1c invalid date range shows an explicit error", async () => {
   const app = await openJ2701();
+  await app.press("查看 J2701");
   await app.press("查看 J2701");
   await app.waitFor("本地K线主图");
   await app.press("画线");

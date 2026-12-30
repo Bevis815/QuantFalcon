@@ -32,6 +32,7 @@ test("restore check shows interest and f10, and no trading entry", async () => {
   await app.press("加入自选");
   await app.waitFor("焦炭2701");
   await app.press("查看 J2701");
+  await app.press("查看 J2701");
   await app.waitFor("本地K线主图");
   await app.waitFor("本地持仓量");
   await shot(app, "07-kline-open-interest.png");

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { computed, effect, Image, keymap, List, pixelRatio, signal, View } from "nsh";
 import { Canvas, Text } from "../ui/localized";
-import { language, tr } from "../i18n";
+import { compactChinese, tr } from "../i18n";
 import type { CanvasRenderingContext2D, CanvasSize } from "nsh";
 import handGrab from "../assets/cursor/hand-grab.png";
 import { openCommonIndex } from "./indicator-dialogs";
@@ -359,10 +359,10 @@ function quotePanelValue(field: string): string {
 
 function ChartSideTabs() {
   return (
-    <View class={`${language() === "zh-CN" ? "w-7" : "w-16"} shrink-0 bg-sidebar`}>
+    <View class={`${compactChinese() ? "w-7" : "w-16"} shrink-0 bg-sidebar`}>
       {chartTabs.map((tab) => (
         <View
-          class={`${language() === "zh-CN" ? "w-7" : "w-16"} items-center gap-1 py-4 ${chartPage() === tab ? "bg-accent" : "bg-sidebar hover:bg-muted active:bg-accent"}`}
+          class={`${compactChinese() ? "w-7" : "w-16"} items-center gap-1 py-4 ${chartPage() === tab ? "bg-accent" : "bg-sidebar hover:bg-muted active:bg-accent"}`}
           accessibilityLabel={tab}
           onPress={() => {
             chartPage.set(tab);
@@ -372,7 +372,7 @@ function ChartSideTabs() {
             }
           }}
         >
-          {(language() === "zh-CN" ? tab.split("") : [tr(tab)]).map((char) => (
+          {(compactChinese() ? [...tr(tab)] : [tr(tab)]).map((char) => (
             <Text class={`text-sm ${chartPage() === tab ? "text-accent-foreground" : "text-sidebar-foreground"}`} style={{ lineHeight: 20 }}>{char}</Text>
           ))}
         </View>
@@ -666,7 +666,7 @@ function QuoteSidePanel() {
   const pair = (left: string, leftValue: string, right: string, rightValue: string) => (
     <View class="flex-row py-0.5">
       <View class="flex-1 flex-row justify-between pr-2">
-        <Text class="text-xs text-[#f0f0f0]">{left === "外盘" && language() === "en" ? "Buy Vol." : left}</Text>
+        <Text class="text-xs text-[#f0f0f0]">{left === "外盘" && !compactChinese() ? "外盘买量" : left}</Text>
         <Text class={`text-xs ${panelValueClass(left)}`}>{leftValue || "----"}</Text>
       </View>
       <View class="flex-1 flex-row justify-between">
@@ -949,7 +949,7 @@ function QuoteStatsBlock() {
       <View class="mx-1 h-2 flex-1 flex-row justify-end">
         <View class="h-2 bg-[#ff3c3c]" style={{ width: `${Math.round(share(leftPart) * 100)}%` }} />
       </View>
-      <Text class="text-center text-xs text-[#f0f0f0]" style={{ width: language() === "zh-CN" ? 36 : 44 }}>{label}</Text>
+      <Text class="text-center text-xs text-[#f0f0f0]" style={{ width: compactChinese() ? 36 : 44 }}>{label}</Text>
       <View class="mx-1 h-2 flex-1 flex-row">
         <View class="h-2 bg-[#00e000]" style={{ width: `${Math.round(share(rightPart) * 100)}%` }} />
       </View>
@@ -990,14 +990,14 @@ function QuoteStatsBlock() {
     rightBars: { color: string; part: number }[],
   ) => (
     <View class="flex-row items-center py-0.5">
-      <Text class="text-xs text-[#f0f0f0]" style={{ width: language() === "zh-CN" ? 32 : 76 }}>{leftLabel}</Text>
+      <Text class="text-xs text-[#f0f0f0]" style={{ width: compactChinese() ? 32 : 76 }}>{leftLabel}</Text>
       <Text class="text-xs text-[#ffff00]" style={{ width: 44 }}>{leftValue}</Text>
       <View class="h-2 flex-1 flex-row" style={{ gap: 1 }}>
         {barSide("left", leftBars)}
         {barSide("right", rightBars)}
       </View>
       <Text class="text-right text-xs text-[#ffff00]" style={{ width: 44 }}>{rightValue}</Text>
-      <Text class="text-right text-xs text-[#f0f0f0]" style={{ width: language() === "zh-CN" ? 32 : 76 }}>{rightLabel}</Text>
+      <Text class="text-right text-xs text-[#f0f0f0]" style={{ width: compactChinese() ? 32 : 76 }}>{rightLabel}</Text>
     </View>
   );
   const red = "#ff3c3c";
@@ -1016,11 +1016,11 @@ function QuoteStatsBlock() {
         (full()?.bigInner ?? 0) + (full()?.smallInner ?? 0),
       )}
       <View class="flex-row items-center py-0.5">
-        <Text class="text-xs text-[#f0f0f0]" style={{ width: language() === "zh-CN" ? 64 : 84 }}>多方均价</Text>
+        <Text class="text-xs text-[#f0f0f0]" style={{ width: compactChinese() ? 64 : 84 }}>多方均价</Text>
         <Text class="text-xs text-[#d8d800]" style={{ width: 56 }}>{quoteAvgText(stats()?.outerAvg ?? Number.NaN)}</Text>
         <View class="flex-1" />
         <Text class="text-right text-xs text-[#d8d800]" style={{ width: 56 }}>{quoteAvgText(stats()?.innerAvg ?? Number.NaN)}</Text>
-        <Text class="text-right text-xs text-[#f0f0f0]" style={{ width: language() === "zh-CN" ? 64 : 84 }}>空方均价</Text>
+        <Text class="text-right text-xs text-[#f0f0f0]" style={{ width: compactChinese() ? 64 : 84 }}>空方均价</Text>
       </View>
       <View class="my-1 h-px bg-[#802020]" />
       {pair("多换", quotePct(stats()?.duoHuan ?? Number.NaN, usedTotal()), quotePct(stats()?.kongHuan ?? Number.NaN, usedTotal()), "空换",

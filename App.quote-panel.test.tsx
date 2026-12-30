@@ -5,6 +5,7 @@ async function openNickel() {
   const app = await open("./App.tsx", { width: 1280, height: 1000, platform: "windows" });
   await app.waitFor("主力合约");
   await app.press("label:查看 NI2702");
+  await app.press("label:查看 NI2702");
   await app.waitFor("只统计大单");
   return app;
 }

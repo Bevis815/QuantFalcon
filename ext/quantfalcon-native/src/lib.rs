@@ -36,6 +36,7 @@ mod expire;
 mod formula;
 mod formula_ext;
 mod builtin_formulas;
+mod formula_archive;
 mod formula_library;
 mod historical_data;
 mod indicator;
@@ -482,6 +483,19 @@ pub struct FormulaLineDto {
 pub struct FormulaCommonIndexDto {
     pub category: String,
     pub names: Vec<String>,
+}
+
+/// What importing or restoring indicator formulas did.
+#[derive(Debug, Clone, PartialEq, Eq, JsObject)]
+pub struct FormulaImportDto {
+    /// Formulas written, new or replaced.
+    pub written: u32,
+    /// Formulas already there with the same content.
+    pub unchanged: u32,
+    /// `.XTRD` files that hold no formula or have an unusable name.
+    pub unreadable: u32,
+    /// Formulas already there with other content, as `group\file`. In mode `ask` nothing is written while there are any.
+    pub conflicts: Vec<String>,
 }
 
 /// One local condition-order draft. It does not fire without a quote feed.
@@ -2129,6 +2143,71 @@ impl Core {
     /// Restores the newest local formula backup.
     pub fn restore_formula_library() -> Result<String, error::CoreError> {
         formula_library::restore_latest_backup().map_err(|err| error::CoreError::invalid("formula", err))
+    }
+
+    /// Indicator groups in display order, groups without formulas included.
+    pub fn formula_groups() -> Vec<String> {
+        formula_library::load_groups()
+    }
+
+    /// Creates an empty indicator group and returns its name.
+    pub async fn create_formula_group(name: String) -> Result<String, error::CoreError> {
+        formula_task(move || formula_library::create_group(&name)).await
+    }
+
+    /// Renames one of the user's groups with its formulas and returns the new name. System groups are refused.
+    pub async fn rename_formula_group(from: String, to: String) -> Result<String, error::CoreError> {
+        formula_task(move || formula_library::rename_group(&from, &to)).await
+    }
+
+    /// Deletes one of the user's groups and every formula in it. System groups are refused.
+    pub async fn delete_formula_group(name: String) -> Result<(), error::CoreError> {
+        formula_task(move || formula_library::delete_group(&name)).await
+    }
+
+    /// Saves the order the groups are listed in.
+    pub async fn save_formula_group_order(names: Vec<String>) -> Result<(), error::CoreError> {
+        formula_task(move || formula_library::save_group_order(&names)).await
+    }
+
+    /// Imports a picked `.XTRD` or `.zip` (`payload` in Base64). `existing` is `ask`, `keep` or `replace`.
+    /// `restore` also takes over the package's group order and common indicators.
+    pub async fn import_formula_archive(
+        category: String,
+        name: String,
+        payload: String,
+        existing: String,
+        restore: bool,
+    ) -> Result<FormulaImportDto, error::CoreError> {
+        formula_task(move || {
+            use base64::Engine;
+            let raw = base64::engine::general_purpose::STANDARD
+                .decode(payload)
+                .map_err(|_| "文件内容无法读取。".to_string())?;
+            let existing = match existing.as_str() {
+                "keep" => formula_archive::Existing::Keep,
+                "replace" => formula_archive::Existing::Replace,
+                _ => formula_archive::Existing::Ask,
+            };
+            formula_archive::import(&category, &name, &raw, existing, restore)
+        })
+        .await
+        .map(|report| FormulaImportDto {
+            written: report.written,
+            unchanged: report.unchanged,
+            unreadable: report.unreadable,
+            conflicts: report.conflicts,
+        })
+    }
+
+    /// Exports one formula, or with an empty `file` its whole group, to a `.zip`. Returns how many it holds.
+    pub async fn export_formula_archive(category: String, file: String, dest: String) -> Result<u32, error::CoreError> {
+        formula_task(move || formula_archive::export(&category, &file, std::path::Path::new(&dest))).await
+    }
+
+    /// Backs up all groups and formulas to a `.zip`. Returns how many formulas it holds.
+    pub async fn backup_formula_archive(dest: String) -> Result<u32, error::CoreError> {
+        formula_task(move || formula_archive::backup(std::path::Path::new(&dest))).await
     }
 
     /// Cloud backup stays closed.
@@ -4615,6 +4694,20 @@ fn price_warning_dto(row: price_warning::LocalPriceWarning) -> LocalPriceWarning
         trigger_price: format!("{}", row.trigger_price),
         status: row.status,
     }
+}
+
+/// Runs disk work on the formula library off the UI thread.
+async fn formula_task<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, error::CoreError> {
+    let dir = data_dir();
+    blocking(move || {
+        storage::bind_runtime_dir(dir);
+        work()
+    })
+    .await
+    .map_err(|_| error::CoreError::storage("formula task failed"))?
+    .map_err(|err| error::CoreError::invalid("formula", err))
 }
 
 fn formula_entry_dto(entry: formula_library::FormulaEntry) -> FormulaLibraryEntryDto {

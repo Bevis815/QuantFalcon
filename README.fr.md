@@ -48,7 +48,7 @@ Ce projet utilise **NSH 0.10.1**. Il n’utilise ni Electron, ni Tauri, ni une c
 - Fenêtre principale, menus, cotations en direct, chandeliers, timeshare, Tick, options et actualités.
 - Données historiques locales, listes de suivi, dessins, indicateurs, formules et alertes de prix.
 - Architecture de bureau multiplateforme : interface et cœur métier partagés, sans Electron ni WebView plein écran.
-- La documentation est disponible en dix langues. L’interface de l’application prend actuellement en charge le chinois simplifié et l’anglais.
+- La documentation et l’interface de l’application sont disponibles en dix langues : chinois simplifié, chinois traditionnel, English, 日本語, 한국어, Français, Deutsch, Español, Português et Русский.
 - Zone de notification sur macOS, Windows et Linux : fermer la fenêtre principale laisse QuantFalcon actif dans la zone de notification ; l’icône de cette zone, l’icône du Dock/de la barre des tâches ou un second lancement restaurent la fenêtre.
 - Le trading réel reste désactivé. Les prix et les exécutions ne sont pas remplis avec des données simulées.
 
