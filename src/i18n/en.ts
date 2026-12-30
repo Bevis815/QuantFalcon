@@ -2155,5 +2155,22 @@ export const EN: Record<string, string> = {
   "待配置": "Needs Setup",
   "未初始化": "Not Initialized",
   "已结束": "Ended",
-  "进行中": "Active"
+  "进行中": "Active",
+  "永续合约": "Perpetual",
+  "市场主键": "Market Key",
+  "数量精度": "Size Decimals",
+  "最大杠杆": "Max Leverage",
+  "保证金模式": "Margin Mode",
+  "仅逐仓": "Isolated Only",
+  "已下架": "Delisted",
+  "抵押币": "Collateral",
+  "保证金档位": "Margin Table",
+  "标记价": "Mark Price",
+  "预言机价": "Oracle Price",
+  "中间价": "Mid Price",
+  "溢价": "Premium",
+  "资金费率": "Funding Rate",
+  "持仓金额（按标记价估算）": "Open Interest Notional (mark)",
+  "否": "No",
+  "正常": "Normal"
 };

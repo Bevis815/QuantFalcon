@@ -185,9 +185,6 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
   const scrollY = signal(0);
   const height = signal(600);
   const lowerTab = signal("逐笔成交");
-  const alertPrice = signal("");
-  const alertCompare = signal(">=");
-  const alertBasis = signal("mark");
   const displayName = signal(initialContract && initialContract.name !== initialContract.symbol ? initialContract.name : "");
   let disposed = false;
   let navigationSymbols: string[] = [];
@@ -399,7 +396,6 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
     hyperRange.set(false);
     props.onDetailChange?.(true);
     displayName.set(data()?.displayNames?.[symbol] ?? "");
-    alertPrice.set("");
     lowerTab.set("逐笔成交");
   };
   const backToList = () => {
@@ -422,7 +418,6 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
       lowerTab.set("逐笔成交");
     },
     back: backToList,
-    alerts: () => lowerTab.set("价格预警"),
     step: (delta) => {
       const current = selected();
       const moveTo = (list: string[]) => {
@@ -546,11 +541,6 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
   const chartMenu: HyperChartMenu = {
     watched: () => !!q().watch,
     toggleWatch: () => void act("watch", { symbol: selected(), enabled: !q().watch }),
-    alert: (value) => {
-      if (value != null) alertPrice.set(value);
-      lowerTab.set("价格预警");
-    },
-    alerts: () => data()?.alerts ?? [],
     setInterval: (next) => toolbarController.setInterval(next),
     back: backToList,
     step: (delta) => toolbarController.step(delta),
@@ -627,8 +617,6 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
       [["最大杠杆", r.maxLeverage == null ? "--" : `${r.maxLeverage}x`], ["持仓金额", compact(r.oiNotional)]],
     ];
   };
-  const triggered = computed<HL[]>(() => (data()?.alerts ?? []).filter((a: HL) => a.status === "triggered"));
-
   const filterDefinitions = computed<{ key: FilterKey; label: string; options: { value: string; label: string }[] }[]>(() => {
     const m = data()?.markets ?? {};
     const simple = (values: unknown) => (Array.isArray(values) ? values.map((v) => ({ value: String(v), label: String(v) })) : []);
@@ -704,33 +692,16 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
           {Object.entries(data()?.errors ?? {}).slice(0, 3).map(([k, v]) => `${k}: ${v}`).join("；")}
         </Text>
       ) : null}
-      {triggered().length > 0 ? (
-        <View class="shrink-0 flex-row flex-wrap items-center gap-2 border-b border-border px-2 py-1">
-          <Each of={triggered().slice(-3)} key={(a) => a.id}>
-            {(a) => (
-            <View class="flex-row items-center gap-1">
-              <Text raw class="text-xs text-[#e8b04a]">{`预警：${a().symbol} ${a().basis === "last" ? "最新成交价" : "标记价"} ${a().compare} ${a().price}，触发价 ${a().triggeredPrice}`}</Text>
-              <Button label="清除" size="sm" onPress={() => void act("deleteAlert", { id: a().id })} />
-            </View>
-            )}
-          </Each>
-        </View>
-      ) : null}
-
       {selected() ? (
         <View class="relative min-h-0 flex-1 flex-row bg-background" accessibilityLabel="Hyperliquid合约详情">
-          <View class="w-7 shrink-0 bg-sidebar">
-            <View class="w-7 items-center py-2 bg-sidebar hover:bg-muted" accessibilityLabel="返回列表"
-              onPress={backToList}>
-              {"返回列表".split("").map((ch) => <Text class="text-sm text-sidebar-foreground" style={{ lineHeight: 18 }}>{ch}</Text>)}
-            </View>
-            {["分时图", "K线图", "资金费率", "持仓量", "合约资料", "价格预警"].map((tab) => {
+          <View class="w-7 shrink-0 flex-col overflow-hidden bg-sidebar">
+            {["分时图", "K线图", "资金费率", "持仓量", "合约资料"].map((tab) => {
               const active = () => tab === "分时图"
                 ? lowerTab() === "逐笔成交" && interval() === "timeshare"
                 : tab === "K线图" ? lowerTab() === "逐笔成交" && interval() !== "timeshare"
                 : lowerTab() === tab;
               return (
-                <View class={`w-7 items-center py-2 ${active() ? "bg-accent" : "bg-sidebar hover:bg-muted"}`}
+                <View class={`w-7 flex-col items-center gap-1 overflow-hidden py-4 ${active() ? "bg-accent" : "bg-sidebar hover:bg-muted"}`}
                   accessibilityLabel={tab}
                   style={{ display: selectedMarket() === "spot" && (tab === "资金费率" || tab === "持仓量") ? "none" : "flex" }}
                   onPress={() => {
@@ -745,7 +716,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                     }
                   }}>
                   {tab.split("").map((ch) => (
-                    <Text class={`text-sm ${active() ? "text-accent-foreground" : "text-sidebar-foreground"}`} style={{ lineHeight: 18 }}>{ch}</Text>
+                    <Text class={`text-sm ${active() ? "text-accent-foreground" : "text-sidebar-foreground"}`} style={{ lineHeight: 20 }}>{ch}</Text>
                   ))}
                 </View>
               );
@@ -808,18 +779,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                 </View>
               ) : lowerTab() === "合约资料" ? (
                 <View class="gap-1 p-2">
-                  <If when={selectedMarket() !== "perp"}>
-                    <HyperMarketInfo detail={detail} />
-                  </If>
-                  <If when={selectedMarket() === "perp"}>
-                  <Metric label="预言机价" value={price(q().oraclePx)} />
-                  <Metric label="中间价" value={price(q().midPx)} />
-                  <Metric label="溢价" value={fmt(q().premium, 4, "%")} />
-                  <Metric label="持仓金额（按标记价估算）" value={fmt(q().oiNotional, 2)} />
-                  <Metric label="保证金模式" value={detail()?.instrument?.marginMode ?? "--"} />
-                  <Metric label="抵押币索引" value={detail()?.collateralToken == null ? "--" : String(detail()?.collateralToken)} />
-                  <Metric label="保证金档位" value={detail()?.marginTable ? JSON.stringify(detail()?.marginTable) : "--"} />
-                  </If>
+                  <HyperMarketInfo detail={detail} />
                   <View class="w-96 max-w-full flex-row items-center gap-2">
                     <Input value={displayName()} placeholder="自定义显示名称" accessibilityLabel="Hyperliquid显示名称" onChange={(v) => displayName.set(v)} />
                     <Button label="保存名称" size="sm" onPress={() => {
@@ -830,28 +790,7 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                     }} />
                   </View>
                 </View>
-              ) : (
-                <View class="gap-2 p-2">
-                  <View class="flex-row flex-wrap items-center gap-2">
-                    <Button label={selectedMarket() === "spot" ? "现货参考价" : "标记价"} size="sm" selected={alertBasis() === "mark"} onPress={() => alertBasis.set("mark")} />
-                    <Button label="最新成交价" size="sm" selected={alertBasis() === "last"} onPress={() => alertBasis.set("last")} />
-                    <Button label="≥" size="sm" selected={alertCompare() === ">="} onPress={() => alertCompare.set(">=")} />
-                    <Button label="≤" size="sm" selected={alertCompare() === "<="} onPress={() => alertCompare.set("<=")} />
-                    <View class="w-40 flex-row"><Input value={alertPrice()} placeholder="触发价格" accessibilityLabel="Hyperliquid预警价格" onChange={(v) => alertPrice.set(v)} /></View>
-                    <Button label="添加预警" size="sm" onPress={() => void act("addAlert", {
-                      symbol: selected(), basis: alertBasis(), compare: alertCompare(), price: alertPrice().trim(),
-                    })} />
-                  </View>
-                  <Each of={(data()?.alerts ?? []).filter((a: HL) => a.symbol === selected()) as HL[]} key={(a: HL) => a.id}>
-                    {(a: () => HL) => (
-                    <View class="flex-row items-center gap-2">
-                      <Text raw class="text-xs text-foreground">{`${a().symbol} ${a().basis === "last" ? "最新成交价" : "标记价"} ${a().compare} ${a().price} · ${a().status === "active" ? "监控中" : "已触发"}`}</Text>
-                      <Button label="删除" size="sm" onPress={() => void act("deleteAlert", { id: a().id })} />
-                    </View>
-                    )}
-                  </Each>
-                </View>
-              )}
+              ) : null}
               </Scroll>
             </If>
           </View>
@@ -1108,11 +1047,6 @@ export function HyperliquidWorkbench(props: { onDetailChange?: (open: boolean) =
                             } },
                             { type: "separator" },
                             { label: watched ? "移出自选" : "加入自选", onSelect: () => void act("watch", { symbol, enabled: !watched }) },
-                            { label: "价格预警", onSelect: () => {
-                              open(symbol);
-                              highlighted.set(symbol);
-                              lowerTab.set("价格预警");
-                            } },
                             { label: "合约资料", onSelect: () => {
                               open(symbol);
                               highlighted.set(symbol);

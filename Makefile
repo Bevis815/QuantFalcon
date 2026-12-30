@@ -42,15 +42,18 @@ NSH_CARGO       := CARGO=$(ZIG_CARGO)
 HOST_PACKAGE_TARGETS := package-linux
 DIST_TARGETS    := package-linux package-linux-deb package-windows
 else
-NSH_CARGO       := CARGO=$(shell cygpath -w "$(ZIG_CARGO)" 2>/dev/null || echo "$(ZIG_CARGO)")
+# nsh.exe cannot execute the bash zig-cargo wrapper. A Windows host already
+# builds the Windows runner with the native cargo toolchain.
+NSH_CARGO       :=
+PYTHON          := python
 HOST_PACKAGE_TARGETS := package-windows
 DIST_TARGETS    := package-windows
 endif
 
 .PHONY: help doctor version check test verify build build-debug dev run icons \
 	windows-res linux-sysroot package package-macos package-macos-dmg \
-	package-windows package-linux package-linux-deb cross-windows cross-linux \
-	dist clean-dist clean-sysroot clean
+	package-windows installer-windows installer-macos package-linux package-linux-deb \
+	cross-windows cross-linux dist clean-dist clean-sysroot clean
 
 help:
 	@printf '%s\n' \
@@ -74,6 +77,8 @@ help:
 	  '  make package-macos         macOS .app, ad-hoc signed zip (macOS host)' \
 	  '  make package-macos-dmg     macOS .dmg (macOS host)' \
 	  '  make package-windows       Windows x86_64 .exe/.zip (zig cross build, any host)' \
+	  '  make installer-windows     Windows setup exe with bundled local data (needs Inno Setup 6)' \
+	  '  make installer-macos       macOS dmg with bundled local data (macOS host, QUANTFALCON_DATA_SOURCE)' \
 	  '  make package-linux         Linux x86_64 .tar.gz (zig cross build off Linux)' \
 	  '  make package-linux-deb     Linux .deb besides .tar.gz (same runner as above)' \
 	  '  make cross-windows         Alias of package-windows (Zig cross build)' \
@@ -137,7 +142,7 @@ windows-res: $(WINDOWS_RES)
 $(WINDOWS_RES): $(WINDOWS_RC) $(WINDOWS_ICO) packaging/windows/quantfalcon.manifest
 	@mkdir -p "$(dir $(WINDOWS_RES))"
 	@command -v $(ZIG) >/dev/null || { printf '%s\n' 'windows-res: zig not found' >&2; exit 2; }
-	cd packaging/windows && $(ZIG) rc /fo "$(abspath $(WINDOWS_RES))" quantfalcon.rc
+	cd packaging/windows && $(ZIG) rc -fo "$(abspath $(WINDOWS_RES))" quantfalcon.rc
 	@printf 'windows-res: %s\n' '$(WINDOWS_RES)'
 
 linux-sysroot:
@@ -182,6 +187,17 @@ package-windows: windows-res
 	@cp -f '$(DIST)/$(APP)/$(APP).exe' '$(WINDOWS_EXE)'
 	@printf 'package-windows: %s\n' '$(WINDOWS_ZIP)'
 	@printf 'package-windows: %s\n' '$(WINDOWS_EXE)'
+
+installer-windows:
+	$(PYTHON) tools/build-windows-installer.py --dist-dir '$(DIST)'
+
+installer-macos:
+ifeq ($(HOST_OS),Darwin)
+	$(NSH_CARGO) $(PYTHON) tools/build-macos-installer.py --dist-dir '$(DIST)'
+else
+	@printf '%s\n' 'installer-macos requires macOS (host is $(HOST_OS))' >&2
+	@exit 2
+endif
 
 ifeq ($(HOST_OS),Linux)
 package-linux:

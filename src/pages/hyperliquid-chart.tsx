@@ -121,8 +121,6 @@ const PERIOD_NAMES: Record<string, string> = {
 export interface HyperChartMenu {
   watched: () => boolean;
   toggleWatch: () => void;
-  alert: (price?: string) => void;
-  alerts: () => HL[];
   setInterval: (interval: string) => void;
   back: () => void;
   step: (delta: number) => void;
@@ -137,7 +135,6 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
   const enlargeMain = signal(false);
   const verticalScale = signal(1);
   const includeOverlays = signal(true);
-  const showAlerts = signal(true);
   const showDaySplit = signal(false);
   const size = signal({ width: 0, height: 0 });
   const zoom = signal<number | null>(null);
@@ -816,20 +813,6 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
         strokeSegment(cx, "#a08030", px, xx, 0, xx, l.bottom);
       });
     }
-    if (showAlerts() && props.menu) {
-      clipTo(cx, main, () => {
-        for (const alert of props.menu!.alerts()) {
-          if (alert.status !== "active" || alert.symbol !== d.symbol) continue;
-          const value = Number(alert.price);
-          if (!Number.isFinite(value)) continue;
-          const yy = hairline(y(value), px);
-          if (yy < 0 || yy > main.height) continue;
-          strokeSegment(cx, "#e8a020", px, LEFT, yy, LEFT + l.plot, yy);
-          paintText(cx, `预警 ${price(alert.price)}`, LEFT + l.plot - 4, Math.max(8, yy - 8), "#e8a020", "right");
-        }
-      });
-    }
-
     if (!d.line) {
       drawings.paint(cx);
       const start = rangeStart();
@@ -1396,15 +1379,6 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
     const items: Entry[] = [];
     if (menu) {
       items.push(action(menu.watched() ? "移出自选" : "加入自选", () => menu.toggleWatch(), { disabled: !detail }));
-      const alertItems: Entry[] = [action("打开价格预警", () => menu.alert())];
-      if (l && position.x >= LEFT && position.x <= LEFT + l.plot && position.y >= 0 && position.y <= l.main.height) {
-        const value = yToPrice(position.y, l.main.height, l.domain[0], l.domain[1]);
-        if (Number.isFinite(value) && value > 0) {
-          const text = Number(value.toPrecision(8)).toFixed(12).replace(/0+$/, "").replace(/\.$/, "");
-          alertItems.push(action(`在此价格设置预警 ${text}`, () => menu.alert(text)));
-        }
-      }
-      items.push(sub("价格预警", alertItems));
       const contracts: Entry[] = [
         action("上一个合约", () => menu.step(-1)),
         action("下一个合约", () => menu.step(1)),
@@ -1481,7 +1455,6 @@ export function HyperChart(props: { detail: () => HL | null; onOlder?: () => voi
       action("临时纵向放大显示比例", () => verticalScale.set(Math.min(4, verticalScale() * 1.2)), { disabled: !candles }),
       action("临时纵向压缩显示比例", () => verticalScale.set(Math.max(0.4, verticalScale() / 1.2)), { disabled: !candles }),
       separator,
-      menu ? toggle("显示价格预警线", showAlerts) : null,
       menu ? action("显示右侧盘口信息", () => menu.togglePanel(), { checked: menu.panelOpen() }) : null,
       toggle("显示波段高低价", klineShowSwingPrices, !candles),
       toggle("显示日期分割线（UTC）", showDaySplit, !candles || ["1d", "3d", "1w", "1M"].includes(detail?.interval ?? "")),

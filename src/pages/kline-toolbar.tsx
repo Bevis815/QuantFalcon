@@ -230,7 +230,7 @@ export function KlineToolbar(props: {
         <ToolbarIcon
           src={warnIcon}
           tip="价格预警列表"
-          onPress={() => { const h = hyper(); if (h) h.alerts(); else openDialog("alertList"); }}
+          onPress={() => openDialog("alertList")}
         />
       ) : null}
       {shown("radar") ? (

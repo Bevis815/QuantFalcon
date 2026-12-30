@@ -19,9 +19,65 @@ function Info(props: { label: string; value: unknown }) {
 }
 
 export function HyperMarketInfo(props: { detail: () => HL | null }) {
+  const kind = () => props.detail()?.instrument?.key?.marketType;
   return (
     <View class="gap-1">
-      {props.detail()?.instrument?.key?.marketType === "spot" ? <SpotInfo detail={props.detail} /> : <Hip3Info detail={props.detail} />}
+      {kind() === "spot" ? <SpotInfo detail={props.detail} /> : kind() === "hip3" ? <Hip3Info detail={props.detail} /> : <PerpInfo detail={props.detail} />}
+    </View>
+  );
+}
+
+function marginModeText(instrument: HL): string | null {
+  if (instrument.marginMode) return String(instrument.marginMode);
+  if (instrument.onlyIsolatedLegacy === true) return "isolated";
+  return null;
+}
+
+function delistedText(value: unknown): string | null {
+  if (value === true) return "已下架";
+  if (value === false) return "正常";
+  return null;
+}
+
+function MarginTable(props: { table: HL | null | undefined }) {
+  const table = () => props.table ?? null;
+  const tiers = () => (Array.isArray(table()?.marginTiers) ? table()!.marginTiers as HL[] : []);
+  return (
+    <View class="gap-1">
+      <Info label="保证金档位" value={table()?.description || (table() ? null : "—")} />
+      {tiers().map((tier) => (
+        <Info
+          label="保证金档位"
+          value={`持仓金额 ${show(tier.lowerBound)} 起，最高 ${show(tier.maxLeverage)}x`}
+        />
+      ))}
+    </View>
+  );
+}
+
+function PerpInfo(props: { detail: () => HL | null }) {
+  const d = () => props.detail() ?? {};
+  const r = () => d().quote ?? {};
+  const i = () => d().instrument ?? {};
+  return (
+    <View class="gap-1">
+      <Info label="市场" value="永续合约" />
+      <Info label="合约代码" value={i().symbol ?? r().symbol} />
+      <Info label="市场主键" value={i().key?.id} />
+      <Info label="数量精度" value={i().szDecimals ?? r().szDecimals} />
+      <Info label="最大杠杆" value={(i().maxLeverage ?? r().maxLeverage) == null ? null : `${i().maxLeverage ?? r().maxLeverage}x`} />
+      <Info label="保证金模式" value={marginModeText(i())} />
+      <Info label="仅逐仓" value={i().onlyIsolatedLegacy === true ? "是" : i().onlyIsolatedLegacy === false ? "否" : null} />
+      <Info label="状态" value={delistedText(i().isDelisted ?? r().isDelisted)} />
+      <Info label="抵押币" value={d().collateralToken == null ? null : `Token Index ${d().collateralToken}`} />
+      <MarginTable table={d().marginTable} />
+      <Info label="标记价" value={price(r().markPx)} />
+      <Info label="预言机价" value={price(r().oraclePx)} />
+      <Info label="中间价" value={price(r().midPx)} />
+      <Info label="溢价" value={fmt(r().premium, 4, "%")} />
+      <Info label="资金费率" value={fmt(r().funding, 4, "%")} />
+      <Info label="持仓量" value={r().openInterest} />
+      <Info label="持仓金额（按标记价估算）" value={r().oiNotional == null ? null : fmt(r().oiNotional, 2)} />
     </View>
   );
 }
@@ -49,7 +105,7 @@ function Hip3Info(props: { detail: () => HL | null }) {
       <Info label="最大杠杆" value={i().maxLeverage == null ? null : `${i().maxLeverage}x`} />
       <Info label="保证金模式" value={i().marginMode ?? (i().onlyIsolatedLegacy === true ? "onlyIsolated（仅逐仓）" : "未知")} />
       <Info label="抵押币" value={d().collateralToken == null ? null : `${r().collateralName ?? "未知"}（Token Index ${d().collateralToken}）`} />
-      <Info label="保证金档位" value={d().marginTable} />
+      <MarginTable table={d().marginTable} />
       <Info label="预言机价" value={price(r().oraclePx)} />
       <Info label="中间价" value={price(r().midPx)} />
       <Info label="溢价" value={fmt(r().premium, 4, "%")} />

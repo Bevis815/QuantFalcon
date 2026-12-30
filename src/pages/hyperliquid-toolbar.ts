@@ -10,7 +10,6 @@ export interface HyperToolbarController {
   range: () => boolean;
   setInterval: (interval: string) => void;
   back: () => void;
-  alerts: () => void;
   step: (delta: number) => void;
   chart: (action: HyperChartAction) => void;
 }
