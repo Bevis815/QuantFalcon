@@ -36,6 +36,38 @@ ROOT_FILES = (
     "mytrader_whsp.exe",
 )
 DATA_DIRS = ("page", "sys", "WHData", "Data")
+PRIVATE_LOGIN_DIR = Path("ext") / "quantfalcon-native" / "private"
+PRIVATE_LOGIN_FILES = (
+    "request.rs",
+    "news_login.rs",
+    "tas_login.rs",
+    "credentials.rs",
+    "defaults.rs",
+    "channel1.rs",
+    "channel1_test1.rs",
+    "credentials_test1.rs",
+    "defaults_test1.rs",
+    "news_login_test1.rs",
+    "tas_login_test1.rs",
+)
+
+
+def check_private_login(root: Path) -> None:
+    """Refuses to package without the local login component.
+
+    The private folder is gitignored, so a fresh clone on another machine has
+    none of these files; the app then builds with fail-closed login stubs and
+    stops at "TCP 已连接，等待输入账号密码" even when data is bundled.
+    """
+    private = root / PRIVATE_LOGIN_DIR
+    missing = [name for name in PRIVATE_LOGIN_FILES if not (private / name).is_file()]
+    if missing:
+        raise SystemExit(
+            f"Private login component is missing in {private}: {', '.join(missing)}. "
+            "Copy the whole ext/quantfalcon-native/private folder (the 11 login .rs files, "
+            "local_values.txt and data/) from the Windows machine to this repository before packaging; "
+            "without it the app cannot build login frames and stays at '等待输入账号密码'."
+        )
 
 
 def collect_entries(data_source: Path) -> list[tuple[str, Path]]:

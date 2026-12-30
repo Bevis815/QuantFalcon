@@ -74,8 +74,8 @@ help:
 	  '  make linux-sysroot         Fetch the Ubuntu GTK4 sysroot used by Zig Linux builds' \
 	  '' \
 	  '  make package               Package for this host (macOS: .app + .dmg)' \
-	  '  make package-macos         macOS .app, ad-hoc signed zip (macOS host)' \
-	  '  make package-macos-dmg     macOS .dmg (macOS host)' \
+	  '  make package-macos         macOS .app, ad-hoc signed zip (macOS host; no bundled data)' \
+	  '  make package-macos-dmg     macOS .dmg (macOS host; no bundled data, prefer installer-macos)' \
 	  '  make package-windows       Windows x86_64 .exe/.zip (zig cross build, any host)' \
 	  '  make installer-windows     Windows setup exe with bundled data (ext/quantfalcon-native/private/data, Inno Setup 6)' \
 	  '  make installer-macos       macOS dmg with bundled data (ext/quantfalcon-native/private/data, macOS host)' \

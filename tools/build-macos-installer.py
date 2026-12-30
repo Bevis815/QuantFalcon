@@ -31,7 +31,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from installer_payload import PAYLOAD_NAME, build_payload
+from installer_payload import PAYLOAD_NAME, build_payload, check_private_login
 
 APP = "QuantFalcon"
 LOCAL_DATA_SOURCE = Path("ext") / "quantfalcon-native" / "private" / "data"
@@ -87,6 +87,7 @@ def main() -> int:
     root = Path(__file__).resolve().parent.parent
     os.chdir(root)
 
+    check_private_login(root)
     data_source = resolve_data_source(args.data_source, root)
     nsh = require_tool("nsh", "NSH")
     codesign = require_tool("codesign")

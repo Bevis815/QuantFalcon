@@ -203,7 +203,12 @@ fn generate_local_values() {
         if suffix.is_empty() {{
             return home.to_owned();
         }}
-        format!("{{home}}\\{{suffix}}")
+        let separator = std::path::MAIN_SEPARATOR;
+        let suffix: String = suffix
+            .chars()
+            .map(|ch| if ch == '\\' || ch == '/' {{ separator }} else {{ ch }})
+            .collect();
+        format!("{{home}}{{separator}}{{suffix}}")
     }}
     pub fn path() -> String {{
         install_path("")
